@@ -1,0 +1,101 @@
+.formContainer {
+  max-width: 800px;
+  margin: 2rem auto;
+  background: #ffffff; // FULL putih
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  color: #000; // semua text hitam
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #000;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    input,
+    select {
+      padding: 0.85rem 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 1rem;
+      color: #000;
+      background: #fff;
+      transition: 0.2s;
+
+      &:focus {
+        border-color: #10b981;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+      }
+    }
+
+    select {
+      appearance: none;
+      cursor: pointer;
+      background-color: #fff;
+    }
+
+    /* WRAPPER EDITOR */
+    .editorWrapper {
+      width: 100%;
+
+      .jodit-container {
+        border-radius: 8px !important;
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
+        overflow: hidden;
+        color: #000 !important;
+      }
+
+      /* Toolbar */
+      .jodit-toolbar__box {
+        background: #f5f5f5 !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        padding: 5px !important;
+      }
+
+      /* Main editor area */
+      .jodit-workplace {
+        min-height: 300px;
+        background: #ffffff !important;
+        color: #000 !important;
+
+        * {
+          color: #000 !important; // semua text editor hitam
+        }
+      }
+
+      .jodit-wysiwyg {
+        background: #ffffff !important;
+      }
+
+      .jodit-status-bar {
+        display: none !important;
+      }
+    }
+
+    /* BUTTON */
+    button {
+      width: 180px;
+      padding: 0.8rem;
+      background: #10b981;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+
+      &:hover {
+        background: #059669;
+      }
+    }
+  }
+}

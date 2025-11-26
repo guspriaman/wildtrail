@@ -1,0 +1,141 @@
+.layoutWrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f8f9fa;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+.header {
+  width: 100%;
+  height: 60px;
+  background: #ffffff;
+  border-bottom: 1px solid #ddd;
+  padding: 0 1.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .headerLeft {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+
+    .headerTitle {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+  }
+
+  .logoutBtn {
+    background: #e11d48;
+    border: none;
+    color: white;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: 0.2s;
+
+    &:hover {
+      background: #be123c;
+    }
+  }
+}
+
+/* =====================================================
+   MAIN LAYOUT WRAPPER
+===================================================== */
+.container {
+  display: flex;
+  flex: 1;
+}
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+.sidebar {
+  width: 250px;
+  background: #50c5b6;
+  padding: 1.5rem;
+  border-right: 1px solid #ddd;
+  height: calc(100vh - 60px);
+
+  nav ul {
+    list-style: none;
+    padding: 0;
+
+    li {
+      margin-bottom: 1.2rem;
+
+      a {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 0.8rem;
+        background: #50c5b6;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+
+        &:hover {
+          background: #e5e7eb;
+        }
+      }
+    }
+  }
+}
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+.main {
+  flex: 1;
+  padding: 2rem;
+}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+.footer {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+  border-top: 1px solid #ddd;
+  background: #ffffff;
+}
+
+
+.userMenu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.5rem;
+  margin-top: 0.3rem;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  z-index: 100;
+
+  button {
+    background: none;
+    border: none;
+    color: #333;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    width: 100%;
+    text-align: left;
+    transition: 0.2s;
+
+    &:hover {
+      background: #f1f1f1;
+    }
+  }
+}

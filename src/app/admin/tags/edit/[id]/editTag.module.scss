@@ -1,0 +1,51 @@
+.container {
+  padding: 20px;
+  background: #fff;
+  font-family: "Open Sans", sans-serif;
+  color: #000;
+}
+
+.title {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+
+  label {
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  input, select {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+  }
+}
+
+.button {
+  padding: 10px 15px;
+  background-color: #0070f3;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #005bb5;
+  }
+}
+
+.loading {
+  font-size: 18px;
+}

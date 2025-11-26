@@ -1,0 +1,77 @@
+.formContainer {
+  max-width: 850px;
+  margin: auto;
+  background: #ffffff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  color: #000; // semua text hitam
+
+  h1 {
+    margin-bottom: 1.5rem;
+    font-size: 26px;
+    font-weight: 700;
+    color: #000;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+
+    label {
+      font-weight: 600;
+      margin-bottom: -8px;
+      color: #000;
+    }
+
+    input,
+    select {
+      padding: 0.7rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 15px;
+      width: 100%;
+      color: #000;
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #3b82f6;
+      outline: none;
+    }
+
+    .quillEditor,
+    .jodit-container {
+      min-height: 350px !important;
+      color: #000 !important;
+      background: #fff !important;
+    }
+
+    button {
+      width: 180px;
+      padding: 0.7rem;
+      background: #10b981;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+
+      &:hover {
+        background: #059669;
+      }
+    }
+  }
+}
+
+.imagePreview {
+  width: 180px;
+  height: auto;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}

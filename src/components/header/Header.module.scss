@@ -1,0 +1,40 @@
+.header {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  padding: 18px 0;
+  transition: all .3s ease;
+  background: transparent;
+}
+
+.active {
+  background: #000; // ketika scroll hitam
+}
+
+.container {
+  max-width: 1400px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 40px;
+}
+
+.logoText {
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: .3s;
+  color: #000; // awal warna hitam karena bg transparan
+
+  .active & {
+    color: #fff !important;
+  }
+}
+
+/* ketika scroll, text berubah putih */
+.active .logoText {
+  color: #fff;
+}

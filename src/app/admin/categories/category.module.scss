@@ -1,0 +1,88 @@
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #2d988d;
+  }
+}
+
+.addRow {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  input {
+    flex: 1;
+    padding: 0.8rem;
+    border-radius: 6px;
+    border: 1px solid #000000;
+    font-size: 1rem;
+    color: #000000;
+    &:focus {
+      border-color: #2d988d;
+      outline: none;
+    }
+  }
+
+  button {
+    padding: 0.8rem 1.4rem;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover {
+      background: #2563eb;
+    }
+  }
+}
+
+/* TABLE */
+.tableWrapper {
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #000000;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    background: #2d988d;
+    text-align: left;
+    padding: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-bottom: 1px solid #000000;
+  }
+
+  td {
+    padding: 12px;
+    border-bottom: 1px solid #000000;
+    font-size: 0.95rem;
+    color: #000000;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.emptyState {
+  text-align: center;
+  padding: 2rem;
+  font-size: 1rem;
+  color: #6b7280;
+}

@@ -1,0 +1,146 @@
+/* FONT GLOBAL UNTUK PAGE INI SAJA */
+.container {
+  font-family: "Open Sans", sans-serif;
+  color: #000;
+  background: #ffffff;
+  padding: 2rem;
+}
+
+/* HEADER */
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #000;
+    margin: 0;
+  }
+}
+
+.createBtn {
+  background: #10b981;
+  color: #fff;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+
+  &:hover {
+    background: #059669;
+  }
+}
+
+/* TABLE WRAPPER */
+.tableWrapper {
+  overflow-x: auto;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* TABLE */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+
+  thead {
+    background: #f3f4f6;
+  }
+
+  th {
+    padding: 14px 12px;
+    font-weight: 700;
+    color: #000;
+    text-align: left;
+    font-size: 14px;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  td {
+    padding: 12px 12px;
+    color: #000;
+    font-size: 14px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+  }
+
+  tr:hover {
+    background: #fafafa;
+  }
+}
+
+/* IMAGE */
+.thumb {
+  width: 65px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+
+.noImage {
+  font-size: 13px;
+  color: #777;
+}
+
+/* ACTION COLUMN */
+.actionCol {
+  display: flex;
+  gap: 8px;
+}
+
+/* EDIT BUTTON */
+.editBtn {
+  background: #3b82f6;
+  color: white;
+  border-radius: 6px;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+
+  &:hover {
+    background: #2563eb;
+  }
+}
+
+/* DELETE BUTTON */
+.deleteBtn {
+  background: #ef4444;
+  color: white;
+  border-radius: 6px;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+
+  &:hover {
+    background: #dc2626;
+  }
+}
+
+/* EMPTY STATE */
+.emptyState {
+  text-align: center;
+  padding: 2rem 0;
+  font-size: 15px;
+  color: #555;
+}
+
+/* LOADING */
+.loading {
+  text-align: center;
+  padding: 2rem;
+  font-size: 16px;
+  color: #000;
+}
