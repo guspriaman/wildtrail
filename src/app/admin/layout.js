@@ -99,6 +99,11 @@ export default function AdminLayout({ children }) {
                   <FiFolder /> Categories
                 </Link>
               </li>
+              <li>
+                <Link href="/admin/gallery">
+                  <FiFolder /> Gallery
+                </Link>
+              </li>
 
               {user?.role === "admin" && (
                 <li>

@@ -79,34 +79,53 @@ export async function deleteTag(id) {
 // ======================================================================
 
 // Assign banyak tag ke satu post
-export async function assignTagsToPost(postId, tagIds = []) {
-  // Hapus relasi lama
-  await db.query(
-    "DELETE FROM post_tags WHERE post_id = ?",
-    [postId]
-  );
+// export async function assignTagsToPost(postId, tagIds = []) {
+//   // Hapus relasi lama
+//   await db.query(
+//     "DELETE FROM post_tags WHERE post_id = ?",
+//     [postId]
+//   );
 
-  // Tambah relasi baru
+//   // Tambah relasi baru
+//   for (let tagId of tagIds) {
+//     await db.query(
+//       "INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)",
+//       [postId, tagId]
+//     );
+//   }
+// }
+
+// // Ambil semua tags dari suatu post
+// export async function getTagsByPost(postId) {
+//   const [rows] = await db.query(
+//     `
+//       SELECT t.*
+//       FROM tags t
+//       INNER JOIN post_tags pt ON t.id = pt.tag_id
+//       WHERE pt.post_id = ?
+//       ORDER BY t.name ASC
+//     `,
+//     [postId]
+//   );
+
+//   return rows;
+// }
+
+
+export async function assignTagsToPost(postId, tagIds = []) {
+  await db.query("DELETE FROM post_tags WHERE post_id = ?", [postId]);
   for (let tagId of tagIds) {
-    await db.query(
-      "INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)",
-      [postId, tagId]
-    );
+    await db.query("INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)", [postId, tagId]);
   }
 }
 
-// Ambil semua tags dari suatu post
 export async function getTagsByPost(postId) {
   const [rows] = await db.query(
-    `
-      SELECT t.*
-      FROM tags t
-      INNER JOIN post_tags pt ON t.id = pt.tag_id
-      WHERE pt.post_id = ?
-      ORDER BY t.name ASC
-    `,
+    `SELECT t.* FROM tags t
+     JOIN post_tags pt ON t.id = pt.tag_id
+     WHERE pt.post_id = ?
+     ORDER BY t.name ASC`,
     [postId]
   );
-
   return rows;
 }

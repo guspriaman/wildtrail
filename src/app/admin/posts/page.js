@@ -72,6 +72,7 @@ export default function PostsPage() {
               <th>Image</th>
               <th>Title</th>
               <th>Category</th>
+              <th>Tags</th> 
               <th>Date</th>
               <th style={{ width: "150px" }}>Actions</th>
             </tr>

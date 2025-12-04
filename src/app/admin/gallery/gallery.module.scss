@@ -1,0 +1,280 @@
+/* ========== WRAPPER & GLOBAL ========== */
+.wrapper {
+    padding: 24px;
+    font-family: system-ui, sans-serif;
+    color: #111827;
+  }
+  
+  :global(h1) {
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+  
+  /* ========== CONTROLS ========== */
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 20px;
+  
+    input,
+    select {
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+      min-width: 220px;
+      transition: 0.2s ease;
+  
+      &:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      }
+    }
+  
+    button {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+  
+      &:hover {
+        background: #1d4ed8;
+      }
+    }
+  }
+  
+  /* Upload Area */
+  .uploadForm {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  
+    input[type="file"] {
+      border: none;
+    }
+  
+    button {
+      padding: 8px 18px;
+    }
+  }
+  
+  /* ========== GRID & CARD ========== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+  
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+  }
+  
+  .card img,
+  .videoThumb {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+  }
+  
+  .videoThumb {
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  
+  .cardFooter {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .filename {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    word-break: break-all;
+  }
+  
+  /* Buttons di dalam kartu */
+  .actions {
+    display: flex;
+    gap: 8px;
+  
+    button {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      border: 1px solid #d1d5db;
+      background: #f3f4f6;
+      cursor: pointer;
+      transition: 0.2s;
+  
+      &:hover {
+        background: #e5e7eb;
+      }
+    }
+  
+    button:nth-child(3) {
+      background: #dc2626;
+      color: white;
+      border: none;
+  
+      &:hover {
+        background: #b91c1c;
+      }
+    }
+  }
+  
+  /* ========== PAGINATION ========== */
+  .pagination {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+  
+    button {
+      padding: 8px 16px;
+      background: #2563eb;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+  
+      &:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
+  
+      &:hover:not(:disabled) {
+        background: #1d4ed8;
+      }
+    }
+  }
+  
+  /* ========== MODAL ========== */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+  }
+  
+  .modalInner {
+    width: 90%;
+    max-width: 900px;
+    background: #fff;
+    padding: 22px;
+    border-radius: 10px;
+    position: relative;
+    animation: fadeIn 0.25s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  
+  .close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #6b7280;
+  
+    &:hover {
+      color: #111827;
+    }
+  }
+  
+  .modalBody {
+    display: flex;
+    gap: 20px;
+  }
+  
+  .metaForm {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  
+    label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+  
+    input {
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+  
+      &:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      }
+    }
+  
+    button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+  
+      &:hover {
+        background: #1d4ed8;
+      }
+    }
+  
+    button:nth-child(2) {
+      margin-left: 8px;
+      background: #374151;
+  
+      &:hover {
+        background: #1f2937;
+      }
+    }
+  }
+  
