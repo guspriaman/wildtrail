@@ -1,26 +1,40 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from "react";
 import styles from "./tagsList.module.scss";
 
 export default function TagsPage() {
   const [tags, setTags] = useState([]);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState(""); // search delay
   const [page, setPage] = useState(1);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    totalPages: 1,
-  });
+  const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
   const [loading, setLoading] = useState(true);
 
-  // Popup state
   const [showModal, setShowModal] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
 
+  const limit = 10;
+
+  // Debounce search input agar tidak fetch tiap ketikan
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1); // reset page saat search berubah
+    }, 500); // delay 500ms
+
+    return () => clearTimeout(handler);
+  }, [search]);
+
+  // Load tags dari API
   async function loadTags() {
     try {
       setLoading(true);
-      const res = await fetch(`/api/tags?page=${page}&limit=10`);
+      const query = new URLSearchParams({ page, limit });
+      if (debouncedSearch) query.append("search", debouncedSearch);
+
+      const res = await fetch(`/api/tags?${query.toString()}`);
       const data = await res.json();
 
       setTags(Array.isArray(data.data) ? data.data : []);
@@ -35,33 +49,22 @@ export default function TagsPage() {
 
   useEffect(() => {
     loadTags();
-  }, [page]);
+  }, [page, debouncedSearch]);
 
-  /* =======================================
-     DELETE TAG (Dengan Modal)
-  ======================================= */
   async function confirmDelete() {
     try {
-      const res = await fetch(`/api/tags/${deleteId}`, {
-        method: "DELETE",
-      });
-
+      const res = await fetch(`/api/tags/${deleteId}`, { method: "DELETE" });
       if (!res.ok) {
-        setShowModal(false);
         alert("Gagal menghapus tag!");
+        setShowModal(false);
         return;
       }
-
       setShowModal(false);
       setShowSuccess(true);
-
-      // Refresh list
       loadTags();
-
-      // Hide success popup after 1.5s
       setTimeout(() => setShowSuccess(false), 1500);
     } catch (error) {
-      console.error("Error saat delete:", error);
+      console.error(error);
       alert("Terjadi kesalahan saat menghapus tag.");
       setShowModal(false);
     }
@@ -71,29 +74,40 @@ export default function TagsPage() {
     <div className={styles.container}>
       <h1 className={styles.title}>Daftar Tags</h1>
 
-      <a href="/admin/tags/create" className={styles.btnCreate}>
-        + Tambah Tag
-      </a>
+      <div className={styles.headerRow}>
+        <input
+          type="text"
+          placeholder="Search tags..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={styles.searchInput}
+        />
+
+        <a href="/admin/tags/create" className={styles.btnCreate}>
+          + Tambah Tag
+        </a>
+      </div>
 
       <div className={styles.tableWrapper}>
         {loading ? (
-          <p className={styles.loading}>Memuat data...</p>
+          <p className={styles.empty}>Memuat data...</p>
         ) : tags.length === 0 ? (
-          <p className={styles.empty}>Belum ada data tag.</p>
+          <p className={styles.empty}>Tidak ada tag.</p>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
+                <th>No</th>
                 <th>ID</th>
                 <th>Nama Tag</th>
                 <th>Tipe</th>
                 <th>Aksi</th>
               </tr>
             </thead>
-
             <tbody>
-              {tags.map((tag) => (
+              {tags.map((tag, index) => (
                 <tr key={tag.id}>
+                  <td>{(page - 1) * limit + index + 1}</td>
                   <td>{tag.id}</td>
                   <td>{tag.name}</td>
                   <td>{tag.type}</td>
@@ -104,7 +118,6 @@ export default function TagsPage() {
                     >
                       Edit
                     </a>
-
                     <button
                       className={styles.btnDelete}
                       onClick={() => {
@@ -127,11 +140,9 @@ export default function TagsPage() {
         <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
           Prev
         </button>
-
         <span>
           Page {pagination.page} / {pagination.totalPages}
         </span>
-
         <button
           disabled={page >= pagination.totalPages}
           onClick={() => setPage(page + 1)}
@@ -140,13 +151,12 @@ export default function TagsPage() {
         </button>
       </div>
 
-      {/* MODAL DELETE */}
+      {/* Modal */}
       {showModal && (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
             <h3>Hapus Tag?</h3>
             <p>Data tidak bisa dikembalikan setelah dihapus.</p>
-
             <div className={styles.modalButtons}>
               <button
                 className={styles.cancel}
@@ -162,11 +172,9 @@ export default function TagsPage() {
         </div>
       )}
 
-      {/* POPUP SUCCESS */}
+      {/* Popup success */}
       {showSuccess && (
-        <div className={styles.successPopup}>
-          Tag berhasil dihapus!
-        </div>
+        <div className={styles.successPopup}>Tag berhasil dihapus!</div>
       )}
     </div>
   );

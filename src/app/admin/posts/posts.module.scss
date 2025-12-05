@@ -1,4 +1,3 @@
-/* FONT GLOBAL UNTUK PAGE INI SAJA */
 .container {
   font-family: "Open Sans", sans-serif;
   color: #000;
@@ -39,10 +38,8 @@
 /* TABLE WRAPPER */
 .tableWrapper {
   overflow-x: auto;
-  background: white;
   border-radius: 10px;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
 }
 
 /* TABLE */
@@ -97,7 +94,6 @@
   gap: 8px;
 }
 
-/* EDIT BUTTON */
 .editBtn {
   background: #3b82f6;
   color: white;
@@ -113,7 +109,6 @@
   }
 }
 
-/* DELETE BUTTON */
 .deleteBtn {
   background: #ef4444;
   color: white;
@@ -143,4 +138,38 @@
   padding: 2rem;
   font-size: 16px;
   color: #000;
+}
+
+/* PAGINATION */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 1.5rem;
+
+  button {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #000;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+
+    &:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .activePage {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+  }
 }

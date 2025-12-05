@@ -1,11 +1,9 @@
 /** @type {import('next').NextConfig} */
-
 const nextConfig = {
-  reactCompiler: false,   // ⬅ MATIKAN TOTAL, ini sumber masalahnya
+  reactCompiler: false, // ⬅ MATIKAN TOTAL, sumber masalahnya
 
-  turbopack: {
-    root: ".",
-  },
+  // Hapus atau matikan Turbopack
+  turbopack: false, // atau hapus key ini sama sekali
 
   env: {
     JWT_SECRET: process.env.JWT_SECRET,

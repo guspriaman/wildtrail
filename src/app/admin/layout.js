@@ -1,10 +1,16 @@
 "use client";
 
-import './admin.module.scss';
-import Link from 'next/link';
-import { FiHome, FiFileText, FiPlusCircle, FiFolder, FiLogOut, FiUser } from 'react-icons/fi';
-import styles from './admin.module.scss';
-import { useEffect, useState, useRef } from 'react';
+import "./admin.module.scss";
+import Link from "next/link";
+import {
+  FiHome,
+  FiFileText,
+  FiPlusCircle,
+  FiFolder,
+  FiUser,
+} from "react-icons/fi";
+import styles from "./admin.module.scss";
+import { useEffect, useState, useRef } from "react";
 
 export default function AdminLayout({ children }) {
   const [user, setUser] = useState(null);
@@ -13,23 +19,22 @@ export default function AdminLayout({ children }) {
 
   useEffect(() => {
     fetch("/api/auth/me")
-      .then(res => res.json())
-      .then(data => setUser(data.user))
+      .then((res) => res.json())
+      .then((data) => setUser(data.user))
       .catch(() => setUser(null));
   }, []);
 
   const handleLogout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      setUser(null);      // reset state user
-      setShowMenu(false); // tutup pop-up
-      window.location.href = "/login"; // redirect ke login
+      setUser(null);
+      setShowMenu(false);
+      window.location.href = "/login";
     } catch (err) {
       console.error("Logout gagal", err);
     }
   };
-  
-  // Klik diluar pop-up untuk menutup
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -42,8 +47,7 @@ export default function AdminLayout({ children }) {
 
   return (
     <div className={styles.layoutWrapper}>
-
-      {/* HEADER */}
+      {/* HEADER FIXED */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <FiHome size={22} />
@@ -73,7 +77,7 @@ export default function AdminLayout({ children }) {
       </header>
 
       <div className={styles.container}>
-        {/* SIDEBAR */}
+        {/* SIDEBAR FIXED */}
         <aside className={styles.sidebar}>
           <nav>
             <ul>
@@ -82,13 +86,11 @@ export default function AdminLayout({ children }) {
                   <FiFileText /> Posts
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/posts/create">
                   <FiPlusCircle /> Create Post
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/tags">
                   <FiFolder /> Tags
@@ -104,7 +106,6 @@ export default function AdminLayout({ children }) {
                   <FiFolder /> Gallery
                 </Link>
               </li>
-
               {user?.role === "admin" && (
                 <li>
                   <Link href="/admin/users">
@@ -116,10 +117,8 @@ export default function AdminLayout({ children }) {
           </nav>
         </aside>
 
-        {/* CONTENT */}
-        <main className={styles.main}>
-          {children}
-        </main>
+        {/* CONTENT SCROLLABLE */}
+        <main className={styles.main}>{children}</main>
       </div>
 
       {/* FOOTER */}

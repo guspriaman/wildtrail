@@ -1,16 +1,18 @@
+/* create.module.scss */
 .formContainer {
-  max-width: 800px;
+  max-width: 1400px;
   margin: 2rem auto;
-  background: #ffffff; // FULL putih
-  padding: 2rem;
+  background: #ffffff;
+  padding: 2.5rem;
   border-radius: 12px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
-  color: #000; // semua text hitam
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  color: #000;
+  font-family: 'Inter', sans-serif;
 
   h1 {
     font-size: 2rem;
     font-weight: 700;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
     color: #000;
   }
 
@@ -23,16 +25,16 @@
     select {
       padding: 0.85rem 1rem;
       border: 1px solid #d1d5db;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 1rem;
       color: #000;
       background: #fff;
-      transition: 0.2s;
+      transition: all 0.2s;
 
       &:focus {
         border-color: #10b981;
         outline: none;
-        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
       }
     }
 
@@ -42,38 +44,35 @@
       background-color: #fff;
     }
 
-    /* WRAPPER EDITOR */
     .editorWrapper {
       width: 100%;
 
       .jodit-container {
         border-radius: 8px !important;
         border: 1px solid #d1d5db !important;
-        background: #ffffff !important;
+        background: #fff !important;
         overflow: hidden;
         color: #000 !important;
       }
 
-      /* Toolbar */
       .jodit-toolbar__box {
         background: #f5f5f5 !important;
         border-bottom: 1px solid #e5e7eb !important;
-        padding: 5px !important;
+        padding: 6px !important;
       }
 
-      /* Main editor area */
       .jodit-workplace {
         min-height: 300px;
-        background: #ffffff !important;
+        background: #fff !important;
         color: #000 !important;
 
         * {
-          color: #000 !important; // semua text editor hitam
+          color: #000 !important;
         }
       }
 
       .jodit-wysiwyg {
-        background: #ffffff !important;
+        background: #fff !important;
       }
 
       .jodit-status-bar {
@@ -81,20 +80,144 @@
       }
     }
 
-    /* BUTTON */
     button {
       width: 180px;
-      padding: 0.8rem;
+      padding: 0.85rem;
       background: #10b981;
       color: #fff;
       border: none;
       font-weight: 600;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s;
 
       &:hover {
         background: #059669;
+      }
+    }
+  }
+
+  .previewImage {
+    width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+  }
+
+  .tagBox {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagItem {
+      display: inline-flex;
+      align-items: center;
+      margin-right: 1rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+
+      input {
+        margin-right: 0.3rem;
+        cursor: pointer;
+      }
+    }
+  }
+
+  /* MODAL */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .modalInner {
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 90%;
+      max-height: 90%;
+      overflow-y: auto;
+      position: relative;
+
+      h3 {
+        margin-bottom: 1rem;
+      }
+
+      .close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: transparent;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
+
+      .galleryGrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 1rem;
+
+        .galleryCard {
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          overflow: hidden;
+          cursor: pointer;
+          transition: transform 0.2s, box-shadow 0.2s;
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+          }
+
+          img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+          }
+        }
+      }
+
+      .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1rem;
+
+        button {
+          padding: 0.5rem 1rem;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          background: #fff;
+          cursor: pointer;
+          transition: all 0.2s;
+
+          &:hover:not(:disabled) {
+            background: #f3f4f6;
+          }
+
+          &:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+          }
+        }
+
+        span {
+          font-weight: 600;
+        }
       }
     }
   }

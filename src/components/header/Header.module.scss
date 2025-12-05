@@ -1,40 +1,115 @@
 .header {
-  width: 100%;
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 99;
-  padding: 18px 0;
-  transition: all .3s ease;
-  background: transparent;
-}
-
-.active {
-  background: #000; // ketika scroll hitam
-}
-
-.container {
-  max-width: 1400px;
-  margin: auto;
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding: 0 40px;
-}
+  justify-content: space-between;
+  padding: 10px 20px;
+  z-index: 1000;
+  background: transparent;
+  transition: background 0.3s, box-shadow 0.3s;
+  box-shadow: none;
 
-.logoText {
-  font-size: 26px;
-  font-weight: 700;
-  text-transform: uppercase;
-  transition: .3s;
-  color: #000; // awal warna hitam karena bg transparan
-
-  .active & {
-    color: #fff !important;
+  &.scrolled {
+    background: #427A76;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
-}
 
-/* ketika scroll, text berubah putih */
-.active .logoText {
-  color: #fff;
+  .logo {
+    flex: 1 1 150px;
+  }
+
+  .nav {
+    flex: 2 1 auto;
+
+    ul {
+      display: flex;
+      justify-content: space-around;
+      gap: 25px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      text-transform: uppercase;
+
+      li a {
+        font-weight: 300;
+        text-decoration: none;
+        transition: color 0.2s;
+
+        /* default: hitam untuk bg transparan */
+        color: #111;
+
+        &:hover {
+          color: #427A76;
+        }
+      }
+    }
+  }
+
+  .search {
+    flex: 1 1 100px; // ⬅ diperkecil 50%
+    display: flex;
+    justify-content: flex-end;
+
+    input {
+      width: 50%;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.2); // border halus
+      outline: none;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      background: rgba(255,255,255,0.95); // background sedikit putih transparan
+      color: #111;
+
+      &:focus {
+        border-color: #427A76;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      }
+
+      &::placeholder {
+        color: #999;
+      }
+    }
+  }
+
+  /* ======================= */
+  /* WARNA MENU SAAT SCROLLED */
+  &.scrolled {
+    .nav ul li a {
+      color: #fff;
+    }
+
+    .search input {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+
+      &::placeholder {
+        color: rgba(255,255,255,0.7);
+      }
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+
+    .nav ul {
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .search {
+      width: 100%;
+      margin-top: 10px;
+
+      input {
+        width: 100%;
+      }
+    }
+  }
 }

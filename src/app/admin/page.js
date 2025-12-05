@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./AdminDashboard.module.scss";
-
 export default function AdminDashboard() {
   const router = useRouter();
   const [user, setUser] = useState(null);

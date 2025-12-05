@@ -1,0 +1,117 @@
+.wrapper {
+  width: 100%;
+  display: block;
+}
+
+/* ================= SEARCH BAR ================= */
+.searchBar {
+  position: relative;
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+/* POPUP DROPDOWN */
+.dropdown {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: 100%;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  z-index: 30;
+}
+
+.dropdownItem {
+  width: 100%;
+  padding: 10px;
+  background: white;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+
+  &:hover {
+    background: #f4f4f4;
+  }
+}
+
+.noTag {
+  padding: 12px;
+  text-align: center;
+  color: #777;
+}
+
+/* ================= POSTS ================= */
+.postArea {
+  width: 100%;
+}
+
+.card {
+  display: flex;
+  gap: 15px;
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #eee;
+}
+
+.imageWrapper {
+  width: 150px;
+  height: 115px;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+}
+
+.button {
+  margin-top: 8px;
+  display: inline-block;
+  padding: 6px 14px;
+  background: black;
+  color: white;
+  border-radius: 5px;
+}
+
+/* PAGINATION */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+/* ================= TEXT CLAMP 2 LINES ================= */
+.title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;   /* maksimal 2 baris */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.desc {
+  font-size: 0.95rem;
+  color: #444;
+  margin-bottom: 8px;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;   /* maksimal 2 baris */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

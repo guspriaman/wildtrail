@@ -94,7 +94,6 @@
 //   )
 // }
 
-
 "use client";
 
 import { useEffect, useState, useRef } from "react";
@@ -102,7 +101,12 @@ import styles from "./gallery.module.scss";
 
 export default function GalleryAdminPage() {
   const [items, setItems] = useState([]);
-  const [pageInfo, setPageInfo] = useState({ page: 1, perPage: 24, total: 0, totalPages: 1 });
+  const [pageInfo, setPageInfo] = useState({
+    page: 1,
+    perPage: 24,
+    total: 0,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(false);
   const [file, setFile] = useState(null);
   const [q, setQ] = useState("");
@@ -113,7 +117,11 @@ export default function GalleryAdminPage() {
 
   const load = async (page = 1) => {
     setLoading(true);
-    const res = await fetch(`/api/gallery/list?page=${page}&perPage=${pageInfo.perPage}&q=${encodeURIComponent(q)}&type=${type}`);
+    const res = await fetch(
+      `/api/gallery/list?page=${page}&perPage=${
+        pageInfo.perPage
+      }&q=${encodeURIComponent(q)}&type=${type}`
+    );
     const json = await res.json();
     if (json.success) {
       setItems(json.data);
@@ -122,21 +130,13 @@ export default function GalleryAdminPage() {
     setLoading(false);
   };
 
-  // useEffect(() => {
-  //   load(1());
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
   useEffect(() => {
     load(1);
   }, []);
-  
-  // search or filter
-  // const handleApplyFilter = () => load(1);
 
   const handleApplyFilter = () => {
     load(1);
   };
-  
 
   const handleUpload = async (e) => {
     e.preventDefault();
@@ -145,7 +145,10 @@ export default function GalleryAdminPage() {
     const fd = new FormData();
     fd.append("file", file);
 
-    const res = await fetch("/api/gallery/upload", { method: "POST", body: fd });
+    const res = await fetch("/api/gallery/upload", {
+      method: "POST",
+      body: fd,
+    });
     const json = await res.json();
     if (json.success) {
       alert("Upload sukses");
@@ -156,7 +159,11 @@ export default function GalleryAdminPage() {
 
   const handleDelete = async (id) => {
     if (!confirm("Hapus media ini?")) return;
-    const res = await fetch("/api/gallery/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    const res = await fetch("/api/gallery/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
     const json = await res.json();
     if (json.success) load(pageInfo.page);
     else alert("Gagal hapus");
@@ -171,7 +178,11 @@ export default function GalleryAdminPage() {
     if (!selected) return;
     const title = titleRef.current.value;
     const alt = altRef.current.value;
-    const res = await fetch("/api/gallery/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: selected.id, title, alt }) });
+    const res = await fetch("/api/gallery/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: selected.id, title, alt }),
+    });
     const json = await res.json();
     if (json.success) {
       alert("Metadata disimpan");
@@ -187,11 +198,15 @@ export default function GalleryAdminPage() {
 
   return (
     <div className={styles.wrapper}>
-      <h1>Media Library</h1>
+      <h1 className={styles.heading}>Media Library</h1>
 
       <div className={styles.controls}>
         <div>
-          <input placeholder="Search filename / title / alt" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input
+            placeholder="Search filename / title / alt"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
           <select value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">All</option>
             <option value="image">Images</option>
@@ -206,12 +221,18 @@ export default function GalleryAdminPage() {
         </form>
       </div>
 
-      {loading ? <p>Loading...</p> : (
+      {loading ? (
+        <p>Loading...</p>
+      ) : (
         <div className={styles.grid}>
           {items.map((it) => (
             <div key={it.id} className={styles.card}>
               {it.mime && it.mime.startsWith("image/") ? (
-                <img src={it.url} alt={it.filename} onClick={() => openEdit(it)} />
+                <img
+                  src={it.url}
+                  alt={it.filename}
+                  onClick={() => openEdit(it)}
+                />
               ) : (
                 <div className={styles.videoThumb} onClick={() => openEdit(it)}>
                   <video src={it.url} />
@@ -233,22 +254,44 @@ export default function GalleryAdminPage() {
 
       {/* Pagination */}
       <div className={styles.pagination}>
-        <button disabled={pageInfo.page <= 1} onClick={() => load(pageInfo.page - 1)}>Prev</button>
-        <span>{pageInfo.page} / {pageInfo.totalPages}</span>
-        <button disabled={pageInfo.page >= pageInfo.totalPages} onClick={() => load(pageInfo.page + 1)}>Next</button>
+        <button
+          disabled={pageInfo.page <= 1}
+          onClick={() => load(pageInfo.page - 1)}
+        >
+          Prev
+        </button>
+        <span>
+          {pageInfo.page} / {pageInfo.totalPages}
+        </span>
+        <button
+          disabled={pageInfo.page >= pageInfo.totalPages}
+          onClick={() => load(pageInfo.page + 1)}
+        >
+          Next
+        </button>
       </div>
 
       {/* Modal edit */}
       {selected && (
         <div className={styles.modal}>
           <div className={styles.modalInner}>
-            <button className={styles.close} onClick={() => setSelected(null)}>×</button>
+            <button className={styles.close} onClick={() => setSelected(null)}>
+              ×
+            </button>
 
             <div className={styles.modalBody}>
               {selected.mime && selected.mime.startsWith("image/") ? (
-                <img src={selected.url} alt={selected.filename} style={{ maxWidth: "100%" }} />
+                <img
+                  src={selected.url}
+                  alt={selected.filename}
+                  style={{ maxWidth: "100%" }}
+                />
               ) : (
-                <video src={selected.url} controls style={{ maxWidth: "100%" }} />
+                <video
+                  src={selected.url}
+                  controls
+                  style={{ maxWidth: "100%" }}
+                />
               )}
 
               <div className={styles.metaForm}>
@@ -258,7 +301,12 @@ export default function GalleryAdminPage() {
                 <input defaultValue={selected.alt || ""} ref={altRef} />
                 <div style={{ marginTop: 10 }}>
                   <button onClick={handleSaveMeta}>Simpan</button>
-                  <button onClick={() => copyUrl(selected.url)} style={{ marginLeft: 8 }}>Copy URL</button>
+                  <button
+                    onClick={() => copyUrl(selected.url)}
+                    style={{ marginLeft: 8 }}
+                  >
+                    Copy URL
+                  </button>
                 </div>
               </div>
             </div>

@@ -1,20 +1,21 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import styles from './posts.module.scss';
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import styles from "./posts.module.scss";
 
 export default function PostsPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // ==============================
-  // LOAD POSTS
-  // ==============================
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const postsPerPage = 10;
+
   useEffect(() => {
     async function loadPosts() {
       try {
-        const res = await fetch('/api/posts');
+        const res = await fetch("/api/posts");
         const data = await res.json();
         setPosts(data || []);
       } catch (error) {
@@ -25,40 +26,43 @@ export default function PostsPage() {
     loadPosts();
   }, []);
 
-  // ==============================
   // DELETE POST
-  // ==============================
   async function handleDelete(id) {
     const yes = confirm("Yakin ingin menghapus post ini?");
     if (!yes) return;
 
     try {
       const res = await fetch(`/api/posts/${id}`, { method: "DELETE" });
-
       if (!res.ok) {
         const err = await res.json();
         alert("Gagal menghapus: " + err.error);
         return;
       }
 
-      // Update state
-      setPosts(prev => prev.filter(post => post.id !== id));
-
+      setPosts((prev) => prev.filter((post) => post.id !== id));
       alert("Post berhasil dihapus");
     } catch (error) {
       alert("Terjadi kesalahan koneksi");
     }
   }
 
+  // ===================== Pagination Logic =====================
+  const totalPages = Math.ceil(posts.length / postsPerPage);
+  const startIndex = (currentPage - 1) * postsPerPage;
+  const currentPosts = posts.slice(startIndex, startIndex + postsPerPage);
+
+  const goToPage = (page) => {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+  };
+
   if (loading) return <p className={styles.loading}>Loading...</p>;
 
   return (
     <div className={styles.container}>
-
       {/* HEADER */}
       <div className={styles.headerRow}>
         <h1>Posts</h1>
-
         <Link href="/admin/posts/create">
           <button className={styles.createBtn}>+ Create New Post</button>
         </Link>
@@ -69,6 +73,7 @@ export default function PostsPage() {
         <table className={styles.table}>
           <thead>
             <tr>
+              <th>No</th>
               <th>Image</th>
               <th>Title</th>
               <th>Category</th>
@@ -79,9 +84,11 @@ export default function PostsPage() {
           </thead>
 
           <tbody>
-            {posts.length > 0 ? (
-              posts.map(post => (
+            {currentPosts.length > 0 ? (
+              currentPosts.map((post, index) => (
                 <tr key={post.id}>
+                  {/* NO */}
+                  <td>{startIndex + index + 1}</td>
 
                   {/* IMAGE */}
                   <td>
@@ -101,20 +108,34 @@ export default function PostsPage() {
 
                   {/* CATEGORY */}
                   <td>{post.category_name || "-"}</td>
-
+                  <td>{post.tags || "-"}</td>
                   {/* DATE */}
+                  {/* <td>{post.date ? new Date(post.date).toLocaleDateString() : "-"}</td> */}
                   <td>
-                    {post.date
-                      ? new Date(post.date).toLocaleDateString()
+                    {post.updated_at && post.updated_at !== post.created_at
+                      ? new Intl.DateTimeFormat("id-ID", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }).format(new Date(post.updated_at))
+                      : post.created_at
+                      ? new Intl.DateTimeFormat("id-ID", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }).format(new Date(post.created_at))
                       : "-"}
                   </td>
 
-                  {/* ACTION BUTTONS */}
+                  {/* ACTION */}
                   <td className={styles.actionCol}>
                     <Link href={`/admin/posts/edit/${post.id}`}>
                       <button className={styles.editBtn}>Edit</button>
                     </Link>
-
                     <button
                       className={styles.deleteBtn}
                       onClick={() => handleDelete(post.id)}
@@ -126,7 +147,7 @@ export default function PostsPage() {
               ))
             ) : (
               <tr>
-                <td colSpan={5} className={styles.emptyState}>
+                <td colSpan={6} className={styles.emptyState}>
                   Tidak ada post.
                 </td>
               </tr>
@@ -135,6 +156,34 @@ export default function PostsPage() {
         </table>
       </div>
 
+      {/* PAGINATION */}
+      {totalPages > 1 && (
+        <div className={styles.pagination}>
+          <button
+            onClick={() => goToPage(currentPage - 1)}
+            disabled={currentPage === 1}
+          >
+            Prev
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => (
+            <button
+              key={i + 1}
+              onClick={() => goToPage(i + 1)}
+              className={currentPage === i + 1 ? styles.activePage : ""}
+            >
+              {i + 1}
+            </button>
+          ))}
+
+          <button
+            onClick={() => goToPage(currentPage + 1)}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   );
 }

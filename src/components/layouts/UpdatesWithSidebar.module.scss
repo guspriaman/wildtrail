@@ -1,0 +1,23 @@
+.mainLayout {
+    width: 100%;
+    max-width: 1300px;
+    margin: 50px auto;
+    padding: 0 20px;
+  
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+  }
+  
+  .leftContent {
+    width: 70%;
+  }
+  
+  .rightSidebar {
+    width: 25%;
+    position: sticky;
+    top: 100px;
+    padding-top: 2.5rem;
+  }
+  

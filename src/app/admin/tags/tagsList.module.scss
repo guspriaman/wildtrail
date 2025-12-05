@@ -1,65 +1,95 @@
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap");
+/* tagsList.module.scss */
 
+/* Container utama */
 .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 2rem;
   font-family: "Open Sans", sans-serif;
-  background: #ffffff;
-  padding: 30px;
-  color: #000000;
+  color: #000;
+}
+
+/* Header Row (Title + Search + Button) */
+.headerRow {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
 }
 
 .title {
-  font-size: 26px;
+  font-size: 2rem;
   font-weight: 700;
-  margin-bottom: 20px;
+  color: #2d988d;
+  flex-shrink: 0;
+}
+
+.searchInput {
+  flex: 1;
+  padding: 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+
+  &:focus {
+    outline: none;
+    border-color: #2d988d;
+  }
 }
 
 .btnCreate {
-  display: inline-block;
-  background: #000;
+  background: #427a76;
   color: #fff;
   padding: 10px 18px;
   border-radius: 6px;
   font-weight: 600;
   text-decoration: none;
-  margin-bottom: 20px;
   transition: 0.2s;
 
   &:hover {
-    background: #333;
+    background: #2d988d;
   }
 }
 
+/* Table */
 .tableWrapper {
   overflow-x: auto;
-  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  overflow: hidden;
 
-  th {
-    background: #f7f7f7;
-    font-weight: 700;
-    padding: 14px;
-    border-bottom: 2px solid #ddd;
+  thead {
+    background: #2d988d;
+    color: #fff;
+
+    th {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
   }
 
-  td {
-    padding: 14px;
-    border-bottom: 1px solid #eee;
-  }
+  tbody {
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      font-size: 0.95rem;
+      color: #333;
+    }
 
-  tr:hover td {
-    background: #fafafa;
+    tr:hover td {
+      background-color: #f1f5f9;
+    }
   }
 }
 
-/* BUTTON BASE */
+/* Buttons di Table */
 .btnEdit,
 .btnDelete {
   padding: 6px 12px;
@@ -72,7 +102,6 @@
   transition: 0.2s;
 }
 
-/* EDIT STYLE */
 .btnEdit {
   background: #0073e6;
   color: #fff;
@@ -82,7 +111,6 @@
   }
 }
 
-/* DELETE STYLE */
 .btnDelete {
   background: #e03131;
   color: #fff;
@@ -93,20 +121,20 @@
   }
 }
 
-/* PAGINATION */
+/* Pagination */
 .pagination {
   margin-top: 20px;
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
 
   button {
-    padding: 8px 14px;
-    border: 1px solid #000;
-    background: #fff;
-    cursor: pointer;
-    font-weight: 600;
+    padding: 6px 12px;
     border-radius: 4px;
+    border: 1px solid #ccc;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
 
     &:disabled {
       opacity: 0.4;
@@ -114,12 +142,20 @@
     }
 
     &:hover:not(:disabled) {
-      background: #f0f0f0;
+      background: #2d988d;
+      color: #fff;
+      border-color: #2d988d;
     }
+  }
+
+  .activePage {
+    background: #2d988d;
+    color: #fff;
+    border-color: #2d988d;
   }
 }
 
-/* MODAL OVERLAY */
+/* Modal Delete */
 .modalOverlay {
   position: fixed;
   top: 0;
@@ -132,7 +168,6 @@
   align-items: center;
 }
 
-/* MODAL BOX */
 .modal {
   background: #fff;
   padding: 24px;
@@ -140,51 +175,51 @@
   border-radius: 10px;
   text-align: center;
 
-  h3 {
+  .modalTitle {
     font-size: 20px;
     font-weight: 700;
   }
 
-  p {
+  .modalText {
     margin: 12px 0 20px;
     font-size: 14px;
     color: #555;
   }
-}
 
-.modalButtons {
-  display: flex;
-  justify-content: space-between;
-}
+  .modalButtons {
+    display: flex;
+    justify-content: space-between;
 
-.cancel {
-  background: #ddd;
-  border: none;
-  padding: 8px 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
+    .cancel {
+      background: #ddd;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
 
-  &:hover {
-    background: #cfcfcf;
+      &:hover {
+        background: #cfcfcf;
+      }
+    }
+
+    .confirm {
+      background: #e03131;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+
+      &:hover {
+        background: #c92a2a;
+      }
+    }
   }
 }
 
-.confirm {
-  background: #e03131;
-  color: #fff;
-  border: none;
-  padding: 8px 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-
-  &:hover {
-    background: #c92a2a;
-  }
-}
-
-/* POPUP SUCCESS */
+/* Popup Success */
 .successPopup {
   position: fixed;
   bottom: 30px;
@@ -206,4 +241,12 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Empty state */
+.empty {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 1rem;
+  color: #6b7280;
 }
