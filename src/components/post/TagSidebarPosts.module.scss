@@ -1,6 +1,13 @@
 .wrapper {
   width: 100%;
   display: block;
+
+  border: 1px solid #ddd;   
+  border-radius: 10px;      
+  padding: 20px;         
+
+  background: #fff;        
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05); 
 }
 
 /* ================= SEARCH BAR ================= */
@@ -8,6 +15,8 @@
   position: relative;
   width: 100%;
   margin-bottom: 25px;
+  color: #000;
+
 }
 
 .searchInput {
@@ -16,6 +25,8 @@
   border-radius: 6px;
   border: 1px solid #ccc;
   font-size: 1rem;
+  color: #000;
+
 }
 
 /* POPUP DROPDOWN */
@@ -31,12 +42,15 @@
   overflow-y: auto;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
   z-index: 30;
+  color: #000;
+
 }
 
 .dropdownItem {
   width: 100%;
   padding: 10px;
   background: white;
+  color: #000;
   text-align: left;
   border-bottom: 1px solid #eee;
   cursor: pointer;
@@ -98,7 +112,7 @@
   font-size: 1.05rem;
   font-weight: 600;
   margin-bottom: 6px;
-
+  color: #000;
   display: -webkit-box;
   -webkit-line-clamp: 2;   /* maksimal 2 baris */
   -webkit-box-orient: vertical;

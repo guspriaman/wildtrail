@@ -1,0 +1,120 @@
+.commentForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+    }
+  
+    textarea {
+      height: 120px;
+      resize: vertical;
+    }
+  
+    button {
+      background: #000;
+      color: white;
+      padding: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+    }
+  
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+  
+  /* POPUP NOTIFIKASI */
+  .popup {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    color: white;
+    z-index: 9999;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .success {
+    background: #0e9f00; // hijau
+  }
+  
+  .error {
+    background: #c70000; // merah
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+
+
+  .commentList {
+    margin-top: 30px;
+  
+    h3 {
+      font-size: 20px;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+  }
+  
+  .commentItem {
+    display: flex;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .commentContent {
+    flex: 1;
+  }
+  
+  .commentName {
+    font-size: 15px;
+    margin: 0;
+  }
+  
+  .commentText {
+    margin: 5px 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  
+  .commentDate {
+    font-size: 12px;
+    color: #777;
+  }
+  
+  .noComment {
+    padding: 10px 0;
+    color: #555;
+    font-style: italic;
+  }
+  

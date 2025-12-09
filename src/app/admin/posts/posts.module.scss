@@ -21,7 +21,7 @@
 }
 
 .createBtn {
-  background: #10b981;
+  background: #427A76;
   color: #fff;
   font-weight: 600;
   padding: 0.6rem 1rem;
@@ -95,7 +95,7 @@
 }
 
 .editBtn {
-  background: #3b82f6;
+  background: #427A76;
   color: white;
   border-radius: 6px;
   border: none;
@@ -105,7 +105,7 @@
   transition: 0.2s;
 
   &:hover {
-    background: #2563eb;
+    background: #0d6a63;
   }
 }
 
@@ -168,8 +168,8 @@
   }
 
   .activePage {
-    background: #3b82f6;
+    background: #427A76;
     color: white;
-    border-color: #3b82f6;
+    border-color: #0d6a63;
   }
 }

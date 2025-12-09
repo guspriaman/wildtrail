@@ -87,6 +87,16 @@ export default function AdminLayout({ children }) {
                 </Link>
               </li>
               <li>
+                <Link href="/admin/comments">
+                  <FiFileText /> Comment Posts
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/likes">
+                  <FiFileText /> Like Posts
+                </Link>
+              </li>
+              <li>
                 <Link href="/admin/posts/create">
                   <FiPlusCircle /> Create Post
                 </Link>

@@ -3,113 +3,157 @@
   top: 0;
   left: 0;
   width: 100%;
+  padding: 12px 20px;
+  z-index: 1000;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px;
-  z-index: 1000;
-  background: transparent;
-  transition: background 0.3s, box-shadow 0.3s;
-  box-shadow: none;
+
+  background: #427a76;
+  // background: transparent;
+  // transition: background 0.3s ease, box-shadow 0.3s ease;
 
   &.scrolled {
-    background: #427A76;
+    background: #427a76;     // bg saat scroll
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+
+    .nav ul li a {
+      color: #000;           // text hitam saat scroll
+    }
+
+    .iconBtn svg {
+      color: #333;
+    }
+  }
+}
+
+.logo img {
+  width: 150px;
+  height: auto;
+}
+
+/* ======================
+   NAVIGATION (DESKTOP)
+====================== */
+.nav {
+  ul {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+
+    li a {
+      text-decoration: none;
+      font-size: 15px;
+      color: #fff;  // default before scroll
+      font-weight: 300;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #427A76;
+      }
+    }
   }
 
-  .logo {
-    flex: 1 1 150px;
-  }
-
-  .nav {
-    flex: 2 1 auto;
+  /* mobile hidden nav */
+  @media (max-width: 768px) {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    width: 100%;
+    background: white;
+    padding: 20px 25px;
+    transform: translateY(-200%);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
 
     ul {
-      display: flex;
-      justify-content: space-around;
-      gap: 25px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      text-transform: uppercase;
+      flex-direction: column;
+      gap: 18px;
 
       li a {
-        font-weight: 300;
-        text-decoration: none;
-        transition: color 0.2s;
-
-        /* default: hitam untuk bg transparan */
-        color: #111;
-
-        &:hover {
-          color: #427A76;
-        }
+        color: #222 !important;
+        font-size: 17px;
       }
+    }
+
+    &.open {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
     }
   }
+}
 
-  .search {
-    flex: 1 1 100px; // ⬅ diperkecil 50%
-    display: flex;
-    justify-content: flex-end;
+/* ======================
+   RIGHT SECTION (ICONS)
+====================== */
+.rightSection {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
 
-    input {
-      width: 50%;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid rgba(0,0,0,0.2); // border halus
-      outline: none;
-      font-size: 0.95rem;
-      transition: all 0.2s;
-      background: rgba(255,255,255,0.95); // background sedikit putih transparan
-      color: #111;
+.iconBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
 
-      &:focus {
-        border-color: #427A76;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-      }
-
-      &::placeholder {
-        color: #999;
-      }
-    }
+  svg {
+    color: white;
+    transition: 0.2s;
   }
 
-  /* ======================= */
-  /* WARNA MENU SAAT SCROLLED */
-  &.scrolled {
-    .nav ul li a {
-      color: #fff;
-    }
+  &:hover svg {
+    opacity: 0.7;
+  }
+}
 
-    .search input {
-      background: rgba(255,255,255,0.2);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.4);
+/* ======================
+   SEARCH MODAL
+====================== */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(3px);
 
-      &::placeholder {
-        color: rgba(255,255,255,0.7);
-      }
-    }
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modalContent {
+  background: #fff;
+  padding: 30px;
+  width: 90%;
+  max-width: 450px;
+  border-radius: 12px;
+  text-align: center;
+
+  h3 {
+    margin-bottom: 15px;
+    font-weight: 600;
   }
 
-  @media screen and (max-width: 768px) {
-    flex-direction: column;
-    align-items: flex-start;
-
-    .nav ul {
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .search {
-      width: 100%;
-      margin-top: 10px;
-
-      input {
-        width: 100%;
-      }
-    }
+  input {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
   }
+}
+
+.closeBtn {
+  padding: 10px 20px;
+  background: #427A76;
+  border: none;
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
 }

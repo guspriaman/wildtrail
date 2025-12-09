@@ -4,10 +4,11 @@
   max-width: 1200px;
   margin: 0 auto;
   font-family: "Open Sans", sans-serif;
+  color: #000;
 
   .cardsWrapper {
     display: grid;
-    grid-template-columns: repeat(2, 1fr); // max 4 per baris
+    grid-template-columns: repeat(2, 1fr);
     gap: 25px;
 
     .card {
@@ -38,11 +39,8 @@
           margin-bottom: 8px;
         }
 
-        /* ======= CATEGORY STYLE ======= */
         .categories {
           font-size: 0.75rem;
-          display: inline-block;
-          // color: #2d988d;
           font-weight: 300;
           margin-bottom: 10px;
         }
@@ -71,8 +69,8 @@
           &:hover {
             background: #fff;
             color: #2d988d;
-            border: 1px solid #2d988d; 
-            border-radius: 10px; 
+            border: 1px solid #2d988d;
+            border-radius: 10px;
           }
         }
 
@@ -96,13 +94,23 @@
     padding: 30px 0;
   }
 
-  @media screen and (max-width: 1024px) {
+ 
+  /* Laptop */
+  @media (max-width: 1024px) {
     .cardsWrapper {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 
-  @media screen and (max-width: 640px) {
+  /* Tablet / Mobile — 2 sejajar */
+  @media (max-width: 768px) {
+    .cardsWrapper {
+      grid-template-columns: repeat(2, 1fr); // sesuai permintaan
+    }
+  }
+
+  /* HP kecil — 1 kolom */
+  @media (max-width: 480px) {
     .cardsWrapper {
       grid-template-columns: 1fr;
     }

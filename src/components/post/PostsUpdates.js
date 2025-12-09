@@ -1,29 +1,67 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import styles from "./PostsUpdates.module.scss";
+
+export default function PostsUpdates({ posts = [] }) {
+  const filtered = posts.filter((p) => {
+    const slug = (p.category_slug || "").toLowerCase();
+    const name = (p.category_name || "").toLowerCase();
+    return slug === "updates" || name === "updates";
+  });
+
+  return (
+    <section className={styles.postsUpdates}>
+      <h2 className={styles.title}>Updates</h2>
+
+      <div className={styles.cardsWrapper}>
+        {filtered.map((post) => {
+          const img = post.featured_image || "/placeholder.jpg";
+          return (
+            <div key={post.id} className={styles.card}>
+              <div className={styles.imageWrapper}>
+                <Image src={img} alt={post.title} fill />
+              </div>
+              <div className={styles.content}>
+                <h3>{post.title}</h3>
+                <Link href={`/posts/${post.id}`} className={styles.button}>
+                  Read More
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+
+
 // "use client";
 
 // import { useEffect, useState } from "react";
 // import Image from "next/image";
 // import Link from "next/link";
-// import styles from "./PostList.module.scss";
+// import styles from "./PostsUpdates.module.scss";
 
 // export default function PostsUpdates({ apiEndpoint = "/api" }) {
 //   const [posts, setPosts] = useState([]);
 //   const [loading, setLoading] = useState(true);
+//   const categoryTarget = "updates"; // kategori yang ingin difilter
 
-//   // ================= Load posts =================
 //   async function loadPosts() {
 //     try {
 //       setLoading(true);
 //       const endpoint = apiEndpoint?.trim() || "/api";
-//       console.log("🔗 Fetching posts from:", `${endpoint}/posts`);
 
 //       const res = await fetch(`${endpoint}/posts`);
 //       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
 
 //       const data = await res.json();
 //       const safeData = Array.isArray(data) ? data : [];
-//       console.log("🔹 Data mentah dari API:", safeData);
 
-//       // NORMALISASI post → pastikan ada slug, title, dan category
 //       const normalizedPosts = safeData.map((post) => {
 //         const categoryName =
 //           post.category_name ||
@@ -31,10 +69,13 @@
 //           post.categoryTitle ||
 //           post.category_label ||
 //           "";
+
 //         const categorySlug =
 //           post.category_slug ||
 //           post.categorySlug ||
-//           (categoryName ? categoryName.toLowerCase().replace(/\s+/g, "-") : "");
+//           (categoryName
+//             ? categoryName.toLowerCase().replace(/\s+/g, "-")
+//             : "");
 
 //         return {
 //           ...post,
@@ -44,33 +85,29 @@
 //           category_slug: categorySlug,
 //         };
 //       });
-//       console.log("🔹 Data setelah normalisasi:", normalizedPosts);
 
-//       // FILTER post "updates"
+//       // Filter berdasarkan kategori
 //       const filteredPosts = normalizedPosts.filter((post) => {
-//         // 1️⃣ Cek kategori dulu
 //         if (
-//           post.category_slug === "updates" ||
-//           post.category_name.toLowerCase() === "updates"
+//           post.category_slug === categoryTarget ||
+//           post.category_name.toLowerCase() === categoryTarget
 //         ) {
 //           return true;
 //         }
 
-//         // 2️⃣ Fallback cek slug atau title
+//         // fallback berdasarkan slug atau title
 //         if (
-//           post.slug.includes("updates") ||
-//           post.title.toLowerCase().includes("updates")
+//           post.slug.includes(categoryTarget) ||
+//           post.title.toLowerCase().includes(categoryTarget)
 //         ) {
 //           return true;
 //         }
 
 //         return false;
 //       });
-//       console.log('🔹 Hasil filter "updates":', filteredPosts);
 
 //       setPosts(filteredPosts);
 //     } catch (err) {
-//       console.error("❌ Gagal load posts:", err);
 //       setPosts([]);
 //     } finally {
 //       setLoading(false);
@@ -81,21 +118,26 @@
 //     loadPosts();
 //   }, []);
 
-//   return (
-//     <section className={styles.postList}>
-//       {/* Judul */}
-//       <h2 className={styles.sectionTitle}>Updates</h2>
+//   // Gunakan nama kategori asli sebagai judul (jika ada)
+//   const dynamicTitle =
+//     posts[0]?.category_name ||
+//     posts[0]?.categorySlug ||
+//     posts[0]?.category ||
+//     "Updates";
 
-//       {/* Posts */}
+//   return (
+//     <section className={styles.postsUpdates}>
+//       <h2 className={styles.title}>{dynamicTitle}</h2>
+
 //       <div className={styles.cardsWrapper}>
 //         {loading ? (
-//           <p className={styles.loading}>Memuat post...</p>
+//           <p className={styles.status}>Memuat post...</p>
 //         ) : posts.length === 0 ? (
-//           <p className={styles.empty}>Tidak ada post "updates".</p>
+//           <p className={styles.status}>Tidak ada post untuk kategori ini.</p>
 //         ) : (
 //           posts.map((post, idx) => {
 //             const imageSrc =
-//               post.featured_image && post.featured_image.trim() !== ""
+//               post.featured_image?.trim() !== "" && post.featured_image
 //                 ? post.featured_image
 //                 : "/placeholder.jpg";
 
@@ -110,6 +152,7 @@
 //                     priority
 //                   />
 //                 </div>
+
 //                 <div className={styles.content}>
 //                   <h3>{post.title}</h3>
 
@@ -124,7 +167,7 @@
 //                       }}
 //                     />
 //                   ) : (
-//                     <p className={styles.description}>Tidak ada deskripsi</p>
+//                     <p className={styles.description}>Tidak ada deskripsi.</p>
 //                   )}
 
 //                   <Link href={`/posts/${post.id}`} className={styles.button}>
@@ -139,151 +182,6 @@
 //     </section>
 //   );
 // }
-
-
-"use client";
-
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import styles from "./PostsUpdates.module.scss";
-
-export default function PostsUpdates({ apiEndpoint = "/api" }) {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const categoryTarget = "updates"; // kategori yang ingin difilter
-
-  async function loadPosts() {
-    try {
-      setLoading(true);
-      const endpoint = apiEndpoint?.trim() || "/api";
-
-      const res = await fetch(`${endpoint}/posts`);
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-
-      const data = await res.json();
-      const safeData = Array.isArray(data) ? data : [];
-
-      const normalizedPosts = safeData.map((post) => {
-        const categoryName =
-          post.category_name ||
-          post.category ||
-          post.categoryTitle ||
-          post.category_label ||
-          "";
-
-        const categorySlug =
-          post.category_slug ||
-          post.categorySlug ||
-          (categoryName
-            ? categoryName.toLowerCase().replace(/\s+/g, "-")
-            : "");
-
-        return {
-          ...post,
-          title: post.title?.trim() || "Untitled Post",
-          slug: post.slug?.toLowerCase() || "",
-          category_name: categoryName,
-          category_slug: categorySlug,
-        };
-      });
-
-      // Filter berdasarkan kategori
-      const filteredPosts = normalizedPosts.filter((post) => {
-        if (
-          post.category_slug === categoryTarget ||
-          post.category_name.toLowerCase() === categoryTarget
-        ) {
-          return true;
-        }
-
-        // fallback berdasarkan slug atau title
-        if (
-          post.slug.includes(categoryTarget) ||
-          post.title.toLowerCase().includes(categoryTarget)
-        ) {
-          return true;
-        }
-
-        return false;
-      });
-
-      setPosts(filteredPosts);
-    } catch (err) {
-      setPosts([]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadPosts();
-  }, []);
-
-  // Gunakan nama kategori asli sebagai judul (jika ada)
-  const dynamicTitle =
-    posts[0]?.category_name ||
-    posts[0]?.categorySlug ||
-    posts[0]?.category ||
-    "Updates";
-
-  return (
-    <section className={styles.postsUpdates}>
-      <h2 className={styles.title}>{dynamicTitle}</h2>
-
-      <div className={styles.cardsWrapper}>
-        {loading ? (
-          <p className={styles.status}>Memuat post...</p>
-        ) : posts.length === 0 ? (
-          <p className={styles.status}>Tidak ada post untuk kategori ini.</p>
-        ) : (
-          posts.map((post, idx) => {
-            const imageSrc =
-              post.featured_image?.trim() !== "" && post.featured_image
-                ? post.featured_image
-                : "/placeholder.jpg";
-
-            return (
-              <div key={post.id || idx} className={styles.card}>
-                <div className={styles.imageWrapper}>
-                  <Image
-                    src={imageSrc}
-                    alt={post.title}
-                    fill
-                    style={{ objectFit: "cover" }}
-                    priority
-                  />
-                </div>
-
-                <div className={styles.content}>
-                  <h3>{post.title}</h3>
-
-                  {post.content ? (
-                    <div
-                      className={styles.description}
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          post.content.length > 150
-                            ? post.content.substring(0, 150) + "..."
-                            : post.content,
-                      }}
-                    />
-                  ) : (
-                    <p className={styles.description}>Tidak ada deskripsi.</p>
-                  )}
-
-                  <Link href={`/posts/${post.id}`} className={styles.button}>
-                    Read More
-                  </Link>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </section>
-  );
-}
 
 
 // "use client";

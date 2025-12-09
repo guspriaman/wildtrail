@@ -1,23 +1,40 @@
 .mainLayout {
+  width: 100%;
+  max-width: 1300px;
+  margin: 50px auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+    gap: 30px;
+    padding: 0 15px;
+  }
+}
+
+.leftContent {
+  width: 70%;
+
+  @media (max-width: 900px) {
     width: 100%;
-    max-width: 1300px;
-    margin: 50px auto;
-    padding: 0 20px;
-  
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 40px;
   }
-  
-  .leftContent {
-    width: 70%;
+}
+
+.rightSidebar {
+  width: 25%;
+  position: sticky;
+  top: 100px;
+  padding-top: 2.5rem;
+
+  @media (max-width: 900px) {
+    width: 100%;
+    position: relative;
+    top: 0;
+    padding-top: 0;
+    padding-bottom: 15px;
+    border-top: 1px solid #eee;
   }
-  
-  .rightSidebar {
-    width: 25%;
-    position: sticky;
-    top: 100px;
-    padding-top: 2.5rem;
-  }
-  
+}

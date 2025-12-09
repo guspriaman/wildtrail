@@ -280,74 +280,24 @@
 //   );
 // }
 
-
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import styles from "./PostList.module.scss";
 
-export default function PostList({ apiEndpoint = "/api" }) {
-  const [categories, setCategories] = useState([]);
-  const [posts, setPosts] = useState([]);
+export default function PostList({ posts = [], categories = [] }) {
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  // ================= Load categories =================
-  async function loadCategories() {
-    try {
-      const endpoint = apiEndpoint?.trim() || "/api";
-      const res = await fetch(`${endpoint}/categories`);
-      const data = await res.json();
-
-      const safeData = Array.isArray(data) ? data : [];
-      setCategories(safeData);
-
-      // Set default selectedCategory null → tampil semua post
-      setSelectedCategory(null);
-    } catch (err) {
-      console.error("Gagal load categories:", err);
-      setCategories([]);
-    }
-  }
-
-  // ================= Load posts =================
-  async function loadPosts(categoryId) {
-    try {
-      setLoading(true);
-      const endpoint = apiEndpoint?.trim() || "/api";
-      const res = await fetch(`${endpoint}/posts`);
-      const data = await res.json();
-
-      const safeData = Array.isArray(data) ? data : [];
-
-      const filteredPosts = categoryId
-        ? safeData.filter((post) => post?.category_id === categoryId)
-        : safeData; // jika null → tampil semua post
-
-      setPosts(filteredPosts);
-    } catch (err) {
-      console.error("Gagal load posts:", err);
-      setPosts([]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadCategories();
-  }, []);
-
-  useEffect(() => {
-    loadPosts(selectedCategory);
-  }, [selectedCategory]);
+  const filtered =
+    selectedCategory === null
+      ? posts
+      : posts.filter((p) => p.category_id === selectedCategory);
 
   return (
     <section className={styles.postList}>
-      {/* Category Buttons */}
       <div className={styles.categoryButtons}>
-        {/* BUTTON ALL di kiri */}
         <button
           className={selectedCategory === null ? styles.active : ""}
           onClick={() => setSelectedCategory(null)}
@@ -355,7 +305,6 @@ export default function PostList({ apiEndpoint = "/api" }) {
           All
         </button>
 
-        {/* BUTTON KATEGORI di kanan */}
         <div className={styles.rightButtons}>
           {categories.map((cat) => (
             <button
@@ -363,62 +312,173 @@ export default function PostList({ apiEndpoint = "/api" }) {
               className={selectedCategory === cat.id ? styles.active : ""}
               onClick={() => setSelectedCategory(cat.id)}
             >
-              {cat?.name || "Unnamed"}
+              {cat.name}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Posts */}
       <div className={styles.cardsWrapper}>
-        {loading ? (
-          <p className={styles.loading}>Memuat post...</p>
-        ) : posts.length === 0 ? (
-          <p className={styles.empty}>Tidak ada post.</p>
-        ) : (
-          posts.map((post) => {
-            const imageSrc =
-              post?.featured_image && post.featured_image.trim() !== ""
-                ? post.featured_image
-                : "/placeholder.jpg";
-
-            return (
-              <div key={post.id} className={styles.card}>
-                <div className={styles.imageWrapper}>
-                  <Image
-                    src={imageSrc}
-                    alt={post?.title || "No title"}
-                    fill
-                    style={{ objectFit: "cover" }}
-                    priority
-                  />
-                </div>
-                <div className={styles.content}>
-                  <h3>{post?.title || "Untitled Post"}</h3>
-
-                  {post?.content ? (
-                    <div
-                      className={styles.description}
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          post.content.length > 150
-                            ? post.content.substring(0, 150) + "..."
-                            : post.content,
-                      }}
-                    />
-                  ) : (
-                    <p className={styles.description}>Tidak ada deskripsi</p>
-                  )}
-
-                  <Link href={`/posts/${post?.id}`} className={styles.button}>
-                    Read More
-                  </Link>
-                </div>
+        {filtered.map((post) => {
+          const img = post.featured_image || "/placeholder.jpg";
+          return (
+            <div key={post.id} className={styles.card}>
+              <div className={styles.imageWrapper}>
+                <Image src={img} alt={post.title} fill />
               </div>
-            );
-          })
-        )}
+              <div className={styles.content}>
+                <h3>{post.title}</h3>
+                <Link href={`/posts/${post.id}`} className={styles.button}>
+                  Read More
+                </Link>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
 }
+
+
+// "use client";
+
+// import { useEffect, useState } from "react";
+// import Image from "next/image";
+// import Link from "next/link";
+// import styles from "./PostList.module.scss";
+
+// export default function PostList({ apiEndpoint = "/api" }) {
+//   const [categories, setCategories] = useState([]);
+//   const [posts, setPosts] = useState([]);
+//   const [selectedCategory, setSelectedCategory] = useState(null);
+//   const [loading, setLoading] = useState(true);
+
+//   // ================= Load categories =================
+//   async function loadCategories() {
+//     try {
+//       const endpoint = apiEndpoint?.trim() || "/api";
+//       const res = await fetch(`${endpoint}/categories`);
+//       const data = await res.json();
+
+//       const safeData = Array.isArray(data) ? data : [];
+//       setCategories(safeData);
+
+//       // Set default selectedCategory null → tampil semua post
+//       setSelectedCategory(null);
+//     } catch (err) {
+//       console.error("Gagal load categories:", err);
+//       setCategories([]);
+//     }
+//   }
+
+//   // ================= Load posts =================
+//   async function loadPosts(categoryId) {
+//     try {
+//       setLoading(true);
+//       const endpoint = apiEndpoint?.trim() || "/api";
+//       const res = await fetch(`${endpoint}/posts`);
+//       const data = await res.json();
+
+//       const safeData = Array.isArray(data) ? data : [];
+
+//       const filteredPosts = categoryId
+//         ? safeData.filter((post) => post?.category_id === categoryId)
+//         : safeData; // jika null → tampil semua post
+
+//       setPosts(filteredPosts);
+//     } catch (err) {
+//       console.error("Gagal load posts:", err);
+//       setPosts([]);
+//     } finally {
+//       setLoading(false);
+//     }
+//   }
+
+//   useEffect(() => {
+//     loadCategories();
+//   }, []);
+
+//   useEffect(() => {
+//     loadPosts(selectedCategory);
+//   }, [selectedCategory]);
+
+//   return (
+//     <section className={styles.postList}>
+//       {/* Category Buttons */}
+//       <div className={styles.categoryButtons}>
+//         {/* BUTTON ALL di kiri */}
+//         <button
+//           className={selectedCategory === null ? styles.active : ""}
+//           onClick={() => setSelectedCategory(null)}
+//         >
+//           All
+//         </button>
+
+//         {/* BUTTON KATEGORI di kanan */}
+//         <div className={styles.rightButtons}>
+//           {categories.map((cat) => (
+//             <button
+//               key={cat.id}
+//               className={selectedCategory === cat.id ? styles.active : ""}
+//               onClick={() => setSelectedCategory(cat.id)}
+//             >
+//               {cat?.name || "Unnamed"}
+//             </button>
+//           ))}
+//         </div>
+//       </div>
+
+//       {/* Posts */}
+//       <div className={styles.cardsWrapper}>
+//         {loading ? (
+//           <p className={styles.loading}>Memuat post...</p>
+//         ) : posts.length === 0 ? (
+//           <p className={styles.empty}>Tidak ada post.</p>
+//         ) : (
+//           posts.map((post) => {
+//             const imageSrc =
+//               post?.featured_image && post.featured_image.trim() !== ""
+//                 ? post.featured_image
+//                 : "/placeholder.jpg";
+
+//             return (
+//               <div key={post.id} className={styles.card}>
+//                 <div className={styles.imageWrapper}>
+//                   <Image
+//                     src={imageSrc}
+//                     alt={post?.title || "No title"}
+//                     fill
+//                     style={{ objectFit: "cover" }}
+//                     priority
+//                   />
+//                 </div>
+//                 <div className={styles.content}>
+//                   <h3>{post?.title || "Untitled Post"}</h3>
+
+//                   {post?.content ? (
+//                     <div
+//                       className={styles.description}
+//                       dangerouslySetInnerHTML={{
+//                         __html:
+//                           post.content.length > 150
+//                             ? post.content.substring(0, 150) + "..."
+//                             : post.content,
+//                       }}
+//                     />
+//                   ) : (
+//                     <p className={styles.description}>Tidak ada deskripsi</p>
+//                   )}
+
+//                   <Link href={`/posts/${post?.id}`} className={styles.button}>
+//                     Read More
+//                   </Link>
+//                 </div>
+//               </div>
+//             );
+//           })
+//         )}
+//       </div>
+//     </section>
+//   );
+// }
