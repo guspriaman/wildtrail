@@ -42,12 +42,24 @@ export default function PostByTag({ posts = [], tags = [] }) {
 
       <div className={styles.cardsWrapper}>
         {filtered.map((post) => {
-          const img = post.featured_image || "/placeholder.jpg";
+          const img =
+            typeof post.featured_image === "string" &&
+            post.featured_image.startsWith("http")
+              ? post.featured_image
+              : "/placeholder.jpg";
+
           return (
             <div key={post.id} className={styles.card}>
               <div className={styles.imageWrapper}>
-                <Image src={img} alt={post.title} fill />
+                <Image
+                  src={img}
+                  alt={post.title}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                />
               </div>
+
               <div className={styles.content}>
                 <h3>{post.title}</h3>
               </div>

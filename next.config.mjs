@@ -3,7 +3,17 @@ const nextConfig = {
   reactCompiler: false, // ⬅ MATIKAN TOTAL, sumber masalahnya
 
   // Hapus atau matikan Turbopack
-  turbopack: false, // atau hapus key ini sama sekali
+  turbopack: false,
+
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "backend.destinasian.co.id",
+        pathname: "/**",
+      },
+    ],
+  },
 
   env: {
     JWT_SECRET: process.env.JWT_SECRET,

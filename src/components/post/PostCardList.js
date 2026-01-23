@@ -4,80 +4,98 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./PostCardList.module.scss";
 
+/* ==========================
+   HELPERS
+========================== */
+function resolveImage(src) {
+  if (!src) return "/images/placeholder.jpg";
+  if (src.startsWith("http")) return src;
+  if (src.startsWith("/")) return src;
+  return `/${src}`;
+}
+
+function stripHtml(html = "") {
+  return html.replace(/<[^>]*>/g, "");
+}
+
+function excerpt(html = "", limit = 150) {
+  const text = stripHtml(html);
+  return text.length > limit ? text.slice(0, limit) + "..." : text;
+}
+
+function slugify(text = "") {
+  return text.toLowerCase().trim().replace(/\s+/g, "-");
+}
+
+/* ==========================
+   COMPONENT
+========================== */
 export default function PostCardList({ posts = [] }) {
+  if (!posts.length) {
+    return (
+      <section className={styles.postList}>
+        <p className={styles.empty}>Tidak ada post.</p>
+      </section>
+    );
+  }
+
   return (
     <section className={styles.postList}>
       <div className={styles.cardsWrapper}>
-        {posts.length === 0 ? (
-          <p className={styles.empty}>Tidak ada post.</p>
-        ) : (
-          posts.map((post, index) => {
-            const id = post?.id;
-            const title = post?.title || "Untitled Post";
-            const content = post?.content || "";
-            const imageSrc = post?.featured_image || "/placeholder.jpg";
+        {posts.map((post, index) => {
+          if (!post?.id) return null;
 
-            const categoryName =
-              post.category_name ||
-              post.category ||
-              post.categoryTitle ||
-              "-";
+          const {
+            id,
+            title = "Untitled Post",
+            content = "",
+            featured_image,
+            category_name,
+          } = post;
 
-            const categorySlug =
-              post.category_slug ||
-              (categoryName !== "-"
-                ? categoryName.toLowerCase().replace(/\s+/g, "-")
-                : "");
+          const imageSrc = resolveImage(featured_image);
+          const categorySlug = category_name
+            ? slugify(category_name)
+            : null;
 
-            return (
-              <div key={id ?? `post-${index}`} className={styles.card}>
-                <div className={styles.imageWrapper}>
-                  <Image
-                    src={imageSrc}
-                    alt={title}
-                    fill
-                    style={{ objectFit: "cover" }}
-                  />
-                </div>
-
-                <div className={styles.content}>
-                  {categoryName !== "-" && (
-                    <p className={styles.categories}>
-                      <Link
-                        href={`/category/${categorySlug}`}
-                        className={styles.category}
-                      >
-                        {categoryName}
-                      </Link>
-                    </p>
-                  )}
-
-                  <h3>{title}</h3>
-
-                  <div
-                    className={styles.description}
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        content.length > 150
-                          ? content.substring(0, 150) + "..."
-                          : content,
-                    }}
-                  />
-
-                  {id ? (
-                    <Link href={`/posts/${id}`} className={styles.button}>
-                      Read More
-                    </Link>
-                  ) : (
-                    <span className={styles.disabledButton}>
-                      ID tidak tersedia
-                    </span>
-                  )}
-                </div>
+          return (
+            <article key={id} className={styles.card}>
+              {/* IMAGE */}
+              <div className={styles.imageWrapper}>
+                <Image
+                  src={imageSrc}
+                  alt={title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  style={{ objectFit: "cover" }}
+                  priority={index < 3}
+                />
               </div>
-            );
-          })
-        )}
+
+              {/* CONTENT */}
+              <div className={styles.content}>
+                {category_name && (
+                  <Link
+                    href={`/category/${categorySlug}`}
+                    className={styles.category}
+                  >
+                    {category_name}
+                  </Link>
+                )}
+
+                <h3 className={styles.title}>{title}</h3>
+
+                <p className={styles.description}>
+                  {excerpt(content)}
+                </p>
+
+                <Link href={`/posts/${id}`} className={styles.button}>
+                  Read More
+                </Link>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

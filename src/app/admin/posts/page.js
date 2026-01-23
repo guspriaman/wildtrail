@@ -12,6 +12,23 @@ export default function PostsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 10;
 
+  function normalizeStatus(post) {
+    if (!post?.status) return "draft";
+    return post.status.toLowerCase();
+  }
+
+  function formatDate(date) {
+    if (!date) return "-";
+
+    return new Intl.DateTimeFormat("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(date));
+  }
+
   useEffect(() => {
     async function loadPosts() {
       try {
@@ -77,7 +94,9 @@ export default function PostsPage() {
               <th>Image</th>
               <th>Title</th>
               <th>Category</th>
-              <th>Tags</th> 
+              <th>Tags</th>
+              <th>Status</th>
+              <th>Publish At</th>
               <th>Date</th>
               <th style={{ width: "150px" }}>Actions</th>
             </tr>
@@ -109,26 +128,29 @@ export default function PostsPage() {
                   {/* CATEGORY */}
                   <td>{post.category_name || "-"}</td>
                   <td>{post.tags || "-"}</td>
-                  {/* DATE */}
-                  {/* <td>{post.date ? new Date(post.date).toLocaleDateString() : "-"}</td> */}
+                  <td>
+                    {(() => {
+                      const status = normalizeStatus(post);
+
+                      return (
+                        <span className={`${styles.status} ${styles[status]}`}>
+                          {status}
+                        </span>
+                      );
+                    })()}
+                  </td>
+
+                  {/* PUBLISH AT */}
+                  <td>
+                    {normalizeStatus(post) === "scheduled"
+                      ? formatDate(post.publish_at)
+                      : "-"}
+                  </td>
+
                   <td>
                     {post.updated_at && post.updated_at !== post.created_at
-                      ? new Intl.DateTimeFormat("id-ID", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        }).format(new Date(post.updated_at))
-                      : post.created_at
-                      ? new Intl.DateTimeFormat("id-ID", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        }).format(new Date(post.created_at))
-                      : "-"}
+                      ? formatDate(post.updated_at)
+                      : formatDate(post.created_at)}
                   </td>
 
                   {/* ACTION */}
@@ -147,7 +169,7 @@ export default function PostsPage() {
               ))
             ) : (
               <tr>
-                <td colSpan={6} className={styles.emptyState}>
+                <td colSpan={9} className={styles.emptyState}>
                   Tidak ada post.
                 </td>
               </tr>

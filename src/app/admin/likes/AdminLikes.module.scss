@@ -1,0 +1,125 @@
+/* CONTAINER */
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+    font-family: "Open Sans", sans-serif;
+    color: #000;
+    background: #ffffff;
+  }
+  
+  /* TITLE */
+  .title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 1.5rem;
+  }
+  
+  /* LOADING */
+  .loading {
+    text-align: center;
+    padding: 2rem;
+    font-size: 16px;
+    color: #000;
+  }
+  
+  /* TABLE WRAPPER */
+  .tableWrapper {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+  }
+  
+  /* TABLE */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+  
+    thead {
+      background: #f3f4f6;
+    }
+  
+    th {
+      padding: 14px 12px;
+      font-weight: 700;
+      color: #000;
+      text-align: left;
+      font-size: 14px;
+      border-bottom: 2px solid #e5e7eb;
+      white-space: nowrap;
+    }
+  
+    td {
+      padding: 12px 12px;
+      color: #000;
+      font-size: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+    }
+  
+    tbody tr:hover {
+      background: #fafafa;
+    }
+  }
+  
+  /* ALIGNMENT */
+  .center {
+    text-align: center;
+  }
+  
+  /* TITLE CELL */
+  .titleCell {
+    max-width: 420px;
+    line-height: 1.4;
+  }
+  
+  /* TOTAL LIKES */
+  .likes {
+    text-align: center;
+    font-weight: 700;
+    color: #427A76;
+  }
+  
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 2rem 0;
+    font-size: 15px;
+    color: #555;
+  }
+  
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  
+    button {
+      padding: 0.45rem 0.9rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #000;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.2s;
+  
+      &:hover:not(:disabled) {
+        background: #f3f4f6;
+      }
+  
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+    }
+  
+    p {
+      font-size: 14px;
+      color: #000;
+    }
+  }
+  

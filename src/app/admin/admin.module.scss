@@ -139,3 +139,69 @@
     }
   }
 }
+
+
+/* SIDEBAR */
+.sidebar {
+  width: 250px;
+  background: #427A76;
+  padding: 1.5rem;
+  border-right: 1px solid #ddd;
+  height: calc(100vh - 60px);
+  position: sticky;
+  top: 60px;
+  transition: width 0.25s ease;
+
+  nav ul {
+    list-style: none;
+    padding: 0;
+
+    li {
+      margin-bottom: 1.2rem;
+
+      a {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        color: #fff;
+        text-decoration: none;
+        transition: 0.2s;
+
+        svg {
+          min-width: 20px;
+        }
+
+        &:hover {
+          background: #e5e7eb;
+          color: #000;
+        }
+      }
+    }
+  }
+}
+
+/* COLLAPSED STATE */
+.collapsed {
+  width: 72px;
+  padding: 1.5rem 0.8rem;
+
+  nav ul li a {
+    justify-content: center;
+
+    span {
+      display: none;
+    }
+  }
+}
+
+/* TOGGLE BUTTON */
+.sidebarToggle {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  margin-right: 0.5rem;
+}

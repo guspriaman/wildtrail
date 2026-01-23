@@ -94,6 +94,11 @@
 //   )
 // }
 
+
+
+
+
+
 "use client";
 
 import { useEffect, useState, useRef } from "react";
@@ -112,8 +117,12 @@ export default function GalleryAdminPage() {
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
   const [selected, setSelected] = useState(null); // untuk preview / edit
-  const titleRef = useRef();
-  const altRef = useRef();
+
+  const [editMeta, setEditMeta] = useState({
+    title: "",
+    alt: "",
+    url: "",
+  });
 
   const load = async (page = 1) => {
     setLoading(true);
@@ -171,29 +180,54 @@ export default function GalleryAdminPage() {
 
   const openEdit = (item) => {
     setSelected(item);
-    // small timeout to set refs later when modal shows
+    setEditMeta({
+      title: item.title || "",
+      alt: item.alt || "",
+      url: item.url || "",
+    });
   };
 
   const handleSaveMeta = async () => {
     if (!selected) return;
-    const title = titleRef.current.value;
-    const alt = altRef.current.value;
+
+    if (!editMeta.url.startsWith("/")) {
+      alert("URL harus relative (contoh: /uploads/image.jpg)");
+      return;
+    }
+
     const res = await fetch("/api/gallery/update", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: selected.id, title, alt }),
+      body: JSON.stringify({
+        id: selected.id,
+        title: editMeta.title,
+        alt: editMeta.alt,
+        url: editMeta.url,
+      }),
     });
+
     const json = await res.json();
+
     if (json.success) {
       alert("Metadata disimpan");
+      setSelected(null);
       load(pageInfo.page);
-      setSelected(json.data);
-    } else alert("Gagal simpan");
+    } else {
+      alert("Gagal simpan");
+    }
   };
 
+  // const copyUrl = async (url) => {
+  //   await navigator.clipboard.writeText(window.location.origin + url);
+  //   alert("URL disalin ke clipboard");
+  // };
   const copyUrl = async (url) => {
-    await navigator.clipboard.writeText(window.location.origin + url);
-    alert("URL disalin ke clipboard");
+    const finalUrl = url.startsWith("http")
+      ? url
+      : window.location.origin + url;
+
+    await navigator.clipboard.writeText(finalUrl);
+    alert("URL disalin");
   };
 
   return (
@@ -296,14 +330,38 @@ export default function GalleryAdminPage() {
 
               <div className={styles.metaForm}>
                 <label>Title</label>
-                <input defaultValue={selected.title || ""} ref={titleRef} />
+                <input
+                  value={editMeta.title}
+                  onChange={(e) =>
+                    setEditMeta((m) => ({ ...m, title: e.target.value }))
+                  }
+                />
+
                 <label>Alt</label>
-                <input defaultValue={selected.alt || ""} ref={altRef} />
-                <div style={{ marginTop: 10 }}>
-                  <button onClick={handleSaveMeta}>Simpan</button>
+                <input
+                  value={editMeta.alt}
+                  onChange={(e) =>
+                    setEditMeta((m) => ({ ...m, alt: e.target.value }))
+                  }
+                />
+
+                <label>URL</label>
+                <input
+                  value={editMeta.url}
+                  onChange={(e) =>
+                    setEditMeta((m) => ({ ...m, url: e.target.value }))
+                  }
+                />
+
+                <div className={styles.metaFormActions}>
+                  <button className={styles.save} onClick={handleSaveMeta}>
+                    Simpan Perubahan
+                  </button>
+
                   <button
-                    onClick={() => copyUrl(selected.url)}
-                    style={{ marginLeft: 8 }}
+                    className={styles.copy}
+                    type="button"
+                    onClick={() => copyUrl(editMeta.url)}
                   >
                     Copy URL
                   </button>

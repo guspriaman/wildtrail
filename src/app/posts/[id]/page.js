@@ -1,219 +1,139 @@
-// "use client";
-
-// import { use, useEffect, useState } from "react";
-// import PostDetail from "@/src/components/post/PostDetail";
-// import CommentForm from "@/src/components/comments/CommentForm";
-// import CommentList from "@/src/components/comments/CommentList";
-// import LikeButton from "@/src/components/button/LikeButton";
-
-
-// export default function Page({ params }) {
-//   // params sekarang adalah promise, gunakan React.use() untuk unwrap
-//   const { id } = use(params);
-
-//   const [post, setPost] = useState(null);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     if (!id) return;
-
-//     async function loadDetail() {
-//       try {
-//         setLoading(true);
-
-//         const res = await fetch(`/api/posts/${id}`, { cache: "no-store" });
-//         const data = await res.json();
-
-//         if (!res.ok || data?.error) {
-//           setPost(null);
-//           return;
-//         }
-
-//         const cleanContent = data.content?.replace(
-//           /<meta[^>]*charset[^>]*>/gi,
-//           ""
-//         );
-
-//         // Normalisasi tags
-//         let normalizedTags = [];
-//         if (Array.isArray(data.tags)) {
-//           normalizedTags = data.tags.map((t) => ({
-//             name: t.name || t,
-//             slug:
-//               t.slug ||
-//               (typeof t === "string"
-//                 ? t.toLowerCase().replace(/\s+/g, "-")
-//                 : t.name?.toLowerCase().replace(/\s+/g, "-")),
-//           }));
-//         } else if (typeof data.tags === "string") {
-//           normalizedTags = data.tags
-//             .split(",")
-//             .map((t) => t.trim())
-//             .filter(Boolean)
-//             .map((t) => ({
-//               name: t,
-//               slug: t.toLowerCase().replace(/\s+/g, "-"),
-//             }));
-//         }
-
-//         // Normalisasi category
-//         const categoryName =
-//           data.category_name ||
-//           data.category ||
-//           data.categoryTitle ||
-//           data.category_label ||
-//           "-";
-
-//         const categorySlug =
-//           data.category_slug ||
-//           data.categorySlug ||
-//           (categoryName !== "-"
-//             ? categoryName.toLowerCase().replace(/\s+/g, "-")
-//             : "");
-
-//         setPost({
-//           ...data,
-//           content: cleanContent,
-//           tags: normalizedTags,
-//           category_name: categoryName,
-//           category_slug: categorySlug,
-//         });
-//       } catch (err) {
-//         console.error("❌ Load detail error:", err);
-//         setPost(null);
-//       } finally {
-//         setLoading(false);
-//       }
-//     }
-
-//     loadDetail();
-//   }, [id]);
-
-//   if (loading) return <p>Memuat data post...</p>;
-//   if (!post) return <p>Post tidak ditemukan...</p>;
-
-//   return (
-//     <div style={{ maxWidth: "800px", margin: "0 auto" }}>
-//       <PostDetail post={post} />
-//       <LikeButton postId={id} />
-//       <hr style={{ margin: "40px 0" }} />
-//       <h2>Tinggalkan Komentar</h2>
-//       <CommentForm postId={id} onSuccess={() => console.log("Komentar terkirim")} />
-//       <CommentList postId={id} />
-//     </div>
-//   );
-// }
-
-
 "use client";
 
-import React, { useEffect, useState, use } from "react";
+import { useEffect, useState } from "react";
 import PostDetail from "@/src/components/post/PostDetail";
 import CommentForm from "@/src/components/comments/CommentForm";
 import CommentList from "@/src/components/comments/CommentList";
 import LikeButton from "@/src/components/button/LikeButton";
+import RelatedByCategory from "@/src/components/RelatedPosts/RelatedByCategory";
+import RelatedByTags from "@/src/components/RelatedPosts/RelatedByTags";
+import { useParams } from "next/navigation";
 
-export default function Page({ params }) {
-  // Unwrap params menggunakan React.use()
-  const unwrappedParams = use(params);
-  const id = unwrappedParams?.id;
+/* ==========================
+   HELPERS
+========================== */
+function slugify(text = "") {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+function cleanHtml(html = "") {
+  if (!html) return "";
+  return html.replace(/<meta[^>]*charset[^>]*>/gi, "");
+}
+
+/**
+ * Normalize tags from ANY backend shape
+ * - string  -> "js, react"
+ * - array   -> ["js", "react"]
+ * - array id-> [1,2,3] (ignore safely)
+ */
+function normalizeTags(tags) {
+  if (!tags) return [];
+
+  // STRING: "js, react"
+  if (typeof tags === "string") {
+    return tags.split(",").map((t) => ({
+      name: t.trim(),
+      slug: slugify(t),
+    }));
+  }
+
+  // ARRAY
+  if (Array.isArray(tags)) {
+    // ARRAY OF NUMBER (ID ONLY) → skip render
+    if (typeof tags[0] === "number") {
+      return [];
+    }
+
+    // ARRAY OF OBJECT / STRING
+    return tags.map((t) => ({
+      name: t.name ?? t,
+      slug: slugify(t.name ?? t),
+    }));
+  }
+
+  return [];
+}
+
+/* ==========================
+   PAGE
+========================== */
+export default function Page() {
+  const { id } = useParams();  
 
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!id) return;
 
+    const controller = new AbortController();
+
     async function loadDetail() {
       try {
         setLoading(true);
+        setError("");
 
-        const res = await fetch(`/api/posts/${id}`, { cache: "no-store" });
+        const res = await fetch(`/api/posts/${id}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
         const data = await res.json();
 
         if (!res.ok || data?.error) {
-          setPost(null);
-          return;
+          throw new Error("Post tidak ditemukan");
         }
-
-        const cleanContent = data.content?.replace(
-          /<meta[^>]*charset[^>]*>/gi,
-          ""
-        );
-
-        // Normalisasi tags
-        let normalizedTags = [];
-        if (Array.isArray(data.tags)) {
-          normalizedTags = data.tags.map((t) => ({
-            name: t.name || t,
-            slug:
-              t.slug ||
-              (typeof t === "string"
-                ? t.toLowerCase().replace(/\s+/g, "-")
-                : t.name?.toLowerCase().replace(/\s+/g, "-")),
-          }));
-        } else if (typeof data.tags === "string") {
-          normalizedTags = data.tags
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean)
-            .map((t) => ({
-              name: t,
-              slug: t.toLowerCase().replace(/\s+/g, "-"),
-            }));
-        }
-
-        // Normalisasi category
-        const categoryName =
-          data.category_name ||
-          data.category ||
-          data.categoryTitle ||
-          data.category_label ||
-          "-";
-
-        const categorySlug =
-          data.category_slug ||
-          data.categorySlug ||
-          (categoryName !== "-"
-            ? categoryName.toLowerCase().replace(/\s+/g, "-")
-            : "");
 
         setPost({
           ...data,
-          content: cleanContent,
-          tags: normalizedTags,
-          category_name: categoryName,
-          category_slug: categorySlug,
+          content: cleanHtml(data.content),
+          tags: normalizeTags(data.tags),
+          category_slug: data.category_name
+            ? slugify(data.category_name)
+            : null,
         });
       } catch (err) {
-        console.error("❌ Load detail error:", err);
-        setPost(null);
+        if (err.name !== "AbortError") {
+          setError(err.message || "Gagal memuat post");
+          setPost(null);
+        }
       } finally {
         setLoading(false);
       }
     }
 
     loadDetail();
+    return () => controller.abort();
   }, [id]);
 
+  /* ==========================
+     RENDER STATE
+  ========================== */
   if (loading) return <p>Memuat data post...</p>;
-  if (!post) return <p>Post tidak ditemukan...</p>;
+  if (error) return <p>{error}</p>;
+  if (!post) return <p>Post tidak ditemukan.</p>;
 
   return (
     <div style={{ maxWidth: "800px", margin: "0 auto" }}>
-      {/* Tampilan post */}
       <PostDetail post={post} />
 
-      {/* Like button, pass postTitle untuk update summary */}
-      <LikeButton postId={id} postTitle={post.title || post.category_name} />
+      <LikeButton postId={id} postTitle={post.title} />
 
-      <hr style={{ margin: "40px 0" }} />
+      <div className="mt-12 space-y-12">
+        <RelatedByCategory postId={id} />
+        <RelatedByTags postId={id} />
+      </div>
 
-      {/* Form komentar */}
-      <h2>Tinggalkan Komentar</h2>
-      <CommentForm postId={id} onSuccess={() => console.log("Komentar terkirim")} />
+      <hr className="my-10" />
 
-      {/* List komentar */}
+      <h2>Komentar</h2>
+      <CommentForm postId={id} />
       <CommentList postId={id} />
     </div>
   );

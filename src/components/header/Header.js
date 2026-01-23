@@ -39,6 +39,10 @@ export default function Header() {
           <ul>
             <li><a href="/">Beranda</a></li>
             <li><a href="/posts">Posts</a></li>
+            <li><a href="/travelguides">Travel Guides</a></li>
+            <li><a href="/pages">Pages</a></li>
+            <li><a href="/honorscircle">Honors Circle</a></li>
+            <li><a href="/editorial">Editorial</a></li>
             <li><a href="/about">Tentang</a></li>
             <li><a href="/services">Layanan</a></li>
             <li><a href="/contact">Kontak</a></li>

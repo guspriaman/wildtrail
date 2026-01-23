@@ -1,169 +1,13 @@
-// "use client";
-
-// import { useState, useEffect, useRef } from "react";
-// import { useRouter, useParams } from "next/navigation";
-// import JoditEditor from "jodit-react";
-// import styles from "./edit.module.scss";
-
-// export default function EditPostPage() {
-//   const router = useRouter();
-//   const { id } = useParams();
-//   const editor = useRef(null);
-
-//   const [title, setTitle] = useState("");
-//   const [slug, setSlug] = useState("");
-//   const [content, setContent] = useState("");
-//   const [featuredImage, setFeaturedImage] = useState("");
-//   const [categoryId, setCategoryId] = useState("");
-//   const [categories, setCategories] = useState([]);
-//   const [loading, setLoading] = useState(true);
-
-//   // Auto Slug generator
-//   function generateSlug(text) {
-//     return text
-//       .toLowerCase()
-//       .replace(/[^a-z0-9]+/g, "-")
-//       .replace(/^-+|-+$/g, "");
-//   }
-
-//   // LOAD CATEGORY LIST
-//   useEffect(() => {
-//     fetch("/api/categories")
-//       .then((res) => res.json())
-//       .then((data) => setCategories(data));
-//   }, []);
-
-//   // LOAD POST DATA
-//   useEffect(() => {
-//     async function loadPost() {
-//       const res = await fetch(`/api/posts/${id}`);
-
-//       if (!res.ok) {
-//         alert("Gagal memuat data post");
-//         return;
-//       }
-
-//       const data = await res.json();
-
-//       setTitle(data.title);
-//       setSlug(data.slug);
-//       setContent(data.content);
-//       setFeaturedImage(data.featured_image);
-//       setCategoryId(data.category_id || "");
-//       setLoading(false);
-//     }
-
-//     loadPost();
-//   }, [id]);
-
-//   // UPDATE SUBMIT
-//   async function handleSubmit(e) {
-//     e.preventDefault();
-
-//     const res = await fetch(`/api/posts/${id}`, {
-//       method: "PUT",
-//       headers: { "Content-Type": "application/json" },
-//       body: JSON.stringify({
-//         title,
-//         slug,
-//         content,
-//         featured_image: featuredImage,
-//         category_id: categoryId ? Number(categoryId) : null,
-//       }),
-//     });
-
-//     const result = await res.json();
-
-//     if (!res.ok) {
-//       alert(result.error || "Gagal update post");
-//       return;
-//     }
-
-//     router.push("/admin/posts");
-//   }
-
-//   if (loading) return <p>Loading...</p>;
-
-//   return (
-//     <div className={styles.formContainer}>
-//       <h1>Edit Post</h1>
-
-//       <form onSubmit={handleSubmit}>
-
-//         {/* TITLE */}
-//         <label>Title</label>
-//         <input
-//           type="text"
-//           value={title}
-//           onChange={(e) => {
-//             setTitle(e.target.value);
-//             setSlug(generateSlug(e.target.value)); // auto slug dari title
-//           }}
-//           required
-//         />
-
-//         {/* SLUG */}
-//         <label>Slug</label>
-//         <input
-//           type="text"
-//           value={slug}
-//           onChange={(e) => setSlug(e.target.value)}
-//           required
-//         />
-
-//         {/* FEATURED IMAGE */}
-//         <label>Featured Image (URL)</label>
-//         <input
-//           type="text"
-//           value={featuredImage}
-//           onChange={(e) => setFeaturedImage(e.target.value)}
-//         />
-
-//         {featuredImage && (
-//           <img
-//             src={featuredImage}
-//             alt="Preview"
-//             className={styles.imagePreview}
-//           />
-//         )}
-
-//         {/* CATEGORY */}
-//         <label>Category</label>
-//         <select
-//           value={categoryId}
-//           onChange={(e) => setCategoryId(e.target.value)}
-//         >
-//           <option value="">-- No Category --</option>
-//           {categories.map((cat) => (
-//             <option key={cat.id} value={cat.id}>
-//               {cat.name}
-//             </option>
-//           ))}
-//         </select>
-
-//         {/* CONTENT */}
-//         <label>Content</label>
-//         <JoditEditor
-//           ref={editor}
-//           value={content}
-//           tabIndex={1}
-//           onBlur={(newContent) => setContent(newContent)}
-//           onChange={() => {}}
-//           className={styles.quillEditor}
-//         />
-
-//         <button type="submit">Update Post</button>
-//       </form>
-//     </div>
-//   );
-// }
-
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
+import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
+
 import dynamic from "next/dynamic";
+
 import styles from "./edit.module.scss";
+import Button from "@/src/components/ui/Button";
 
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
 
@@ -172,41 +16,47 @@ export default function EditPostPage() {
   const { id } = useParams();
   const editor = useRef(null);
 
+  /* ==========================
+     POST STATE
+  ========================== */
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
-  const [content, setContent] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [content, setContent] = useState("");
   const [categories, setCategories] = useState([]);
+
+  /* ==========================
+     PUBLISH STATE
+  ========================== */
+  const [postStatus, setPostStatus] = useState("draft");
+  const [publishAt, setPublishAt] = useState("");
+
+  /* ==========================
+     TAG STATE
+  ========================== */
   const [tags, setTags] = useState([]);
   const [selectedTagIds, setSelectedTagIds] = useState([]);
 
-  // IMAGE / GALLERY
+  /* ==========================
+     IMAGE / GALLERY
+  ========================== */
   const [selectedFile, setSelectedFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
-  const [galleryImage, setGalleryImage] = useState(null); // {id, url, filename,...}
+  const [galleryImage, setGalleryImage] = useState(null);
   const [uploading, setUploading] = useState(false);
 
-  // GALLERY MODAL
-  const [galleryItems, setGalleryItems] = useState([]);
-  const [galleryLoading, setGalleryLoading] = useState(false);
-  const [galleryPage, setGalleryPage] = useState(1);
+  /* ==========================
+     GALLERY MODAL
+  ========================== */
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [contentGalleryOpen, setContentGalleryOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  // ==========================
-  // SLUG GENERATOR
-  // ==========================
-  function generateSlug(text) {
-    return text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  }
-
-  // ==========================
-  // LOAD CATEGORIES & TAGS
-  // ==========================
+  /* ==========================
+     FETCH CATEGORY & TAG
+  ========================== */
   useEffect(() => {
     fetch("/api/categories")
       .then((res) => res.json())
@@ -219,9 +69,9 @@ export default function EditPostPage() {
       .catch(() => setTags([]));
   }, []);
 
-  // ==========================
-  // LOAD POST DATA
-  // ==========================
+  /* ==========================
+     LOAD POST DATA
+  ========================== */
   useEffect(() => {
     async function loadPost() {
       try {
@@ -234,37 +84,46 @@ export default function EditPostPage() {
         setSlug(data.slug);
         setContent(data.content);
         setCategoryId(data.category_id || "");
-        setGalleryImage(
-          data.featured_image ? { url: data.featured_image } : null
+        setPostStatus(data.status || "draft");
+        setPublishAt(
+          data.publish_at
+            ? new Date(data.publish_at).toISOString().slice(0, 16)
+            : ""
         );
-        setImagePreview(data.featured_image || "");
-        const normalizedTags = Array.isArray(data.tags)
-          ? data.tags
-          : typeof data.tags === "string"
-          ? data.tags
+
+        if (data.featured_image) {
+          setImagePreview(data.featured_image);
+          setGalleryImage({ url: data.featured_image });
+        }
+
+        // normalize tags
+        if (Array.isArray(data.tags)) {
+          setSelectedTagIds(data.tags.map((t) => t.id));
+        } else if (typeof data.tags === "string") {
+          setSelectedTagIds(
+            data.tags
               .split(",")
               .map((t) => t.trim())
               .filter(Boolean)
-              .map((t) => ({ id: t, name: t })) // buat objek dummy kalau id tidak tersedia
-          : [];
-
-        setSelectedTagIds(normalizedTags.map((t) => t.id));
+          );
+        }
       } catch (err) {
-        console.error(err);
         alert("Gagal memuat data post");
       } finally {
         setLoading(false);
       }
     }
+
     loadPost();
   }, [id]);
 
-  // ==========================
-  // IMAGE HANDLER
-  // ==========================
+  /* ==========================
+     IMAGE HANDLER
+  ========================== */
   function handleImageChange(e) {
     const file = e.target.files[0];
     if (!file) return;
+
     setSelectedFile(file);
     setImagePreview(URL.createObjectURL(file));
     setGalleryImage(null);
@@ -272,8 +131,8 @@ export default function EditPostPage() {
 
   const uploadToGalleryIfNeeded = async (file) => {
     if (!file) return null;
-    setUploading(true);
 
+    setUploading(true);
     const formData = new FormData();
     formData.append("file", file);
 
@@ -282,68 +141,51 @@ export default function EditPostPage() {
         method: "POST",
         body: formData,
       });
+
       const data = await res.json();
-      if (data.success) {
-        setGalleryImage(data.data);
-        setUploading(false);
-        return data.data;
-      } else {
-        alert("Upload gallery gagal: " + (data.error || "unknown"));
-        setUploading(false);
+      if (!data.success) {
+        alert("Upload gallery gagal");
         return null;
       }
-    } catch (err) {
-      console.error(err);
-      alert("Upload gallery gagal");
-      setUploading(false);
-      return null;
-    }
-  };
 
-  // ==========================
-  // GALLERY MODAL
-  // ==========================
-  const loadGallery = async (page = 1) => {
-    setGalleryLoading(true);
-    try {
-      const res = await fetch(
-        `/api/gallery/list?page=${page}&perPage=24&type=image`
-      );
-      const json = await res.json();
-      if (json.success) {
-        setGalleryItems(json.data);
-        setGalleryPage(page);
-      }
+      setGalleryImage(data.data);
+      return data.data;
     } catch (err) {
-      console.error(err);
+      alert("Upload gallery gagal");
+      return null;
     } finally {
-      setGalleryLoading(false);
+      setUploading(false);
     }
   };
 
   const openGalleryModal = () => {
-    loadGallery(1);
     setGalleryModalOpen(true);
   };
 
-  const selectGalleryImage = (item) => {
-    setGalleryImage(item);
-    setImagePreview(item.url);
-    setSelectedFile(null);
-    setGalleryModalOpen(false);
-  };
+  /* ==========================
+     SUBMIT HANDLER
+  ========================== */
+  async function handleSubmit(targetStatus) {
+    if (!title || !slug || !content) {
+      alert("Judul, slug, dan content wajib diisi");
+      return;
+    }
 
-  // ==========================
-  // SUBMIT UPDATE
-  // ==========================
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (targetStatus === "scheduled" && !publishAt) {
+      alert("Tanggal publish wajib diisi");
+      return;
+    }
+
+    setSubmitting(true);
 
     let finalImageUrl = galleryImage?.url || null;
 
     if (selectedFile && !galleryImage) {
       const uploaded = await uploadToGalleryIfNeeded(selectedFile);
-      if (!uploaded) return;
+      if (!uploaded) {
+        setSubmitting(false);
+        return;
+      }
       finalImageUrl = uploaded.url;
     }
 
@@ -353,6 +195,8 @@ export default function EditPostPage() {
       category_id: categoryId || null,
       content,
       featured_image: finalImageUrl,
+      status: targetStatus,
+      publish_at: targetStatus === "scheduled" ? publishAt : null,
     };
 
     try {
@@ -363,12 +207,11 @@ export default function EditPostPage() {
       });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: "Unknown error" }));
+        const err = await res.json();
         alert(err.error || "Gagal update post");
         return;
       }
 
-      // update tags
       if (selectedTagIds.length) {
         await fetch(`/api/posts/${id}/tags`, {
           method: "PUT",
@@ -378,116 +221,153 @@ export default function EditPostPage() {
       }
 
       router.push("/admin/posts");
-    } catch (err) {
-      console.error(err);
-      alert("Gagal update post");
+    } catch {
+      alert("Terjadi kesalahan");
+    } finally {
+      setSubmitting(false);
     }
-  };
+  }
 
   if (loading) return <p>Loading...</p>;
 
+  /* ==========================
+     RENDER
+  ========================== */
   return (
     <div className={styles.formContainer}>
       <h1>Edit Post</h1>
 
-      <form onSubmit={handleSubmit}>
+      <form>
         {/* TITLE */}
-        <input
-          type="text"
-          placeholder="Post Title"
-          value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            setSlug(generateSlug(e.target.value));
-          }}
-          required
-        />
+        <div className={styles.field}>
+          <label>Post Title</label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+          />
+        </div>
 
         {/* SLUG */}
-        <input
-          type="text"
-          placeholder="Slug"
-          value={slug}
-          onChange={(e) => setSlug(e.target.value)}
-          required
-        />
+        <div className={styles.field}>
+          <label>Slug</label>
+          <div className={styles.slugWrapper}>
+            <span className={styles.slugPrefix}>/posts/</span>
+            <input
+              type="text"
+              value={slug}
+              readOnly
+              className={styles.slugInput}
+            />
+          </div>
+        </div>
 
         {/* IMAGE */}
-        <div style={{ margin: "1rem 0" }}>
+        <div className={styles.imageField}>
           <input type="file" accept="image/*" onChange={handleImageChange} />
-          <button
-            type="button"
-            onClick={openGalleryModal}
-            style={{ marginLeft: 8 }}
-          >
+          <Button variant="outline" onClick={openGalleryModal}>
             Choose from Gallery
-          </button>
+          </Button>
         </div>
+
         {imagePreview && (
-          <img
-            src={imagePreview}
-            alt="Preview"
-            className={styles.previewImage}
-          />
+          <img src={imagePreview} className={styles.previewImage} />
         )}
-        {uploading && <p>Uploading image...</p>}
 
         {/* CATEGORY */}
-        <select
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
-        >
-          <option value="">-- Select Category --</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
+        <div className={styles.formSection}>
+          <label>Category</label>
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+          >
+            <option value="">Choose category</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
         {/* TAGS */}
         <div className={styles.tagBox}>
-          <h3>Select Tags</h3>
-          {tags.length ? (
-            tags.map((tag) => (
-              <label key={tag.id} className={styles.tagItem}>
-                <input
-                  type="checkbox"
-                  value={tag.id}
-                  checked={selectedTagIds.includes(tag.id)}
-                  onChange={(e) => {
-                    const tagId = Number(e.target.value);
+          <div className={styles.tagList}>
+            {tags.map((tag) => {
+              const active = selectedTagIds.includes(tag.id);
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  className={`${styles.tagChip} ${active ? styles.active : ""}`}
+                  onClick={() =>
                     setSelectedTagIds((prev) =>
-                      e.target.checked
-                        ? Array.from(new Set([...prev, tagId]))
-                        : prev.filter((id) => id !== tagId)
-                    );
-                  }}
-                />
-                {tag.name}
-              </label>
-            ))
-          ) : (
-            <p style={{ color: "#666", fontSize: 14 }}>
-              Belum ada tag tersedia.
-            </p>
+                      active
+                        ? prev.filter((id) => id !== tag.id)
+                        : [...prev, tag.id]
+                    )
+                  }
+                >
+                  {tag.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* CONTENT GALLERY BUTTON */}
+        <div className={styles.contentGalleryButton}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setContentGalleryOpen(true)}
+          >
+            Insert Image from Gallery
+          </Button>
+        </div>
+        
+        {/* CONTENT */}
+        <div className={styles.editorWrapper}>
+          <JoditEditor value={content} onChange={setContent} />
+        </div>
+
+        {/* PUBLISH */}
+        <div className={styles.publishBox}>
+          <select
+            value={postStatus}
+            onChange={(e) => setPostStatus(e.target.value)}
+          >
+            <option value="draft">Draft</option>
+            <option value="published">Publish Now</option>
+            <option value="scheduled">Schedule</option>
+          </select>
+
+          {postStatus === "scheduled" && (
+            <input
+              type="datetime-local"
+              value={publishAt}
+              onChange={(e) => setPublishAt(e.target.value)}
+            />
           )}
         </div>
 
-        {/* CONTENT */}
-        <div className={styles.editorWrapper}>
-          <JoditEditor
-            ref={editor}
-            value={content}
-            tabIndex={1}
-            onChange={(newContent) => setContent(newContent)}
-          />
+        {/* ACTION */}
+        <div className={styles.formActions}>
+          <Button onClick={() => handleSubmit("draft")}>Save Draft</Button>
+          <Button variant="primary" onClick={() => handleSubmit("published")}>
+            Update & Publish
+          </Button>
+          {postStatus === "scheduled" && (
+            <Button variant="outline" onClick={() => handleSubmit("scheduled")}>
+              Update Schedule
+            </Button>
+          )}
         </div>
-
-        <button type="submit">Update Post</button>
       </form>
 
-      {/* GALLERY MODAL */}
+      {/* GALLERY MODAL (SAMA) */}
       {galleryModalOpen && (
         <div className={styles.modal}>
           <div className={styles.modalInner}>
@@ -497,32 +377,42 @@ export default function EditPostPage() {
             >
               ×
             </button>
-            <h3>Select Image from Gallery</h3>
-            {galleryLoading ? (
-              <p>Loading...</p>
-            ) : (
-              <div className={styles.galleryGrid}>
-                {galleryItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className={styles.galleryCard}
-                    onClick={() => selectGalleryImage(item)}
-                  >
-                    <img src={item.url} alt={item.filename} />
-                  </div>
-                ))}
-              </div>
-            )}
-            <div className={styles.pagination}>
-              <button
-                disabled={galleryPage <= 1}
-                onClick={() => loadGallery(galleryPage - 1)}
-              >
-                Prev
-              </button>
-              <span>Page {galleryPage}</span>
-              <button onClick={() => loadGallery(galleryPage + 1)}>Next</button>
-            </div>
+
+            <GalleryPicker
+              mode="select"
+              onSelect={(item) => {
+                setGalleryImage(item);
+                setImagePreview(item.url);
+                setSelectedFile(null);
+                setGalleryModalOpen(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* CONTENT GALLERY MODAL */}
+      {contentGalleryOpen && (
+        <div className={styles.modal}>
+          <div className={styles.modalInner}>
+            <button
+              className={styles.close}
+              onClick={() => setContentGalleryOpen(false)}
+            >
+              ×
+            </button>
+
+            <GalleryPicker
+              mode="select"
+              onSelect={(item) => {
+                setContent(
+                  (prev) =>
+                    prev +
+                    `<p><img src="${item.url}" alt="${item.alt || ""}" /></p>`
+                );
+                setContentGalleryOpen(false);
+              }}
+            />
           </div>
         </div>
       )}
