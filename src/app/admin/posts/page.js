@@ -6,6 +6,9 @@ import styles from "./posts.module.scss";
 
 export default function PostsPage() {
   const [posts, setPosts] = useState([]);
+  const [likesMap, setLikesMap] = useState({});
+  const [comments, setComments] = useState([]);
+  const [activePost, setActivePost] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // Pagination
@@ -30,18 +33,44 @@ export default function PostsPage() {
   }
 
   useEffect(() => {
-    async function loadPosts() {
+    async function loadData() {
       try {
-        const res = await fetch("/api/posts");
-        const data = await res.json();
-        setPosts(data || []);
+        const [postRes, commentRes, likesRes] = await Promise.all([
+          fetch("/api/posts"),
+          fetch("/api/comments"),
+          fetch("/api/likes/summary"),
+        ]);
+
+        const postsData = await postRes.json();
+        const commentsData = await commentRes.json();
+        const likesData = await likesRes.json();
+
+        const likeMap = likesData.reduce((acc, item) => {
+          acc[item.id] = item.total_likes;
+          return acc;
+        }, {});
+
+        setPosts(postsData || []);
+        setComments(commentsData || []);
+        setLikesMap(likeMap);
       } catch (error) {
-        console.log("Error loading posts:", error);
+        console.log("Error loading data:", error);
       }
       setLoading(false);
     }
-    loadPosts();
+
+    loadData();
   }, []);
+
+  function getCommentStats(postId) {
+    const postComments = comments.filter((c) => c.post_id === postId);
+
+    return {
+      total: postComments.length,
+      pending: postComments.filter((c) => c.status === "pending").length,
+      data: postComments,
+    };
+  }
 
   // DELETE POST
   async function handleDelete(id) {
@@ -98,6 +127,8 @@ export default function PostsPage() {
               <th>Status</th>
               <th>Publish At</th>
               <th>Date</th>
+              <th>Comments</th>
+              <th className={styles.center}>Likes</th>
               <th style={{ width: "150px" }}>Actions</th>
             </tr>
           </thead>
@@ -153,8 +184,36 @@ export default function PostsPage() {
                       : formatDate(post.created_at)}
                   </td>
 
+                  {/* COMMENTS */}
+                  <td>
+                    {(() => {
+                      const stats = getCommentStats(post.id);
+
+                      return (
+                        <button
+                          className={styles.commentBtn}
+                          onClick={() => setActivePost(post)}
+                        >
+                          {stats.total} Comments
+                          {stats.pending > 0 && (
+                            <span className={styles.pendingBadge}>
+                              {stats.pending}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })()}
+                  </td>
+
+                  {/* LIKES */}
+                  <td className={styles.center}>{likesMap[post.id] || 0}</td>
+
                   {/* ACTION */}
                   <td className={styles.actionCol}>
+                    <Link href={`/posts/${post.id}`} target="_blank">
+                      <button className={styles.viewBtn}>View</button>
+                    </Link>
+
                     <Link href={`/admin/posts/edit/${post.id}`}>
                       <button className={styles.editBtn}>Edit</button>
                     </Link>
@@ -177,6 +236,67 @@ export default function PostsPage() {
           </tbody>
         </table>
       </div>
+
+      {activePost && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <h3>Comments: {activePost.title}</h3>
+              <button onClick={() => setActivePost(null)}>✕</button>
+            </div>
+
+            <div className={styles.modalBody}>
+              {getCommentStats(activePost.id).data.length > 0 ? (
+                getCommentStats(activePost.id).data.map((c) => (
+                  <div key={c.id} className={styles.commentItem}>
+                    <div>
+                      <strong>{c.user_name}</strong>
+                      <p>{c.comment}</p>
+                      <small>{new Date(c.created_at).toLocaleString()}</small>
+                    </div>
+
+                    <div className={styles.commentActions}>
+                      {c.status === "pending" && (
+                        <button
+                          className={styles.approveBtn}
+                          onClick={async () => {
+                            await fetch("/api/comments/approve", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ id: c.id }),
+                            });
+                            setActivePost(null);
+                            location.reload();
+                          }}
+                        >
+                          Approve
+                        </button>
+                      )}
+
+                      <button
+                        className={styles.deleteBtn}
+                        onClick={async () => {
+                          await fetch("/api/comments/delete", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: c.id }),
+                          });
+                          setActivePost(null);
+                          location.reload();
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p>Tidak ada komentar.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* PAGINATION */}
       {totalPages > 1 && (

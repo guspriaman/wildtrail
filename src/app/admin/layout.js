@@ -1,167 +1,33 @@
-// "use client";
-
-// import "./admin.module.scss";
-// import Link from "next/link";
-// import {
-//   FiHome,
-//   FiFileText,
-//   FiPlusCircle,
-//   FiFolder,
-//   FiUser,
-// } from "react-icons/fi";
-// import styles from "./admin.module.scss";
-// import { useEffect, useState, useRef } from "react";
-
-// export default function AdminLayout({ children }) {
-//   const [user, setUser] = useState(null);
-//   const [showMenu, setShowMenu] = useState(false);
-//   const menuRef = useRef(null);
-
-//   useEffect(() => {
-//     fetch("/api/auth/me")
-//       .then((res) => res.json())
-//       .then((data) => setUser(data.user))
-//       .catch(() => setUser(null));
-//   }, []);
-
-//   const handleLogout = async () => {
-//     try {
-//       await fetch("/api/auth/logout", { method: "POST" });
-//       setUser(null);
-//       setShowMenu(false);
-//       window.location.href = "/login";
-//     } catch (err) {
-//       console.error("Logout gagal", err);
-//     }
-//   };
-
-//   useEffect(() => {
-//     const handleClickOutside = (e) => {
-//       if (menuRef.current && !menuRef.current.contains(e.target)) {
-//         setShowMenu(false);
-//       }
-//     };
-//     document.addEventListener("mousedown", handleClickOutside);
-//     return () => document.removeEventListener("mousedown", handleClickOutside);
-//   }, []);
-
-//   return (
-//     <div className={styles.layoutWrapper}>
-//       {/* HEADER FIXED */}
-//       <header className={styles.header}>
-//         <div className={styles.headerLeft}>
-//           <FiHome size={22} />
-//           <span className={styles.headerTitle}>Admin Dashboard</span>
-//         </div>
-//         <div className={styles.headerRight} ref={menuRef}>
-//           {user ? (
-//             <div style={{ position: "relative" }}>
-//               <button
-//                 className={styles.logoutBtn}
-//                 onClick={() => setShowMenu(!showMenu)}
-//               >
-//                 <FiUser size={18} /> {user.name}
-//               </button>
-//               {showMenu && (
-//                 <div className={styles.userMenu}>
-//                   <button onClick={handleLogout}>Logout</button>
-//                 </div>
-//               )}
-//             </div>
-//           ) : (
-//             <Link href="/login">
-//               <button className={styles.logoutBtn}>Login</button>
-//             </Link>
-//           )}
-//         </div>
-//       </header>
-
-//       <div className={styles.container}>
-//         {/* SIDEBAR FIXED */}
-//         <aside className={styles.sidebar}>
-//           <nav>
-//             <ul>
-//               <li>
-//                 <Link href="/admin/posts">
-//                   <FiFileText /> Posts
-//                 </Link>
-//               </li>
-//               <li>
-//                 <Link href="/admin/comments">
-//                   <FiFileText /> Comment Posts
-//                 </Link>
-//               </li>
-//               <li>
-//                 <Link href="/admin/likes">
-//                   <FiFileText /> Like Posts
-//                 </Link>
-//               </li>
-//               <li>
-//                 <Link href="/admin/posts/create">
-//                   <FiPlusCircle /> Create Post
-//                 </Link>
-//               </li>
-//               <li>
-//                 <Link href="/admin/tags">
-//                   <FiFolder /> Tags
-//                 </Link>
-//               </li>
-//               <li>
-//                 <Link href="/admin/categories">
-//                   <FiFolder /> Categories
-//                 </Link>
-//               </li>
-//               <li>
-//                 <Link href="/admin/gallery">
-//                   <FiFolder /> Gallery
-//                 </Link>
-//               </li>
-//               {user?.role === "admin" && (
-//                 <li>
-//                   <Link href="/admin/users">
-//                     <FiFolder /> User
-//                   </Link>
-//                 </li>
-//               )}
-//             </ul>
-//           </nav>
-//         </aside>
-
-//         {/* CONTENT SCROLLABLE */}
-//         <main className={styles.main}>{children}</main>
-//       </div>
-
-//       {/* FOOTER */}
-//       <footer className={styles.footer}>
-//         © {new Date().getFullYear()} Admin Dashboard — DestinAsian Media Group
-//       </footer>
-//     </div>
-//   );
-// }
-
-
 "use client";
 
-import "./admin.module.scss";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import styles from "./admin.module.scss";
+
 import {
   FiHome,
   FiFileText,
   FiPlusCircle,
-  FiFolder,
   FiUser,
   FiMenu,
+  FiChevronDown,
+  FiMessageSquare,
+  FiHeart,
+  FiTag,
+  FiGrid,
+  FiImage,
+  FiUsers,
 } from "react-icons/fi";
-import styles from "./admin.module.scss";
-import { useEffect, useState, useRef } from "react";
 
 export default function AdminLayout({ children }) {
   const [user, setUser] = useState(null);
   const [showMenu, setShowMenu] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [openPostMenu, setOpenPostMenu] = useState(false);
 
   const menuRef = useRef(null);
 
+  /* ================= AUTH ================= */
   useEffect(() => {
     fetch("/api/auth/me")
       .then((res) => res.json())
@@ -169,52 +35,49 @@ export default function AdminLayout({ children }) {
       .catch(() => setUser(null));
   }, []);
 
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      setUser(null);
-      setShowMenu(false);
-      window.location.href = "/login";
-    } catch (err) {
-      console.error("Logout gagal", err);
-    }
-  };
-
+  /* ================= CLICK OUTSIDE ================= */
   useEffect(() => {
-    const handleClickOutside = (e) => {
+    const handler = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setShowMenu(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutside);
+
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/login";
+  };
 
   return (
     <div className={styles.layoutWrapper}>
-      {/* HEADER FIXED */}
+      {/* ================= HEADER ================= */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <button
             className={styles.sidebarToggle}
             onClick={() => setIsSidebarOpen((p) => !p)}
+            aria-label="Toggle Sidebar"
           >
-            <FiMenu size={20} />
+            <FiMenu className={styles.toggleIcon} />
           </button>
 
-          <FiHome size={22} />
+          <FiHome />
           <span className={styles.headerTitle}>Admin Dashboard</span>
         </div>
 
         <div className={styles.headerRight} ref={menuRef}>
-          {user ? (
-            <div style={{ position: "relative" }}>
+          {user && (
+            <>
               <button
                 className={styles.logoutBtn}
-                onClick={() => setShowMenu(!showMenu)}
+                onClick={() => setShowMenu((p) => !p)}
               >
-                <FiUser size={18} /> {user.name}
+                <FiUser />
+                {user.name}
               </button>
 
               {showMenu && (
@@ -222,17 +85,13 @@ export default function AdminLayout({ children }) {
                   <button onClick={handleLogout}>Logout</button>
                 </div>
               )}
-            </div>
-          ) : (
-            <Link href="/login">
-              <button className={styles.logoutBtn}>Login</button>
-            </Link>
+            </>
           )}
         </div>
       </header>
 
+      {/* ================= BODY ================= */}
       <div className={styles.container}>
-        {/* SIDEBAR FIXED */}
         <aside
           className={`${styles.sidebar} ${
             !isSidebarOpen ? styles.collapsed : ""
@@ -240,57 +99,117 @@ export default function AdminLayout({ children }) {
         >
           <nav>
             <ul>
-              <li>
-                <Link href="/admin/posts">
-                  <FiFileText /> Posts
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/comments">
-                  <FiFileText /> Comment Posts
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/likes">
-                  <FiFileText /> Like Posts
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/posts/create">
-                  <FiPlusCircle /> Create Post
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/tags">
-                  <FiFolder /> Tags
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/categories">
-                  <FiFolder /> Categories
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/gallery">
-                  <FiFolder /> Gallery
-                </Link>
-              </li>
-              {user?.role === "admin" && (
-                <li>
-                  <Link href="/admin/users">
-                    <FiFolder /> User
+            {[
+                {
+                  label: "Dashboard",
+                  href: "/admin",
+                  icon: FiMessageSquare,
+                },
+              ].map(({ label, href, icon: Icon }) => (
+                <li key={href} className={styles.hasDropdown}>
+                  <div className={styles.menuParent}>
+                    <Link href={href} className={styles.menuLink}>
+                      <Icon />
+                      <span>{label}</span>
+                    </Link>
+                  </div>
+                </li>
+              ))}
+              {/* ================= POSTS ================= */}
+              <li
+                className={`${styles.hasDropdown} ${
+                  openPostMenu ? styles.active : ""
+                }`}
+                onMouseEnter={() => setOpenPostMenu(true)}
+                onMouseLeave={() => setOpenPostMenu(false)}
+              >
+                <div className={styles.menuParent}>
+                  <Link href="/admin/posts" className={styles.menuLink}>
+                    <FiFileText />
+                    <span>Posts</span>
                   </Link>
+
+                  <button
+                    className={styles.dropdownToggle}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setOpenPostMenu((p) => !p);
+                    }}
+                  >
+                    <FiChevronDown className={styles.chevronIcon} />
+                  </button>
+                </div>
+
+                <ul className={styles.dropdownMenu}>
+                  <li>
+                    <Link href="/admin/posts/create">
+                      <FiPlusCircle />
+                      <span>Create Post</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/admin/likes">
+                      <FiHeart />
+                      <span>Like Posts</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/admin/comments">
+                      <FiMessageSquare />
+                      <span>Comment Posts</span>
+                    </Link>
+                  </li>
+                </ul>
+              </li>
+
+              {/* ================= SIMPLE MENUS ================= */}
+              {[
+                {
+                  label: "Tags",
+                  href: "/admin/tags",
+                  icon: FiTag,
+                },
+                {
+                  label: "Categories",
+                  href: "/admin/categories",
+                  icon: FiGrid,
+                },
+                {
+                  label: "Gallery",
+                  href: "/admin/gallery",
+                  icon: FiImage,
+                },
+              ].map(({ label, href, icon: Icon }) => (
+                <li key={href} className={styles.hasDropdown}>
+                  <div className={styles.menuParent}>
+                    <Link href={href} className={styles.menuLink}>
+                      <Icon />
+                      <span>{label}</span>
+                    </Link>
+                  </div>
+                </li>
+              ))}
+
+              {/* ================= USERS ================= */}
+              {user?.role === "admin" && (
+                <li className={styles.hasDropdown}>
+                  <div className={styles.menuParent}>
+                    <Link href="/admin/users" className={styles.menuLink}>
+                      <FiUsers />
+                      <span>User</span>
+                    </Link>
+                  </div>
                 </li>
               )}
             </ul>
           </nav>
         </aside>
 
-        {/* CONTENT SCROLLABLE */}
         <main className={styles.main}>{children}</main>
       </div>
 
-      {/* FOOTER */}
+      {/* ================= FOOTER ================= */}
       <footer className={styles.footer}>
         © {new Date().getFullYear()} Admin Dashboard — DestinAsian Media Group
       </footer>

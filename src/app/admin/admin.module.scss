@@ -1,207 +1,248 @@
+/* ================= ROOT ================= */
 .layoutWrapper {
-  display: flex;
-  flex-direction: column;
   min-height: 100vh;
   background: #f8f9fa;
+  display: flex;
+  flex-direction: column;
 }
 
-/* HEADER FIXED */
+/* ================= HEADER ================= */
 .header {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
+  inset: 0 0 auto 0;
   height: 60px;
-  background: #427A76;
-  border-bottom: 1px solid #ddd;
+  background: #427a76;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding: 0 1.5rem;
+  z-index: 1000;
+  color: #fff;
+
+  svg {
+    color: #fff;
+  }
+}
+
+.headerLeft {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  z-index: 1000;
-
-  .headerLeft {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-
-    .headerTitle {
-      font-size: 1.2rem;
-      font-weight: 600;
-    }
-  }
-
-  .logoutBtn {
-    background: #e11d48;
-    border: none;
-    color: white;
-    padding: 0.4rem 0.9rem;
-    border-radius: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    transition: 0.2s;
-
-    &:hover {
-      background: #be123c;
-    }
-  }
+  gap: 0.7rem;
 }
 
-/* CONTAINER FLEX */
+.headerTitle {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.logoutBtn {
+  background: #e11d48;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* ================= LAYOUT ================= */
 .container {
   display: flex;
+  padding-top: 60px;
   flex: 1;
-  padding-top: 60px; // space untuk header
 }
 
-/* SIDEBAR FIXED HEIGHT */
+/* ================= SIDEBAR ================= */
 .sidebar {
   width: 250px;
-  background: #427A76;
+  background: #427a76;
   padding: 1.5rem;
-  border-right: 1px solid #ddd;
   height: calc(100vh - 60px);
   position: sticky;
   top: 60px;
+  transition: width 0.25s ease;
+}
 
-  nav ul {
-    list-style: none;
-    padding: 0;
+// .sidebar svg {
+//   color: #fff;
+// }
 
-    li {
-      margin-bottom: 1.2rem;
+.menuLink svg {
+  font-size: 18px;
+  color: #ffffff;
+  opacity: 0.9;
+}
 
-      a {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0.6rem 0.8rem;
-        background: #427A76;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: 600;
-        transition: 0.2s;
-        color: #fff;
+.menuLink:hover svg {
+  opacity: 1;
+}
 
-        &:hover {
-          background: #e5e7eb;
-          color: #000;
-        }
-      }
-    }
+.sidebarToggle {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggleIcon {
+  font-size: 20px;
+  color: #e5f3f2;
+}
+
+.sidebarToggle:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.dropdownToggle {
+  background: transparent;
+  border: none;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+.chevronIcon {
+  font-size: 14px;
+  color: rgba(255,255,255,0.7);
+  transition: transform 0.25s ease, color 0.2s ease;
+}
+
+.active .chevronIcon {
+  transform: rotate(180deg);
+  color: #ffffff;
+}
+
+.collapsed .menuLink {
+  justify-content: center;
+}
+
+.collapsed .menuLink svg {
+  font-size: 20px;
+}
+
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar li {
+  margin-bottom: 1rem;
+}
+
+.sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* ================= COLLAPSED ================= */
+.collapsed {
+  width: 72px;
+
+  span {
+    display: none;
+  }
+
+  .dropdownMenu {
+    display: none;
   }
 }
 
-/* MAIN SCROLLABLE */
+/* ================= DROPDOWN ================= */
+.hasDropdown {
+  position: relative;
+}
+
+.menuParent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menuLink {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  flex: 1;
+}
+
+.dropdownToggle {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.chevron {
+  color: #fff;
+  transition: transform 0.25s ease;
+}
+
+.active .chevron {
+  transform: rotate(180deg);
+}
+
+/* DROPDOWN ANIMATION */
+.dropdownMenu {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: all 0.3s ease;
+  padding-left: 2rem;
+}
+
+.active .dropdownMenu {
+  max-height: 140px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dropdownMenu a {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* ================= MAIN ================= */
 .main {
   flex: 1;
   padding: 2rem;
   overflow-y: auto;
-  max-height: calc(100vh - 60px); // scrollable sesuai sisa layar
 }
 
-/* FOOTER FIXED BAWAH */
+/* ================= FOOTER ================= */
 .footer {
   text-align: center;
   padding: 1rem;
-  font-size: 0.9rem;
+  background: #fff;
   border-top: 1px solid #ddd;
-  background: #ffffff;
 }
 
-/* USER MENU */
+/* ================= USER MENU ================= */
 .userMenu {
   position: absolute;
   top: 100%;
   right: 0;
   background: #fff;
-  border: 1px solid #ddd;
   border-radius: 6px;
-  padding: 0.5rem;
-  margin-top: 0.3rem;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-  z-index: 100;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 
   button {
+    padding: 0.6rem 1rem;
     background: none;
     border: none;
-    color: #333;
-    cursor: pointer;
-    padding: 0.5rem 1rem;
     width: 100%;
     text-align: left;
-    transition: 0.2s;
-
-    &:hover {
-      background: #f1f1f1;
-    }
+    cursor: pointer;
   }
-}
-
-
-/* SIDEBAR */
-.sidebar {
-  width: 250px;
-  background: #427A76;
-  padding: 1.5rem;
-  border-right: 1px solid #ddd;
-  height: calc(100vh - 60px);
-  position: sticky;
-  top: 60px;
-  transition: width 0.25s ease;
-
-  nav ul {
-    list-style: none;
-    padding: 0;
-
-    li {
-      margin-bottom: 1.2rem;
-
-      a {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0.6rem 0.8rem;
-        border-radius: 8px;
-        font-weight: 600;
-        color: #fff;
-        text-decoration: none;
-        transition: 0.2s;
-
-        svg {
-          min-width: 20px;
-        }
-
-        &:hover {
-          background: #e5e7eb;
-          color: #000;
-        }
-      }
-    }
-  }
-}
-
-/* COLLAPSED STATE */
-.collapsed {
-  width: 72px;
-  padding: 1.5rem 0.8rem;
-
-  nav ul li a {
-    justify-content: center;
-
-    span {
-      display: none;
-    }
-  }
-}
-
-/* TOGGLE BUTTON */
-.sidebarToggle {
-  background: transparent;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  margin-right: 0.5rem;
 }
