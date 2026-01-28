@@ -2,10 +2,10 @@ import Footer from "@/src/components/footer/Footer";
 import Header from "@/src/components/header/Header";
 
 export const metadata = {
-  title: "Editorial — Frontend",
+  title: "Posts — Frontend",
 };
 
-export default function EditorialLayout({ children }) {
+export default function PostsLayout({ children }) {
   return (
     <div
       style={{

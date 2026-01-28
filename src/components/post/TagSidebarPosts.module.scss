@@ -175,3 +175,33 @@
     font-weight: 500;
   }
 }
+
+.meta {
+  display: flex;
+  gap: 14px;
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 6px;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+}
+
+.category {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #427a76;
+  margin-bottom: 4px;
+  display: inline-block;
+  cursor: pointer;
+
+  &:hover {
+    color: #35635f;
+  }
+}

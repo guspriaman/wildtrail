@@ -12,7 +12,7 @@ export default function UpdatesWithSidebar() {
   const loadData = useCallback(async () => {
     try {
       const [resPosts, resTags] = await Promise.all([
-        fetch("/api/posts", { cache: "no-store" }),
+        fetch("/api/posts/published", { cache: "no-store" }),
         fetch("/api/tags", { cache: "no-store" }),
       ]);
 
@@ -34,15 +34,13 @@ export default function UpdatesWithSidebar() {
 
   return (
     <div className={styles.mainLayout}>
-      {/* LEFT CONTENT */}
       <div className={styles.leftContent}>
         <PostCardList posts={allPosts} />
       </div>
 
-      {/* RIGHT SIDEBAR */}
-      <div className={styles.rightSidebar}>
+      <aside className={styles.rightSidebar}>
         <TagSidebarPosts posts={allPosts} tags={allTags} />
-      </div>
+      </aside>
     </div>
   );
 }

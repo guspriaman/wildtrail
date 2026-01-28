@@ -10,7 +10,6 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // Scroll effect
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
@@ -21,9 +20,8 @@ export default function Header() {
 
   return (
     <>
-      {/* HEADER */}
       <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`}>
-        {/* Logo */}
+        {/* LOGO */}
         <div className={styles.logo}>
           <Image
             src="/images/DAI_logo_white.png"
@@ -34,31 +32,30 @@ export default function Header() {
           />
         </div>
 
-        {/* Desktop Navigation */}
+        {/* NAV */}
         <nav className={`${styles.nav} ${mobileOpen ? styles.open : ""}`}>
           <ul>
             <li><a href="/">Beranda</a></li>
             <li><a href="/posts">Posts</a></li>
-            <li><a href="/travelguides">Travel Guides</a></li>
-            <li><a href="/pages">Pages</a></li>
-            <li><a href="/honorscircle">Honors Circle</a></li>
-            <li><a href="/editorial">Editorial</a></li>
             <li><a href="/about">Tentang</a></li>
             <li><a href="/services">Layanan</a></li>
             <li><a href="/contact">Kontak</a></li>
           </ul>
         </nav>
 
-        {/* Right Icons */}
+        {/* ICONS */}
         <div className={styles.rightSection}>
-          {/* Search Icon */}
-          <button className={styles.iconBtn} onClick={() => setSearchOpen(true)}>
+          <button
+            className={styles.iconBtn}
+            aria-label="Search"
+            onClick={() => setSearchOpen(true)}
+          >
             <FiSearch size={22} />
           </button>
 
-          {/* Hamburger Menu */}
           <button
             className={styles.iconBtn}
+            aria-label="Menu"
             onClick={() => setMobileOpen(!mobileOpen)}
           >
             {mobileOpen ? <FiX size={26} /> : <FiMenu size={26} />}
@@ -68,11 +65,20 @@ export default function Header() {
 
       {/* SEARCH MODAL */}
       {searchOpen && (
-        <div className={styles.modalOverlay} onClick={() => setSearchOpen(false)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div
+          className={styles.modalOverlay}
+          onClick={() => setSearchOpen(false)}
+        >
+          <div
+            className={styles.modalContent}
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3>Cari Sesuatu?</h3>
             <input type="text" placeholder="Search..." autoFocus />
-            <button className={styles.closeBtn} onClick={() => setSearchOpen(false)}>
+            <button
+              className={styles.closeBtn}
+              onClick={() => setSearchOpen(false)}
+            >
               Tutup
             </button>
           </div>

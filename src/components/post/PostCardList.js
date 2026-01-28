@@ -2,11 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "./PostCardList.module.scss";
 
-/* ==========================
-   HELPERS
-========================== */
+/* ================= HELPERS ================= */
 function resolveImage(src) {
   if (!src) return "/images/placeholder.jpg";
   if (src.startsWith("http")) return src;
@@ -27,10 +26,10 @@ function slugify(text = "") {
   return text.toLowerCase().trim().replace(/\s+/g, "-");
 }
 
-/* ==========================
-   COMPONENT
-========================== */
+/* ================= COMPONENT ================= */
 export default function PostCardList({ posts = [] }) {
+  const router = useRouter();
+
   if (!posts.length) {
     return (
       <section className={styles.postList}>
@@ -51,6 +50,8 @@ export default function PostCardList({ posts = [] }) {
             content = "",
             featured_image,
             category_name,
+            likes = 0,
+            comment_count = 0,
           } = post;
 
           const imageSrc = resolveImage(featured_image);
@@ -59,7 +60,18 @@ export default function PostCardList({ posts = [] }) {
             : null;
 
           return (
-            <article key={id} className={styles.card}>
+            <article
+              key={id}
+              className={styles.card}
+              role="link"
+              tabIndex={0}
+              onClick={() => router.push(`/posts/${id}`)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  router.push(`/posts/${id}`);
+                }
+              }}
+            >
               {/* IMAGE */}
               <div className={styles.imageWrapper}>
                 <Image
@@ -78,6 +90,7 @@ export default function PostCardList({ posts = [] }) {
                   <Link
                     href={`/category/${categorySlug}`}
                     className={styles.category}
+                    onClick={(e) => e.stopPropagation()}
                   >
                     {category_name}
                   </Link>
@@ -85,13 +98,18 @@ export default function PostCardList({ posts = [] }) {
 
                 <h3 className={styles.title}>{title}</h3>
 
+                <div className={styles.meta}>
+                  <span>👍 {likes}</span>
+                  <span>💬 {comment_count}</span>
+                </div>
+
                 <p className={styles.description}>
                   {excerpt(content)}
                 </p>
 
-                <Link href={`/posts/${id}`} className={styles.button}>
-                  Read More
-                </Link>
+                <span className={styles.button}>
+                  Read More →
+                </span>
               </div>
             </article>
           );

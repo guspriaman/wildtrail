@@ -1,122 +1,164 @@
+$post-radius: 14px;
+$primary: #427a76;
+$primary-dark: #35635f;
+$border: #e5e7eb;
+$text-main: #111827;
+$text-muted: #6b7280;
+
 .postList {
   width: 100%;
-  padding: 40px 20px;
+  padding: 48px 20px;
   max-width: 1200px;
   margin: 0 auto;
-  font-family: "Open Sans", sans-serif;
-  color: #000;
+  font-family: "Inter", "Open Sans", system-ui, sans-serif;
+  color: $text-main;
 
   .cardsWrapper {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 25px;
+    gap: 32px;
+  }
+}
 
-    .card {
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s;
+/* LINK RESET — SUPER PENTING */
+.cardLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 
-      &:hover {
-        transform: translateY(-4px);
-      }
+  &:hover,
+  &:active,
+  &:focus,
+  &:focus-visible {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+}
 
-      .imageWrapper {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
-        border-radius: 12px;
-        background: #f3f3f3;
-      }
-      
+/* CARD */
+.card {
+  background: #fff;
+  border-radius: $post-radius;
+  border: 1px solid $border;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 
-      .content {
-        padding: 15px;
+  /* HOVER HANYA BORDER & TITLE — TANPA WARNA BIRU */
+  &:hover {
+    border-color: $primary;
 
-        h3 {
-          font-size: 1.2rem;
-          font-weight: 500;
-          margin-bottom: 8px;
-        }
-
-        .categories {
-          font-size: 0.75rem;
-          font-weight: 300;
-          margin-bottom: 10px;
-        }
-
-        .description {
-          font-size: 0.95rem;
-          color: #555;
-          display: -webkit-box;
-          -webkit-line-clamp: 3;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          margin-bottom: 15px;
-        }
-
-        .button {
-          display: inline-block;
-          background: #2d988d;
-          color: #fff;
-          padding: 10px 16px;
-          border-radius: 6px;
-          font-weight: 300;
-          text-decoration: none;
-          transition: background 0.2s;
-
-          &:hover {
-            background: #fff;
-            color: #2d988d;
-            border: 1px solid #2d988d;
-            border-radius: 10px;
-          }
-        }
-
-        .disabledButton {
-          display: inline-block;
-          padding: 10px 16px;
-          border-radius: 6px;
-          background: #ccc;
-          color: #666;
-          font-weight: 300;
-        }
-      }
+    .title {
+      color: $text-main; // tetap hitam, tidak berubah warna
     }
   }
+}
 
-  .loading,
-  .empty {
-    text-align: center;
-    color: #6b7280;
-    font-size: 1rem;
-    padding: 30px 0;
-  }
+/* IMAGE */
+.imageWrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #f3f4f6;
+}
 
- 
-  /* Laptop */
-  @media (max-width: 1024px) {
-    .cardsWrapper {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
+/* CONTENT */
+.content {
+  padding: 18px 18px 20px;
+}
 
-  /* Tablet / Mobile — 2 sejajar */
-  @media (max-width: 768px) {
-    .cardsWrapper {
-      grid-template-columns: repeat(2, 1fr); // sesuai permintaan
-    }
-  }
+/* CATEGORY — NO UNDERLINE */
+.category {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $primary;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+  display: inline-block;
+  text-decoration: none;
 
-  /* HP kecil — 1 kolom */
-  @media (max-width: 480px) {
-    .cardsWrapper {
-      grid-template-columns: 1fr;
-    }
+  &:hover,
+  &:focus {
+    text-decoration: none;
+    color: $primary;
   }
+}
+
+/* TITLE */
+.title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 8px;
+  color: $text-main;
+}
+
+/* META */
+.meta {
+  display: flex;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: $text-muted;
+  margin-bottom: 10px;
+}
+
+/* DESCRIPTION */
+.description {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #374151;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+/* BUTTON — TEXT ONLY, NO UNDERLINE */
+.button {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $primary;
+  text-decoration: none;
+
+  &:hover,
+  &:focus {
+    color: $primary-dark;
+    text-decoration: none;
+  }
+}
+
+/* EMPTY */
+.empty {
+  text-align: center;
+  color: $text-muted;
+  font-size: 1rem;
+  padding: 40px 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .postList .cardsWrapper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .postList .cardsWrapper {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* FOCUS RESET TOTAL */
+.cardLink:focus,
+.cardLink:focus-visible,
+.card:focus,
+.card:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
