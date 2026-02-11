@@ -1,0 +1,147 @@
+$post-radius: 14px;
+$primary: #427a76;
+$primary-dark: #35635f;
+$text-main: #111827;
+$text-muted: #6b7280;
+
+.postList {
+  width: 100%;
+  padding: 40px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: "Open Sans", sans-serif;
+  color: $text-main;
+
+  /* CATEGORY FILTER */
+  .categoryButtons {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+
+    button {
+      padding: 8px 18px;
+      border: 1px solid $primary;
+      border-radius: 6px;
+      background: #fff;
+      color: $primary;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &.active,
+      &:hover {
+        background: $primary;
+        color: #fff;
+      }
+    }
+
+    .rightButtons {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+  }
+
+  /* CARDS GRID */
+  .cardsWrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      border-radius: $post-radius;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid $primary;
+      cursor: pointer;
+      transition: transform 0.2s;
+      min-height: 380px; // Tinggi minimal agar konsisten
+
+      &:hover {
+        transform: translateY(-2px);
+      }
+
+      .imageWrapper {
+        position: relative;
+        width: 100%;
+        height: 180px;
+        background: #f3f4f6;
+
+        .image {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .content {
+        display: flex;
+        flex-direction: column;
+        flex: 1; // agar isi menyesuaikan card
+        padding: 15px;
+
+        .category {
+          display: inline-block;
+          font-size: 11px;
+          font-weight: 600;
+          text-transform: uppercase;
+          color: $primary;
+          margin-bottom: 6px;
+          text-decoration: none;
+        }
+
+        .title {
+          font-size: 1.1rem;
+          font-weight: 600;
+          margin-bottom: 8px;
+          color: $text-main;
+        }
+
+        .meta {
+          display: flex;
+          gap: 12px;
+          font-size: 11px;
+          color: $text-muted;
+          margin-bottom: 8px;
+        }
+
+        .description {
+          font-size: 0.9rem;
+          color: $text-muted;
+          line-height: 1.5;
+          display: -webkit-box;
+          -webkit-line-clamp: 3; // maksimal 3 baris
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          margin-bottom: 12px;
+          flex-grow: 1; // agar menekan tombol ke bawah
+        }
+
+        .button {
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: $primary;
+          margin-top: auto; // tombol selalu di bawah
+        }
+      }
+    }
+  }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    color: $text-muted;
+    font-size: 1rem;
+    padding: 60px 0;
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .cardsWrapper {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}

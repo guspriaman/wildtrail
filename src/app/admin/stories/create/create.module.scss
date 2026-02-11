@@ -1,0 +1,169 @@
+.formContainer {
+  max-width: 760px;
+  margin: 60px auto;
+  padding: 42px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.06);
+  font-family: Inter, system-ui, sans-serif;
+  color: #0f172a;
+
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 32px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ================= FIELD ================= */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 22px;
+
+  label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  input,
+  select {
+    padding: 13px 14px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    font-size: 14px;
+    background: #fff;
+    transition: all 0.2s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #427a76;
+      box-shadow: 0 0 0 2px rgba(66, 122, 118, 0.18);
+    }
+  }
+}
+
+/* ================= STORY TYPE ================= */
+
+.storyTypeSelect {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+
+  button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+  }
+
+  .active {
+    background: linear-gradient(135deg, #427a76, #1f4f4c);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 10px 24px rgba(66, 122, 118, 0.35);
+  }
+}
+
+/* ================= MEDIA ================= */
+
+.mediaBox {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.preview {
+  width: 240px;
+  aspect-ratio: 9 / 16;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* ================= ACTION ================= */
+
+.formActions {
+  margin-top: 42px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ================= MODAL ================= */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+
+  .modalInner {
+    width: 92%;
+    max-width: 900px;
+    max-height: 90vh;
+    background: white;
+    padding: 28px;
+    border-radius: 18px;
+    position: relative;
+    overflow-y: auto;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.35);
+
+    .close {
+      position: absolute;
+      right: 16px;
+      top: 10px;
+      font-size: 26px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #64748b;
+
+      &:hover {
+        color: #000;
+      }
+    }
+  }
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 768px) {
+  .formContainer {
+    margin: 0;
+    min-height: 100vh;
+    border-radius: 0;
+    padding: 28px 20px;
+  }
+
+  .preview {
+    width: 100%;
+  }
+}

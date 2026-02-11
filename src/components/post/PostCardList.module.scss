@@ -1,44 +1,53 @@
 $post-radius: 14px;
+
 $primary: #427a76;
 $primary-dark: #35635f;
 $border: #e5e7eb;
 $text-main: #111827;
 $text-muted: #6b7280;
 
+/* ==========================
+   WRAPPER
+========================== */
+
 .postList {
   width: 100%;
-  padding: 48px 20px;
-  max-width: 1200px;
+  padding: 36px 16px;
+  max-width: 1400px;
   margin: 0 auto;
-  font-family: "Inter", "Open Sans", system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   color: $text-main;
 
   .cardsWrapper {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+/* ================= TABLET ================= */
+
+@media (min-width: 768px) {
+  .postList {
+    padding: 48px 20px;
+
+    .cardsWrapper {
+      gap: 24px;
+    }
+  }
+}
+
+/* ================= DESKTOP ================= */
+
+@media (min-width: 1200px) {
+  .postList .cardsWrapper {
+    grid-template-columns: repeat(4, 1fr);
     gap: 32px;
   }
 }
 
-/* LINK RESET — SUPER PENTING */
-.cardLink {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
+/* ================= CARD ================= */
 
-  &:hover,
-  &:active,
-  &:focus,
-  &:focus-visible {
-    color: inherit;
-    text-decoration: none;
-    outline: none;
-  }
-}
-
-/* CARD */
 .card {
   background: #fff;
   border-radius: $post-radius;
@@ -46,119 +55,107 @@ $text-muted: #6b7280;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: 100%;
-
-  /* HOVER HANYA BORDER & TITLE — TANPA WARNA BIRU */
-  &:hover {
-    border-color: $primary;
-
-    .title {
-      color: $text-main; // tetap hitam, tidak berubah warna
-    }
-  }
 }
 
-/* IMAGE */
+/* ================= IMAGE ================= */
+
 .imageWrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   background: #f3f4f6;
 }
 
-/* CONTENT */
+/* ================= CONTENT ================= */
+
 .content {
-  padding: 18px 18px 20px;
+  padding: 14px;
 }
 
-/* CATEGORY — NO UNDERLINE */
+/* ================= CATEGORY ================= */
+
 .category {
-  font-size: 0.7rem;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   color: $primary;
-  letter-spacing: 0.06em;
+  letter-spacing: .08em;
   margin-bottom: 6px;
   display: inline-block;
   text-decoration: none;
-
-  &:hover,
-  &:focus {
-    text-decoration: none;
-    color: $primary;
-  }
 }
 
-/* TITLE */
+/* ================= TITLE ================= */
+
 .title {
-  font-size: 1.15rem;
+  font-size: .95rem;
   font-weight: 600;
   line-height: 1.45;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   color: $text-main;
 }
 
-/* META */
+/* ================= META ================= */
+
 .meta {
   display: flex;
-  gap: 16px;
-  font-size: 0.75rem;
+  gap: 12px;
+  font-size: 11px;
   color: $text-muted;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
-/* DESCRIPTION */
+/* ================= DESCRIPTION ================= */
+
 .description {
-  font-size: 0.95rem;
-  line-height: 1.65;
+  font-size: .85rem;
+  line-height: 1.6;
   color: #374151;
+  margin-bottom: 12px;
+
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 16px;
 }
 
-/* BUTTON — TEXT ONLY, NO UNDERLINE */
+/* ================= BUTTON ================= */
+
 .button {
-  font-size: 0.8rem;
+  font-size: 11px;
   font-weight: 600;
   color: $primary;
-  text-decoration: none;
-
-  &:hover,
-  &:focus {
-    color: $primary-dark;
-    text-decoration: none;
-  }
 }
 
-/* EMPTY */
+/* ================= EMPTY ================= */
+
 .empty {
   text-align: center;
   color: $text-muted;
-  font-size: 1rem;
-  padding: 40px 0;
+  padding: 60px 0;
 }
 
-/* RESPONSIVE */
-@media (max-width: 1024px) {
-  .postList .cardsWrapper {
-    grid-template-columns: repeat(2, 1fr);
+/* ================= DESKTOP TYPO ================= */
+
+@media (min-width: 1024px) {
+  .content {
+    padding: 20px;
   }
-}
 
-@media (max-width: 640px) {
-  .postList .cardsWrapper {
-    grid-template-columns: 1fr;
+  .title {
+    font-size: 1.15rem;
   }
-}
 
-/* FOCUS RESET TOTAL */
-.cardLink:focus,
-.cardLink:focus-visible,
-.card:focus,
-.card:focus-visible {
-  outline: none;
-  box-shadow: none;
+  .description {
+    font-size: .95rem;
+    -webkit-line-clamp: 3;
+  }
+
+  .meta {
+    font-size: 12px;
+  }
+
+  .button {
+    font-size: 12px;
+  }
 }

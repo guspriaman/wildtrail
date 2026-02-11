@@ -11,23 +11,101 @@ export default function TagsPage() {
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
   const [loading, setLoading] = useState(true);
 
+  const [editModal, setEditModal] = useState(false);
+  const [editId, setEditId] = useState(null);
+  const [editName, setEditName] = useState("");
+  const [editType, setEditType] = useState("topic");
+
+  const [createModal, setCreateModal] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newType, setNewType] = useState("topic");
+
   const [showModal, setShowModal] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
 
   const limit = 10;
 
-  // Debounce search input agar tidak fetch tiap ketikan
+  // ====================== EDIT TAG ======================
+  const openEdit = (tag) => {
+    setEditId(tag.id);
+    setEditName(tag.name);
+    setEditType(tag.type);
+    setEditModal(true);
+  };
+
+  const submitEdit = async () => {
+    const res = await fetch(`/api/tags/${editId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: editName,
+        type: editType,
+      }),
+    });
+
+    if (!res.ok) return alert("Gagal update");
+
+    setEditModal(false);
+    loadTags();
+  };
+
+  // ====================== CREATE TAG ======================
+  const handleCreate = async (e) => {
+    e.preventDefault();
+
+    try {
+      const res = await fetch("/api/tags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newName, type: newType }),
+      });
+
+      if (!res.ok) throw new Error("Gagal menambahkan tag");
+
+      setCreateModal(false);
+      setNewName("");
+      setNewType("topic");
+      loadTags();
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 1500);
+    } catch (err) {
+      console.error(err);
+      alert("Terjadi kesalahan saat menambahkan tag.");
+    }
+  };
+
+  // ====================== DELETE TAG ======================
+  async function confirmDelete() {
+    try {
+      const res = await fetch(`/api/tags/${deleteId}`, { method: "DELETE" });
+      if (!res.ok) {
+        alert("Gagal menghapus tag!");
+        setShowModal(false);
+        return;
+      }
+      setShowModal(false);
+      setShowSuccess(true);
+      loadTags();
+      setTimeout(() => setShowSuccess(false), 1500);
+    } catch (error) {
+      console.error(error);
+      alert("Terjadi kesalahan saat menghapus tag.");
+      setShowModal(false);
+    }
+  }
+
+  // ====================== DEBOUNCE SEARCH ======================
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch(search);
-      setPage(1); // reset page saat search berubah
-    }, 500); // delay 500ms
+      setPage(1);
+    }, 500);
 
     return () => clearTimeout(handler);
   }, [search]);
 
-  // Load tags dari API
+  // ====================== LOAD TAGS ======================
   async function loadTags() {
     try {
       setLoading(true);
@@ -51,25 +129,6 @@ export default function TagsPage() {
     loadTags();
   }, [page, debouncedSearch]);
 
-  async function confirmDelete() {
-    try {
-      const res = await fetch(`/api/tags/${deleteId}`, { method: "DELETE" });
-      if (!res.ok) {
-        alert("Gagal menghapus tag!");
-        setShowModal(false);
-        return;
-      }
-      setShowModal(false);
-      setShowSuccess(true);
-      loadTags();
-      setTimeout(() => setShowSuccess(false), 1500);
-    } catch (error) {
-      console.error(error);
-      alert("Terjadi kesalahan saat menghapus tag.");
-      setShowModal(false);
-    }
-  }
-
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>Daftar Tags</h1>
@@ -83,9 +142,12 @@ export default function TagsPage() {
           className={styles.searchInput}
         />
 
-        <a href="/admin/tags/create" className={styles.btnCreate}>
+        <button
+          className={styles.btnCreate}
+          onClick={() => setCreateModal(true)}
+        >
           + Tambah Tag
-        </a>
+        </button>
       </div>
 
       <div className={styles.tableWrapper}>
@@ -112,12 +174,13 @@ export default function TagsPage() {
                   <td>{tag.name}</td>
                   <td>{tag.type}</td>
                   <td>
-                    <a
-                      href={`/admin/tags/edit/${tag.id}`}
+                    <button
+                      onClick={() => openEdit(tag)}
                       className={styles.btnEdit}
                     >
                       Edit
-                    </a>
+                    </button>
+
                     <button
                       className={styles.btnDelete}
                       onClick={() => {
@@ -151,7 +214,7 @@ export default function TagsPage() {
         </button>
       </div>
 
-      {/* Modal */}
+      {/* ================== DELETE MODAL ================== */}
       {showModal && (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
@@ -172,9 +235,84 @@ export default function TagsPage() {
         </div>
       )}
 
-      {/* Popup success */}
+      {/* ================== EDIT MODAL ================== */}
+      {editModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.editModal}>
+            <h3>Edit Tag</h3>
+
+            <input
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              placeholder="Nama tag"
+            />
+
+            <select
+              value={editType}
+              onChange={(e) => setEditType(e.target.value)}
+            >
+              <option value="topic">Topic</option>
+              <option value="location">Location</option>
+              <option value="season">Season</option>
+            </select>
+
+            <div className={styles.modalButtons}>
+              <button
+                className={styles.cancel}
+                onClick={() => setEditModal(false)}
+              >
+                Batal
+              </button>
+
+              <button className={styles.confirm} onClick={submitEdit}>
+                Update
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================== CREATE MODAL ================== */}
+      {createModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.editModal}>
+            <h3>Tambah Tag Baru</h3>
+
+            <input
+              type="text"
+              placeholder="Masukkan nama tag"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
+
+            <select
+              value={newType}
+              onChange={(e) => setNewType(e.target.value)}
+            >
+              <option value="topic">Topic</option>
+              <option value="location">Location</option>
+              <option value="season">Season</option>
+            </select>
+
+            <div className={styles.modalButtons}>
+              <button
+                className={styles.cancel}
+                onClick={() => setCreateModal(false)}
+              >
+                Batal
+              </button>
+
+              <button className={styles.confirm} onClick={handleCreate}>
+                Tambah Tag
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================== SUCCESS POPUP ================== */}
       {showSuccess && (
-        <div className={styles.successPopup}>Tag berhasil dihapus!</div>
+        <div className={styles.successPopup}>Berhasil!</div>
       )}
     </div>
   );

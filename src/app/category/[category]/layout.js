@@ -14,8 +14,6 @@ export default function PostsLayout({ children }) {
         minHeight: "100vh",
       }}
     >
-      <Header />
-
       <main
         style={{
           maxWidth: "1400px",
@@ -25,8 +23,6 @@ export default function PostsLayout({ children }) {
       >
         {children}
       </main>
-
-      <Footer />
     </div>
   );
 }

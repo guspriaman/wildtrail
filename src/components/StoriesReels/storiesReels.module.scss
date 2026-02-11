@@ -1,0 +1,100 @@
+.wrapper {
+  max-width: 90%;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+
+/* ==================
+   HEADING
+================== */
+
+.heading {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 32px;
+  letter-spacing: -.02em;
+  color: #0f3d3a;
+}
+
+/* ==================
+   TRACK
+================== */
+
+.track {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==================
+   CARD – SIMPLE
+================== */
+
+.card {
+  flex: 0 0 280px;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  scroll-snap-align: start;
+  border: 1px solid rgba(0,0,0,.12);
+
+}
+
+/* desktop */
+
+@media (min-width: 1024px) {
+  .card {
+    flex: 0 0 320px;
+  }
+}
+
+/* ==================
+   MEDIA
+================== */
+
+.media {
+  width: 100%;
+  height: 100%;
+
+  img,
+  video,
+  iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+}
+
+/* ==================
+   CAPTION – SOFT
+================== */
+
+.caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  color: white;
+  pointer-events: none;
+
+  span {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+}
+
+/* ==================
+   MOBILE
+================== */
+
+@media (max-width: 768px) {
+  .card {
+    flex: 0 0 75vw;
+  }
+}

@@ -8,6 +8,7 @@ import LikeButton from "@/src/components/button/LikeButton";
 import RelatedByCategory from "@/src/components/RelatedPosts/RelatedByCategory";
 import RelatedByTags from "@/src/components/RelatedPosts/RelatedByTags";
 import { useParams } from "next/navigation";
+import "./postPage.scss";
 
 /* ==========================
    HELPERS
@@ -120,21 +121,23 @@ export default function Page() {
   if (!post) return <p>Post tidak ditemukan.</p>;
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+    <div className="postPage">
       <PostDetail post={post} />
-
+  
       <LikeButton postId={id} postTitle={post.title} />
-
-      <div className="mt-12 space-y-12">
+  
+      <section className="related">
         <RelatedByCategory postId={id} />
         <RelatedByTags postId={id} />
-      </div>
-
-      <hr className="my-10" />
-
-      <h2>Komentar</h2>
+      </section>
+  
+      <hr />
+  
+      <h2 className="commentTitle">Komentar</h2>
+  
       <CommentForm postId={id} />
       <CommentList postId={id} />
     </div>
   );
+  
 }

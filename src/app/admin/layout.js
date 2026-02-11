@@ -105,6 +105,11 @@ export default function AdminLayout({ children }) {
                   href: "/admin",
                   icon: FiMessageSquare,
                 },
+                {
+                  label: "Homepages",
+                  href: "/admin/homepages",
+                  icon: FiMessageSquare,
+                },
               ].map(({ label, href, icon: Icon }) => (
                 <li key={href} className={styles.hasDropdown}>
                   <div className={styles.menuParent}>
@@ -165,6 +170,16 @@ export default function AdminLayout({ children }) {
 
               {/* ================= SIMPLE MENUS ================= */}
               {[
+                {
+                  label: "Stories",
+                  href: "/admin/stories",
+                  icon: FiTag,
+                },
+                {
+                  label: "Category Stories",
+                  href: "/admin/story-categories",
+                  icon: FiTag,
+                },
                 {
                   label: "Tags",
                   href: "/admin/tags",

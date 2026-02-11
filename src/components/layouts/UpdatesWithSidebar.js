@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import TagSidebarPosts from "@/src/components/post/TagSidebarPosts";
-import PostCardList from "../post/PostCardList";
+import TagSidebarPostsV2 from "@/src/components/post/TagSidebarPostsV2";
+import TravelPostGrid from "../post/TravelPostGrid";
 import styles from "./UpdatesWithSidebar.module.scss";
 
 export default function UpdatesWithSidebar() {
@@ -35,11 +35,11 @@ export default function UpdatesWithSidebar() {
   return (
     <div className={styles.mainLayout}>
       <div className={styles.leftContent}>
-        <PostCardList posts={allPosts} />
+        <TravelPostGrid posts={allPosts} />
       </div>
 
       <aside className={styles.rightSidebar}>
-        <TagSidebarPosts posts={allPosts} tags={allTags} />
+        <TagSidebarPostsV2 posts={allPosts} tags={allTags} />
       </aside>
     </div>
   );

@@ -1,24 +1,22 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import styles from './category.module.scss';
 
 // Fungsi untuk generate slug otomatis dari nama
-const generateSlug = (name) => {
-  return name
+const generateSlug = (name) =>
+  name
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9\s-]/g, '') // hapus karakter non-alphanumeric
-    .replace(/\s+/g, '-')         // ganti spasi menjadi dash
-    .replace(/-+/g, '-');         // hapus dash ganda
-};
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [search, setSearch] = useState('');
-
   const [currentPage, setCurrentPage] = useState(1);
   const categoriesPerPage = 8;
 
@@ -35,22 +33,15 @@ export default function CategoriesPage() {
     setCategories(data);
   };
 
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  useEffect(() => { fetchCategories(); }, []);
 
-  // Handle input name change dan otomatis generate slug
   const handleNameChange = (value) => {
     setName(value);
     setSlug(generateSlug(value));
   };
 
-  // Add category
-  async function handleAdd() {
-    if (!name.trim()) {
-      alert("Name wajib diisi");
-      return;
-    }
+  const handleAdd = async () => {
+    if (!name.trim()) return alert("Name wajib diisi");
 
     const res = await fetch('/api/categories', {
       method: 'POST',
@@ -63,20 +54,17 @@ export default function CategoriesPage() {
     fetchCategories();
     setName('');
     setSlug('');
-  }
+  };
 
-  // Delete category
-  async function handleDelete(id) {
+  const handleDelete = async (id) => {
     if (!confirm("Yakin ingin menghapus kategori ini?")) return;
-
     const res = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
     const result = await res.json();
     if (result.error) return alert(result.error);
 
     setCategories(categories.filter(cat => cat.id !== id));
-  }
+  };
 
-  // Open edit modal
   const openEdit = (cat) => {
     setEditCategory(cat);
     setEditName(cat.name);
@@ -84,32 +72,25 @@ export default function CategoriesPage() {
     setIsEditOpen(true);
   };
 
-  // Handle edit name change otomatis update slug
   const handleEditNameChange = (value) => {
     setEditName(value);
     setEditSlug(generateSlug(value));
   };
 
-  // Submit edit
   const handleEditSubmit = async () => {
-    if (!editName.trim()) {
-      alert("Name wajib diisi");
-      return;
-    }
+    if (!editName.trim()) return alert("Name wajib diisi");
 
     const res = await fetch(`/api/categories/${editCategory.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: editName, slug: editSlug }),
     });
-
     const result = await res.json();
     if (result.error) return alert(result.error);
 
     setCategories(categories.map(cat =>
       cat.id === editCategory.id ? { ...cat, name: editName, slug: editSlug } : cat
     ));
-
     setIsEditOpen(false);
     setEditCategory(null);
   };
@@ -133,7 +114,7 @@ export default function CategoriesPage() {
     <div className={styles.container}>
       <h1>Categories</h1>
 
-      {/* FORM ADD CATEGORY */}
+      {/* ADD CATEGORY */}
       <div className={styles.addRow}>
         <input
           type="text"
@@ -147,7 +128,7 @@ export default function CategoriesPage() {
           value={slug}
           disabled
         />
-        <button onClick={handleAdd}>Add</button>
+        <button className={styles.addBtn} onClick={handleAdd}>Add</button>
       </div>
 
       {/* SEARCH */}
@@ -156,10 +137,7 @@ export default function CategoriesPage() {
           type="text"
           placeholder="Search categories..."
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setCurrentPage(1);
-          }}
+          onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
         />
       </div>
 
@@ -221,14 +199,10 @@ export default function CategoriesPage() {
               value={editName}
               onChange={(e) => handleEditNameChange(e.target.value)}
             />
-            <input
-              type="text"
-              value={editSlug}
-              disabled
-            />
+            <input type="text" value={editSlug} disabled />
             <div className={styles.modalActions}>
-              <button onClick={handleEditSubmit}>Save</button>
-              <button onClick={() => setIsEditOpen(false)} className={styles.cancelBtn}>Cancel</button>
+              <button className={styles.cancelBtn} onClick={() => setIsEditOpen(false)}>Cancel</button>
+              <button className={styles.saveBtn} onClick={handleEditSubmit}>Save</button>
             </div>
           </div>
         </div>

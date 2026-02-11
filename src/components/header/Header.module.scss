@@ -1,118 +1,88 @@
 .header {
   position: fixed;
-  inset: 0 auto auto 0;
+  top: 0;
   width: 100%;
-  padding: 12px 20px;
+  padding: 14px 24px;
   z-index: 1000;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  background: #427a76;
-  transition: background 0.3s ease, box-shadow 0.3s ease;
+  background: var(--bg-light);
+  box-shadow: var(--shadow-soft);
 
-  &.scrolled {
-    background: #427a76;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-    .nav ul li a {
-      color: #fff;
-    }
-
-    .iconBtn svg {
-      color: #fff;
-    }
+  a {
+    color: var(--lux-primary);
   }
 }
+
+/* LOGO */
 
 .logo img {
   width: 150px;
-  height: auto;
 }
 
-/* ======================
-   NAVIGATION (DESKTOP)
-====================== */
-.nav {
-  ul {
-    display: flex;
-    gap: 30px;
-    list-style: none;
+/* NAV */
 
-    li a {
-      position: relative;
-      padding: 6px 14px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 300;
+.nav ul {
+  display: flex;
+  gap: 28px;
+  list-style: none;
 
-      color: #fff;
-      background: transparent;
+  li a {
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 6px 12px;
+    border-radius: 6px;
 
-      transition: background 0.2s ease, color 0.2s ease;
+    transition: all .2s ease;
 
-      &:hover,
-      &:focus-visible {
-        background: #ffffff;
-        color: #427a76;
-        outline: none;
-      }
+    &:hover {
+      background: var(--lux-primary);
+      color: var(--text-light);
     }
+    
   }
+}
 
-  /* ======================
-     MOBILE NAV
-  ====================== */
-  @media (max-width: 768px) {
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .nav {
     position: absolute;
     top: 70px;
     left: 0;
     width: 100%;
-    background: #ffffff;
-    padding: 20px 25px;
+    background: var(--bg-light);
+    padding: 24px;
 
     transform: translateY(-200%);
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease;
+    transition: .3s ease;
 
     ul {
       flex-direction: column;
-      gap: 18px;
-
-      li a {
-        color: #222;
-        padding: 10px 14px;
-        border-radius: 8px;
-
-        &:hover,
-        &:focus-visible {
-          background: #ffffff;
-          color: #427a76;
-        }
-      }
+      gap: 16px;
     }
 
     &.open {
       transform: translateY(0);
       opacity: 1;
       visibility: visible;
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+      box-shadow: var(--shadow-soft);
     }
   }
 }
 
-/* ======================
-   RIGHT ICONS
-====================== */
+/* RIGHT */
+
 .rightSection {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .iconBtn {
@@ -122,79 +92,11 @@
   border-radius: 50%;
   cursor: pointer;
 
-  transition: background 0.2s ease;
-
   svg {
-    color: #ffffff;
+    color: var(--lux-primary);
   }
 
-  &:hover,
-  &:focus-visible {
-    background: #ffffff;
-
-    svg {
-      color: #427a76;
-    }
-
-    outline: none;
-  }
-}
-
-/* ======================
-   SEARCH MODAL
-====================== */
-.modalOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(3px);
-  z-index: 2000;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.modalContent {
-  background: #ffffff;
-  padding: 30px;
-  width: 90%;
-  max-width: 450px;
-  border-radius: 14px;
-  text-align: center;
-
-  h3 {
-    margin-bottom: 15px;
-    font-weight: 600;
-    color: #111;
-  }
-
-  input {
-    width: 100%;
-    padding: 12px;
-    font-size: 16px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    margin-bottom: 20px;
-
-    &:focus {
-      outline: none;
-      border-color: #427a76;
-    }
-  }
-}
-
-.closeBtn {
-  padding: 10px 22px;
-  background: #427a76;
-  border: none;
-  color: #ffffff;
-  border-radius: 8px;
-  cursor: pointer;
-
-  transition: opacity 0.2s ease;
-
-  &:hover {
-    opacity: 0.9;
+  &:hover svg {
+    color: var(--lux-gold);
   }
 }

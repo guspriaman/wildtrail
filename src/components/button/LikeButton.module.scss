@@ -1,0 +1,83 @@
+.likeWrapper {
+    margin: 32px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  /* =====================
+  BUTTON – MINIMAL
+  ===================== */
+  
+  .likeButton {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  
+    padding: 6px 12px;
+    border-radius: 999px;
+  
+    background: transparent;
+    border: 1px solid rgba(0,0,0,.15);
+  
+    font-size: 13px;
+    font-weight: 500;
+  
+    cursor: pointer;
+    transition: border-color .2s ease, color .2s ease;
+  
+    svg {
+      font-size: 14px;
+      color: #e6d8a3;
+    }
+  
+    span {
+      color: #0f3d3a;
+    }
+  
+    &:hover:not(:disabled) {
+      border-color: #0f3d3a;
+    }
+  
+    &:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+  }
+  
+  /* =====================
+  LIKED STATE
+  ===================== */
+  
+  .liked {
+    border-color: #0f3d3a;
+  
+    svg {
+      color: #0f3d3a;
+    }
+  
+    span {
+      color: #0f3d3a;
+    }
+  }
+  
+  /* =====================
+  COUNT
+  ===================== */
+  
+  .likeCount {
+    font-size: 13px;
+    color: #6b7280;
+  }
+  
+  /* =====================
+  MOBILE
+  ===================== */
+  
+  @media(max-width:640px) {
+    .likeButton {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+  }
+  

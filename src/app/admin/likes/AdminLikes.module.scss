@@ -1,125 +1,191 @@
-/* CONTAINER */
+/* ================= CONTAINER ================= */
+
 .container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 2rem;
-    font-family: "Open Sans", sans-serif;
-    color: #000;
-    background: #ffffff;
+  width: 100%;
+  padding: 2rem;
+  background: var(--bg-light);
+  color: var(--text-dark);
+}
+
+/* ================= TITLE ================= */
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--lux-dark);
+}
+
+/* ================= LOADING ================= */
+
+.loading {
+  text-align: center;
+  padding: 2rem;
+  font-size: 16px;
+  color: var(--text-soft-dark);
+}
+
+/* ================= TABLE WRAPPER ================= */
+
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ================= TABLE ================= */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+
+  thead {
+    background: var(--gradient-primary);
   }
-  
-  /* TITLE */
+
+  th {
+    padding: 14px 14px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-align: left;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: middle;
+    color: var(--text-dark);
+  }
+
+  tbody tr {
+    transition: 0.25s;
+
+    &:hover {
+      background: var(--bg-soft);
+    }
+  }
+}
+
+/* ================= ALIGNMENT ================= */
+
+.center {
+  text-align: center;
+}
+
+/* ================= TITLE CELL ================= */
+
+.titleCell {
+  max-width: 420px;
+  line-height: 1.45;
+}
+
+/* ================= TOTAL LIKES ================= */
+
+.likes {
+  text-align: center;
+  font-weight: 700;
+  color: var(--lux-primary);
+}
+
+/* ================= EMPTY STATE ================= */
+
+.empty {
+  text-align: center;
+  padding: 2.5rem 0;
+  font-size: 14px;
+  color: var(--text-soft-dark);
+}
+
+/* ================= PAGINATION ================= */
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.8rem;
+
+  button {
+    padding: 0.45rem 1rem;
+    border-radius: 8px;
+    background: var(--lux-primary);
+    color: var(--text-light);
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.25s;
+    box-shadow: var(--shadow-soft);
+
+    &:hover:not(:disabled) {
+      background: var(--lux-dark);
+    }
+
+    &:disabled {
+      background: var(--border-light);
+      color: var(--text-soft-dark);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+  }
+
+  p {
+    font-size: 14px;
+    color: var(--text-soft-dark);
+
+    strong {
+      color: var(--lux-dark);
+    }
+  }
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1024px) {
+  .container {
+    padding: 1.5rem;
+  }
+
   .title {
-    font-size: 28px;
-    font-weight: 700;
-    color: #000;
-    margin-bottom: 1.5rem;
+    font-size: 24px;
   }
-  
-  /* LOADING */
-  .loading {
-    text-align: center;
-    padding: 2rem;
-    font-size: 16px;
-    color: #000;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
   }
-  
-  /* TABLE WRAPPER */
-  .tableWrapper {
-    overflow-x: auto;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-  }
-  
-  /* TABLE */
-  .table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 900px;
-  
-    thead {
-      background: #f3f4f6;
-    }
-  
-    th {
-      padding: 14px 12px;
-      font-weight: 700;
-      color: #000;
-      text-align: left;
-      font-size: 14px;
-      border-bottom: 2px solid #e5e7eb;
-      white-space: nowrap;
-    }
-  
-    td {
-      padding: 12px 12px;
-      color: #000;
-      font-size: 14px;
-      border-bottom: 1px solid #e5e7eb;
-      vertical-align: middle;
-    }
-  
-    tbody tr:hover {
-      background: #fafafa;
-    }
-  }
-  
-  /* ALIGNMENT */
-  .center {
-    text-align: center;
-  }
-  
-  /* TITLE CELL */
-  .titleCell {
-    max-width: 420px;
-    line-height: 1.4;
-  }
-  
-  /* TOTAL LIKES */
-  .likes {
-    text-align: center;
-    font-weight: 700;
-    color: #427A76;
-  }
-  
-  /* EMPTY STATE */
-  .empty {
-    text-align: center;
-    padding: 2rem 0;
-    font-size: 15px;
-    color: #555;
-  }
-  
-  /* PAGINATION */
+
   .pagination {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1.5rem;
-  
-    button {
-      padding: 0.45rem 0.9rem;
-      border: 1px solid #e5e7eb;
-      border-radius: 6px;
-      background: #ffffff;
-      color: #000;
-      cursor: pointer;
-      font-size: 13px;
-      transition: 0.2s;
-  
-      &:hover:not(:disabled) {
-        background: #f3f4f6;
-      }
-  
-      &:disabled {
-        cursor: not-allowed;
-        opacity: 0.5;
-      }
-    }
-  
+    flex-direction: column;
+    gap: 12px;
+
     p {
-      font-size: 14px;
-      color: #000;
+      order: -1;
+    }
+
+    button {
+      width: 100%;
+      justify-content: center;
     }
   }
-  
+
+  .table {
+    min-width: 700px;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 20px;
+  }
+
+  .table {
+    min-width: 600px;
+  }
+}

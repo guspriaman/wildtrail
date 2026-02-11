@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import styles from "./PostList.module.scss";
+import styles from "./PostCardListV2.module.scss";
 
 export default function PostByTag({ posts = [], tags = [] }) {
   const [selectedTag, setSelectedTag] = useState(null);

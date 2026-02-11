@@ -1,120 +1,181 @@
+/* =====================
+COMMENT FORM
+===================== */
 .commentForm {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
-  
-    input,
-    textarea {
-      width: 100%;
-      padding: 12px;
-      border-radius: 6px;
-      border: 1px solid #ddd;
-      font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    font-family: "Inter", sans-serif;
+    transition: border 0.2s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #0f3d3a;
     }
-  
-    textarea {
-      height: 120px;
-      resize: vertical;
+  }
+
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  button {
+    background: transparent;
+    border: 1px solid #0f3d3a;
+    color: #0f3d3a;
+    padding: 12px 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: #0f3d3a;
+      color: #e6d8a3;
+      border-color: #0f3d3a;
     }
-  
-    button {
-      background: #000;
-      color: white;
-      padding: 12px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      border: none;
-    }
-  
-    button:disabled {
+
+    &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
   }
-  
-  /* POPUP NOTIFIKASI */
-  .popup {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    padding: 14px 20px;
-    border-radius: 8px;
-    font-size: 15px;
-    color: white;
-    z-index: 9999;
-    animation: fadeIn 0.3s ease;
-  }
-  
-  .success {
-    background: #0e9f00; // hijau
-  }
-  
-  .error {
-    background: #c70000; // merah
-  }
-  
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  
+}
 
+/* =====================
+COMMENT LIST
+===================== */
+.commentList {
+  margin-top: 30px;
 
-  .commentList {
-    margin-top: 30px;
-  
-    h3 {
-      font-size: 20px;
-      margin-bottom: 15px;
-      font-weight: 600;
-    }
+  h3 {
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+    font-weight: 600;
+    color: #0f3d3a;
   }
-  
-  .commentItem {
-    display: flex;
-    gap: 15px;
-    padding: 15px 0;
-    border-bottom: 1px solid #eee;
-  }
-  
-  .avatar {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    font-size: 18px;
-    font-weight: bold;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  
-  .commentContent {
-    flex: 1;
-  }
-  
-  .commentName {
-    font-size: 15px;
-    margin: 0;
-  }
-  
-  .commentText {
-    margin: 5px 0;
-    font-size: 14px;
-    line-height: 1.4;
-  }
-  
-  .commentDate {
-    font-size: 12px;
-    color: #777;
-  }
-  
+
   .noComment {
     padding: 10px 0;
     color: #555;
     font-style: italic;
   }
-  
+
+  .commentItem {
+    display: flex;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: bold;
+    color: #e6d8a3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .commentContent {
+    flex: 1;
+
+    .commentName {
+      font-size: 14px;
+      margin: 0 0 4px;
+      font-weight: 600;
+      color: #0f3d3a;
+    }
+
+    .commentText {
+      margin: 4px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #333;
+    }
+
+    .commentDate {
+      font-size: 12px;
+      color: #6b7280;
+    }
+  }
+}
+
+/* =====================
+POPUP NOTIFIKASI
+===================== */
+.popup {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: white;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease;
+}
+
+.success {
+  background: #0f3d3a;
+}
+
+.error {
+  background: #c70000;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================
+MOBILE RESPONSIVE
+===================== */
+@media (max-width: 640px) {
+  .commentForm input,
+  .commentForm textarea {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .commentForm button {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .commentList .commentName {
+    font-size: 13px;
+  }
+
+  .commentList .commentText {
+    font-size: 12px;
+  }
+
+  .commentList h3 {
+    font-size: 1.1rem;
+  }
+}
