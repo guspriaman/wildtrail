@@ -15,9 +15,11 @@
 ===================================================== */
 :root {
   /* ================= BRAND ================= */
-  --lux-primary: #1f5f5b;
-  --lux-dark: #1f5f5b;       /* diganti jadi terang agar konsisten */
-  --lux-darker: #1f5f5b;     /* diganti jadi terang agar konsisten */
+
+
+  --lux-primary: #3A5448;
+  --lux-dark: #3A5448;       /* diganti jadi terang agar konsisten */
+  --lux-darker: #67694B;     /* diganti jadi terang agar konsisten */
   --lux-gold: #e6d8a3;
 
   /* ================= BACKGROUND ================= */

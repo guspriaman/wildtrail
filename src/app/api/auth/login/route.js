@@ -1,46 +1,80 @@
 import { NextResponse } from "next/server";
 import { db } from "@/src/lib/db";
-import { comparePassword, signToken } from "@/src/lib/auth";
-import { serialize } from "cookie";
+import { comparePassword } from "@/src/lib/auth";
+import nodemailer from "nodemailer";
 
 export async function POST(req) {
   try {
     const { email, password } = await req.json();
 
     if (!email || !password) {
-      return NextResponse.json({ error: "Email dan password diperlukan" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Email dan password diperlukan" },
+        { status: 400 }
+      );
     }
 
-    const [rows] = await db.query("SELECT * FROM users WHERE email = ? LIMIT 1", [email]);
-    if (!rows || rows.length === 0) {
-      return NextResponse.json({ error: "Email / password salah" }, { status: 401 });
+    const [rows] = await db.query("SELECT * FROM users WHERE email=? LIMIT 1", [
+      email,
+    ]);
+
+    if (!rows.length) {
+      return NextResponse.json(
+        { error: "Email / password salah" },
+        { status: 401 }
+      );
     }
 
     const user = rows[0];
+
     const ok = await comparePassword(password, user.password);
     if (!ok) {
-      return NextResponse.json({ error: "Email / password salah" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Email / password salah" },
+        { status: 401 }
+      );
     }
 
-    // sign jwt (skip password)
-    const token = signToken({ id: user.id, role: user.role, email: user.email, name: user.name });
+    // ===== GENERATE OTP =====
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const expires = new Date(Date.now() + 10 * 60 * 1000); // 10 menit
 
-    // set HttpOnly cookie
-    const cookie = serialize("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+    await db.query(
+      "UPDATE users SET otp_code=?, otp_expires=?, email_verified=0 WHERE id=?",
+      [otp, expires, user.id]
+    );
+
+    console.log(process.env.SMTP_HOST);
+    console.log(process.env.SMTP_USER);
+
+    // ===== KIRIM EMAIL OTP =====
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
     });
 
-    return NextResponse.json({ success: true, user: { id: user.id, name: user.name, role: user.role } }, {
-      status: 200,
-      headers: { "Set-Cookie": cookie },
+    await transporter.sendMail({
+      from: `"Admin Panel" <${process.env.SMTP_USER}>`,
+      to: user.email,
+      subject: "Kode OTP Login",
+      html: `
+        <p>Halo <b>${user.name}</b>,</p>
+        <p>Kode OTP login kamu:</p>
+        <h2>${otp}</h2>
+        <p>Berlaku 10 menit</p>
+      `,
     });
 
+    return NextResponse.json({
+      success: true,
+      needOtp: true,
+      userId: user.id,
+    });
   } catch (err) {
-    console.error("LOGIN ERROR", err);
+    console.error("LOGIN OTP ERROR", err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }
