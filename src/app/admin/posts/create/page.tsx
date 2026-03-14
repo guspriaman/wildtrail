@@ -111,6 +111,7 @@ function safeReadStorage<T>(key: string, fallback: T): T {
 export default function CreatePostPage() {
   const router = useRouter();
   const initialSnapshotRef = useRef("");
+  const [tagView, setTagView] = useState<"selected" | "browse" | "new">("selected");
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [excerpt, setExcerpt] = useState("");
@@ -146,9 +147,11 @@ export default function CreatePostPage() {
     () => ({
       buttons: [
         "paragraph",
+        "fontsize",
+        "brush",
+        "|",
         "bold",
         "italic",
-        "underline",
         "|",
         "ul",
         "ol",
@@ -166,7 +169,7 @@ export default function CreatePostPage() {
       showXPathInStatusbar: false,
       askBeforePasteHTML: false,
       askBeforePasteFromWord: false,
-      height: 540,
+      height: 680,
     }),
     []
   );
@@ -522,11 +525,24 @@ export default function CreatePostPage() {
   return (
     <div className={styles.formContainer}>
       <div className={styles.pageHeader}>
-        <div>
+        <div className={styles.pageHeaderContent}>
+          <div>
           <h1>Create New Post</h1>
           <p className={styles.pageIntro}>
             Editor utama di kiri, panel publishing dan pengaturan editorial di kanan.
           </p>
+          </div>
+          <div className={styles.pageQuickActions}>
+            <Button type="button" variant="outline" size="sm" onClick={openPreview}>
+              Preview
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => handleSubmit("draft")} disabled={submitting || uploading}>
+              Save Draft
+            </Button>
+            <Button type="button" variant="primary" size="sm" onClick={() => handleSubmit("published")} disabled={submitting || uploading}>
+              {submitting ? "Publishing..." : "Publish"}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -602,9 +618,17 @@ export default function CreatePostPage() {
         </section>
 
         <aside className={styles.sidebarColumn}>
-          <section className={styles.sidebarCard}>
+          <section className={`${styles.sidebarCard} ${styles.priorityCard}`}>
             <div className={styles.sidebarSectionHeader}>
               <h3>Publish</h3>
+            </div>
+
+            <div className={styles.publishSummary}>
+              <span className={styles.summaryLabel}>Current Status</span>
+              <div className={styles.summaryPills}>
+                <span className={styles.statusPill}>{postStatus}</span>
+                <span className={styles.statusPill}>{visibility}</span>
+              </div>
             </div>
 
             <div className={styles.publishBox}>
@@ -636,6 +660,11 @@ export default function CreatePostPage() {
               </select>
             </div>
 
+            <div className={styles.publishMeta}>
+              <div><span>Publish time</span><strong>{publishAt || "Immediately"}</strong></div>
+              <div><span>Comments</span><strong>{allowComments ? "Enabled" : "Disabled"}</strong></div>
+            </div>
+
             <div className={styles.formActions}>
               <Button type="button" variant="secondary" disabled={submitting || uploading} onClick={() => handleSubmit("draft")}>
                 Save Draft
@@ -657,22 +686,20 @@ export default function CreatePostPage() {
             </div>
           </section>
 
-          <section className={styles.sidebarCard}>
+          <section className={`${styles.sidebarCard} ${styles.compactCard}`}>
             <div className={styles.sidebarSectionHeader}>
-              <h3>Excerpt</h3>
+              <h3>Summary & SEO</h3>
             </div>
-            <textarea
-              className={styles.textarea}
-              value={excerpt}
-              onChange={(event) => setExcerpt(event.target.value)}
-              placeholder="Ringkasan singkat artikel untuk card, listing, dan SEO."
-            />
-          </section>
-
-          <section className={styles.sidebarCard}>
-            <div className={styles.sidebarSectionHeader}>
-              <h3>SEO</h3>
+            <div className={styles.formSection}>
+              <label>Excerpt</label>
+              <textarea
+                className={styles.textarea}
+                value={excerpt}
+                onChange={(event) => setExcerpt(event.target.value)}
+                placeholder="Ringkasan singkat artikel untuk card, listing, dan SEO."
+              />
             </div>
+            <div className={styles.cardDivider} />
             <div className={styles.formSection}>
               <label>SEO Title</label>
               <input
@@ -693,9 +720,33 @@ export default function CreatePostPage() {
             </div>
           </section>
 
-          <section className={styles.sidebarCard}>
+          <section className={`${styles.sidebarCard} ${styles.compactCard}`}>
             <div className={styles.sidebarSectionHeader}>
-              <h3>Post Settings</h3>
+              <h3>Post Setup</h3>
+            </div>
+            <div className={styles.formSection}>
+              <label className={styles.label}>Post Category</label>
+              <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+                <option value="">Choose a category</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={styles.formSection}>
+              <label>Template</label>
+              <select
+                value={template}
+                onChange={(event) => setTemplate(event.target.value as PostEditorTemplate)}
+              >
+                {TEMPLATE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className={styles.toggleRow}>
               <label>Allow Comments</label>
@@ -713,106 +764,138 @@ export default function CreatePostPage() {
                 onChange={(event) => setIsFeatured(event.target.checked)}
               />
             </div>
-            <div className={styles.formSection}>
-              <label>Template</label>
-              <select
-                value={template}
-                onChange={(event) => setTemplate(event.target.value as PostEditorTemplate)}
-              >
-                {TEMPLATE_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
           </section>
 
-          <section className={styles.sidebarCard}>
-            <div className={styles.sidebarSectionHeader}>
-              <h3>Category</h3>
-            </div>
-
-            <div className={styles.formSection}>
-              <label className={styles.label}>Post Category</label>
-              <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-                <option value="">Choose a category</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </section>
-
-          <section className={styles.sidebarCard}>
+          <section className={`${styles.sidebarCard} ${styles.tagsCard}`}>
             <div className={styles.sidebarSectionHeader}>
               <h3>Tags</h3>
               <span className={styles.tagCount}>{selectedTagIds.length} selected</span>
             </div>
 
-            <input
-              type="text"
-              className={styles.searchInput}
-              value={tagSearch}
-              onChange={(event) => setTagSearch(event.target.value)}
-              placeholder="Search tags..."
-            />
-
-            <div className={styles.tagBox}>
-              {filteredTags.length ? (
-                <div className={styles.tagList}>
-                  {filteredTags.map((tag: Tag) => {
-                    const isActive = selectedTagIds.includes(tag.id);
-
-                    return (
-                      <button
-                        key={tag.id}
-                        type="button"
-                        className={`${styles.tagChip} ${isActive ? styles.active : ""}`}
-                        onClick={() =>
-                          setSelectedTagIds((prev) =>
-                            isActive
-                              ? prev.filter((tagId) => tagId !== tag.id)
-                              : [...prev, tag.id]
-                          )
-                        }
-                      >
-                        {tag.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className={styles.emptyTag}>Belum ada tag tersedia.</p>
-              )}
-            </div>
-
-            <div className={styles.quickCreateTag}>
-              <input
-                type="text"
-                value={newTagName}
-                onChange={(event) => setNewTagName(event.target.value)}
-                placeholder="Add new tag"
-              />
-              <select
-                value={newTagType}
-                onChange={(event) =>
-                  setNewTagType(event.target.value as "topic" | "location" | "season")
-                }
+            <div className={styles.tagTabs}>
+              <button
+                type="button"
+                className={`${styles.tabButton} ${tagView === "selected" ? styles.activeTab : ""}`}
+                onClick={() => setTagView("selected")}
               >
-                <option value="topic">Topic</option>
-                <option value="location">Location</option>
-                <option value="season">Season</option>
-              </select>
-              <Button type="button" variant="outline" size="sm" onClick={handleCreateTag} disabled={creatingTag}>
-                {creatingTag ? "Adding..." : "Add Tag"}
-              </Button>
+                Selected
+              </button>
+              <button
+                type="button"
+                className={`${styles.tabButton} ${tagView === "browse" ? styles.activeTab : ""}`}
+                onClick={() => setTagView("browse")}
+              >
+                Browse
+              </button>
+              <button
+                type="button"
+                className={`${styles.tabButton} ${tagView === "new" ? styles.activeTab : ""}`}
+                onClick={() => setTagView("new")}
+              >
+                Add New
+              </button>
             </div>
+
+            {tagView === "selected" && (
+              <div className={styles.tagPanel}>
+                {selectedTagNames.length > 0 ? (
+                  <div className={styles.selectedTags}>
+                    {tags
+                      .filter((tag) => selectedTagIds.includes(tag.id))
+                      .map((tag) => (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          className={styles.selectedTagChip}
+                          onClick={() =>
+                            setSelectedTagIds((prev) => prev.filter((tagId) => tagId !== tag.id))
+                          }
+                        >
+                          {tag.name}
+                        </button>
+                      ))}
+                  </div>
+                ) : (
+                  <p className={styles.emptyTag}>Belum ada tag yang dipilih.</p>
+                )}
+              </div>
+            )}
+
+            {tagView === "browse" && (
+              <div className={styles.tagPanel}>
+                <input
+                  type="text"
+                  className={styles.searchInput}
+                  value={tagSearch}
+                  onChange={(event) => setTagSearch(event.target.value)}
+                  placeholder="Search tags..."
+                />
+
+                <div className={styles.tagBox}>
+                  <div className={styles.tagMeta}>
+                    <span>{filteredTags.length} results</span>
+                    <span>Scroll untuk melihat semuanya</span>
+                  </div>
+                  {filteredTags.length ? (
+                    <div className={styles.tagListScroll}>
+                      <div className={styles.tagList}>
+                        {filteredTags.map((tag: Tag) => {
+                          const isActive = selectedTagIds.includes(tag.id);
+
+                          return (
+                            <button
+                              key={tag.id}
+                              type="button"
+                              className={`${styles.tagChip} ${isActive ? styles.active : ""}`}
+                              onClick={() =>
+                                setSelectedTagIds((prev) =>
+                                  isActive
+                                    ? prev.filter((tagId) => tagId !== tag.id)
+                                    : [...prev, tag.id]
+                                )
+                              }
+                            >
+                              {tag.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className={styles.emptyTag}>Belum ada tag tersedia.</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {tagView === "new" && (
+              <div className={`${styles.quickCreateTag} ${styles.tagPanel}`}>
+                <input
+                  type="text"
+                  value={newTagName}
+                  onChange={(event) => setNewTagName(event.target.value)}
+                  placeholder="Add new tag"
+                />
+                <div className={styles.quickCreateRow}>
+                  <select
+                    value={newTagType}
+                    onChange={(event) =>
+                      setNewTagType(event.target.value as "topic" | "location" | "season")
+                    }
+                  >
+                    <option value="topic">Topic</option>
+                    <option value="location">Location</option>
+                    <option value="season">Season</option>
+                  </select>
+                  <Button type="button" variant="outline" size="sm" onClick={handleCreateTag} disabled={creatingTag}>
+                    {creatingTag ? "Adding..." : "Add Tag"}
+                  </Button>
+                </div>
+              </div>
+            )}
           </section>
 
-          <section className={styles.sidebarCard}>
+          <section className={`${styles.sidebarCard} ${styles.compactCard}`}>
             <div className={styles.sidebarSectionHeader}>
               <h3>Featured Image</h3>
             </div>
@@ -824,27 +907,37 @@ export default function CreatePostPage() {
                 onChange={handleImageChange}
                 className={styles.fileInput}
               />
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                onClick={() => setGalleryModalOpen(true)}
-                className={styles.galleryButton}
-              >
-                Choose from Gallery
-              </Button>
-              {imagePreview && (
-                <Button type="button" variant="secondary" size="sm" onClick={removeFeaturedImage}>
-                  Remove Image
+              <div className={styles.imageActionRow}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  onClick={() => setGalleryModalOpen(true)}
+                  className={styles.galleryButton}
+                >
+                  Choose from Gallery
                 </Button>
-              )}
+                {imagePreview && (
+                  <Button type="button" variant="secondary" size="sm" onClick={removeFeaturedImage}>
+                    Remove Image
+                  </Button>
+                )}
+              </div>
             </div>
 
-            {imagePreview && <img src={imagePreview} alt="Preview" className={styles.previewImage} />}
+            {imagePreview ? (
+              <img src={imagePreview} alt="Preview" className={styles.previewImage} />
+            ) : (
+              <div className={styles.imagePlaceholder}>Belum ada featured image dipilih.</div>
+            )}
+            <div className={styles.imageMeta}>
+              <div><span>Source</span><strong>{galleryImage ? "Gallery" : selectedFile ? "Upload" : "None"}</strong></div>
+              <div><span>State</span><strong>{imagePreview ? "Ready" : "Waiting"}</strong></div>
+            </div>
             {uploading && <p className={styles.helperText}>Uploading image to gallery...</p>}
           </section>
 
-          <section className={styles.sidebarCard}>
+          <section className={`${styles.sidebarCard} ${styles.compactCard}`}>
             <div className={styles.sidebarSectionHeader}>
               <h3>Editorial Checklist</h3>
             </div>
@@ -858,11 +951,11 @@ export default function CreatePostPage() {
             </div>
           </section>
 
-          <section className={styles.sidebarCard}>
+          <section className={`${styles.sidebarCard} ${styles.compactCard}`}>
             <div className={styles.sidebarSectionHeader}>
               <h3>Recent Autosaves</h3>
             </div>
-            <div className={styles.revisionList}>
+            <div className={`${styles.revisionList} ${styles.scrollSection}`}>
               {revisions.length > 0 ? (
                 revisions.map((revision) => (
                   <div key={revision.timestamp} className={styles.revisionItem}>

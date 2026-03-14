@@ -2,15 +2,57 @@
 
 .formContainer {
   @include admin.page-shell(2rem, 24px);
-  max-width: 860px;
-  margin: 2rem auto;
   color: var(--text-dark);
 
   h1 {
-    font-size: 1.65rem;
-    margin-bottom: 1.6rem;
+    margin: 0;
+    font-size: 1.7rem;
     font-weight: 400;
     letter-spacing: -0.03em;
+  }
+}
+
+.pageHeader {
+  margin-bottom: 1.5rem;
+}
+
+.pageIntro {
+  margin: 0.35rem 0 0;
+  color: var(--text-soft-dark);
+  font-size: 0.9rem;
+}
+
+.editorLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.editorColumn,
+.sidebarColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.sidebarColumn {
+  position: sticky;
+  top: 96px;
+}
+
+.editorCard,
+.sidebarCard {
+  @include admin.panel(1.25rem, 18px);
+}
+
+.sidebarSectionHeader {
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 400;
   }
 }
 
@@ -20,66 +62,135 @@
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  margin-bottom: 1.2rem;
-
-  label {
-    font-size: 0.82rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-soft-dark);
-  }
 }
 
-.field input,
-.field textarea,
-.publishBox select,
-.publishBox input {
-  @include admin.input-base(0.82rem 0.95rem, 14px);
+.field label,
+.publishBox label {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft-dark);
 }
 
-.field textarea {
-  min-height: 140px;
+.editorCard input,
+.editorCard textarea,
+.sidebarCard input,
+.sidebarCard select {
+  @include admin.input-base(0.85rem 1rem, 14px);
+  font-size: 0.95rem;
+}
+
+.textarea {
+  min-height: 180px;
   resize: vertical;
 }
 
-.previewImage {
-  width: 100%;
-  max-height: 300px;
-  object-fit: contain;
-  border-radius: 18px;
-  border: 1px solid var(--border-light);
-  background: var(--bg-soft);
-}
-
-.formActions {
-  margin-top: 1.8rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--border-light);
-  display: flex;
-  justify-content: flex-end;
+.publishBox {
   gap: 0.75rem;
 }
 
-.modal {
-  @include admin.modal-overlay;
+.formActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 
-  .modalInner {
-    width: min(92vw, 940px);
-    max-height: 88vh;
-    overflow-y: auto;
-    @include admin.page-shell(1.4rem, 22px);
+  > * {
+    width: 100%;
   }
+}
+
+.imageBlock {
+  gap: 0.75rem;
 }
 
 .previewWrapper {
   position: relative;
 }
 
-.previewClose {
+.previewImage {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+}
+
+.checklist {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.checkItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.78rem 0.9rem;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: #feffff;
+  font-size: 0.86rem;
+}
+
+.checkDone,
+.checkPending {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  padding: 0.34rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.checkDone {
+  background: rgba(90, 175, 118, 0.14);
+  color: #1c5a41;
+}
+
+.checkPending {
+  background: var(--bg-soft);
+  color: var(--text-soft-dark);
+}
+
+.modal {
+  @include admin.modal-overlay;
+}
+
+.modalInner {
+  position: relative;
+  width: min(92vw, 940px);
+  max-height: 88vh;
+  overflow-y: auto;
+  @include admin.page-shell(1.4rem, 22px);
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
   width: 36px;
   height: 36px;
   border-radius: 12px;
   border: 1px solid var(--border-light);
   background: #feffff;
   cursor: pointer;
+}
+
+.loading {
+  text-align: center;
+  color: var(--text-soft-dark);
+}
+
+@media (max-width: 1080px) {
+  .editorLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebarColumn {
+    position: static;
+  }
 }

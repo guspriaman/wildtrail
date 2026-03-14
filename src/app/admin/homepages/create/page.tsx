@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./CreatePage.module.scss";
 import Button from "@/src/components/ui/Button";
@@ -11,26 +11,29 @@ import type { ApiErrorResponse } from "@/src/types/api";
 
 export default function CreateHomepagePage() {
   const router = useRouter();
-
   const [title, setTitle] = useState("");
   const [titleLink, setTitleLink] = useState("");
   const [description, setDescription] = useState("");
-
-  const [featuredImage, setFeaturedImage] = useState<MediaLibraryItem | null>(
-    null
-  );
-  const [backgroundImage, setBackgroundImage] =
-    useState<MediaLibraryItem | null>(null);
-
+  const [featuredImage, setFeaturedImage] = useState<MediaLibraryItem | null>(null);
+  const [backgroundImage, setBackgroundImage] = useState<MediaLibraryItem | null>(null);
   const [featuredPreview, setFeaturedPreview] = useState("");
   const [backgroundPreview, setBackgroundPreview] = useState("");
-
   const [featuredModal, setFeaturedModal] = useState(false);
   const [backgroundModal, setBackgroundModal] = useState(false);
-
   const [status, setStatus] = useState<PostStatus>("draft");
   const [publishAt, setPublishAt] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const checklist = useMemo(
+    () => [
+      { label: "Title added", done: Boolean(title.trim()) },
+      { label: "Title link added", done: Boolean(titleLink.trim()) },
+      { label: "Description written", done: Boolean(description.trim()) },
+      { label: "Featured image selected", done: Boolean(featuredPreview) },
+      { label: "Background image selected", done: Boolean(backgroundPreview) },
+    ],
+    [backgroundPreview, description, featuredPreview, title, titleLink]
+  );
 
   function clearFeaturedImage() {
     setFeaturedImage(null);
@@ -88,173 +91,183 @@ export default function CreateHomepagePage() {
 
   return (
     <div className={styles.formContainer}>
-      <h1>Create Homepage</h1>
-
-      <div className={styles.field}>
-        <label>Title</label>
-        <input
-          type="text"
-          placeholder="Judul homepage"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-        />
+      <div className={styles.pageHeader}>
+        <h1>Create Homepage</h1>
+        <p className={styles.pageIntro}>
+          Atur hero homepage dengan susunan konten dan media yang lebih terstruktur.
+        </p>
       </div>
 
-      <div className={styles.field}>
-        <label>Title Link</label>
-        <input
-          type="text"
-          placeholder="https://example.com / /promo"
-          value={titleLink}
-          onChange={(event) => setTitleLink(event.target.value)}
-        />
-      </div>
+      <div className={styles.editorLayout}>
+        <section className={styles.editorColumn}>
+          <div className={styles.editorCard}>
+            <div className={styles.field}>
+              <label>Title</label>
+              <input
+                type="text"
+                placeholder="Judul homepage"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+              />
+            </div>
 
-      <div className={styles.field}>
-        <label>Description</label>
-        <textarea
-          rows={5}
-          placeholder="Deskripsi homepage"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </div>
+            <div className={styles.field}>
+              <label>Title Link</label>
+              <input
+                type="text"
+                placeholder="https://example.com / /promo"
+                value={titleLink}
+                onChange={(event) => setTitleLink(event.target.value)}
+              />
+            </div>
 
-      <div className={styles.imageBlock}>
-        <label>Featured Image</label>
-
-        <div className={styles.imageActions}>
-          <Button variant="outline" onClick={() => setFeaturedModal(true)}>
-            Choose from Gallery
-          </Button>
-
-          {featuredPreview && (
-            <button
-              type="button"
-              className={styles.removeImage}
-              onClick={clearFeaturedImage}
-            >
-              x
-            </button>
-          )}
-        </div>
-
-        {featuredPreview && (
-          <div className={styles.previewWrapper}>
-            <img
-              src={featuredPreview}
-              alt="Featured image preview"
-              className={styles.previewImage}
-            />
-
-            <button
-              type="button"
-              className={styles.previewClose}
-              onClick={clearFeaturedImage}
-              aria-label="Remove featured image"
-            >
-              x
-            </button>
+            <div className={styles.field}>
+              <label>Description</label>
+              <textarea
+                className={styles.textarea}
+                rows={7}
+                placeholder="Deskripsi homepage"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </div>
           </div>
-        )}
-      </div>
+        </section>
 
-      <div className={styles.imageBlock}>
-        <label>Background Image</label>
+        <aside className={styles.sidebarColumn}>
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}>
+              <h3>Publish</h3>
+            </div>
+            <div className={styles.publishBox}>
+              <label>Status</label>
+              <select
+                value={status}
+                onChange={(event) => setStatus(event.target.value as PostStatus)}
+              >
+                <option value="draft">Draft</option>
+                <option value="published">Publish now</option>
+                <option value="scheduled">Schedule</option>
+              </select>
+              {status === "scheduled" && (
+                <input
+                  type="datetime-local"
+                  value={publishAt}
+                  onChange={(event) => setPublishAt(event.target.value)}
+                />
+              )}
+              <div className={styles.formActions}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={submitting}
+                  onClick={() => handleSubmit("draft")}
+                >
+                  Save Draft
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={submitting}
+                  onClick={() => handleSubmit("published")}
+                >
+                  Publish
+                </Button>
+                {status === "scheduled" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={submitting}
+                    onClick={() => handleSubmit("scheduled")}
+                  >
+                    Schedule
+                  </Button>
+                )}
+              </div>
+            </div>
+          </section>
 
-        <div className={styles.imageActions}>
-          <Button variant="outline" onClick={() => setBackgroundModal(true)}>
-            Choose from Gallery
-          </Button>
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}>
+              <h3>Featured Image</h3>
+            </div>
+            <div className={styles.imageBlock}>
+              <Button type="button" variant="outline" onClick={() => setFeaturedModal(true)}>
+                Choose from Gallery
+              </Button>
+              {featuredPreview && (
+                <Button type="button" variant="secondary" size="sm" onClick={clearFeaturedImage}>
+                  Remove Image
+                </Button>
+              )}
+              {featuredPreview && (
+                <div className={styles.previewWrapper}>
+                  <img
+                    src={featuredPreview}
+                    alt="Featured image preview"
+                    className={styles.previewImage}
+                  />
+                </div>
+              )}
+            </div>
+          </section>
 
-          {backgroundPreview && (
-            <button
-              type="button"
-              className={styles.removeImage}
-              onClick={clearBackgroundImage}
-            >
-              x
-            </button>
-          )}
-        </div>
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}>
+              <h3>Background Image</h3>
+            </div>
+            <div className={styles.imageBlock}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setBackgroundModal(true)}
+              >
+                Choose from Gallery
+              </Button>
+              {backgroundPreview && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={clearBackgroundImage}
+                >
+                  Remove Image
+                </Button>
+              )}
+              {backgroundPreview && (
+                <div className={styles.previewWrapper}>
+                  <img
+                    src={backgroundPreview}
+                    alt="Background image preview"
+                    className={styles.previewImage}
+                  />
+                </div>
+              )}
+            </div>
+          </section>
 
-        {backgroundPreview && (
-          <div className={styles.previewWrapper}>
-            <img
-              src={backgroundPreview}
-              alt="Background image preview"
-              className={styles.previewImage}
-            />
-
-            <button
-              type="button"
-              className={styles.previewClose}
-              onClick={clearBackgroundImage}
-              aria-label="Remove background image"
-            >
-              x
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className={styles.publishBox}>
-        <label>Status</label>
-
-        <select
-          value={status}
-          onChange={(event) => setStatus(event.target.value as PostStatus)}
-        >
-          <option value="draft">Draft</option>
-          <option value="published">Publish Now</option>
-          <option value="scheduled">Schedule</option>
-        </select>
-
-        {status === "scheduled" && (
-          <input
-            type="datetime-local"
-            value={publishAt}
-            onChange={(event) => setPublishAt(event.target.value)}
-          />
-        )}
-      </div>
-
-      <div className={styles.formActions}>
-        <Button
-          variant="secondary"
-          disabled={submitting}
-          onClick={() => handleSubmit("draft")}
-        >
-          Save Draft
-        </Button>
-
-        <Button
-          variant="primary"
-          disabled={submitting}
-          onClick={() => handleSubmit("published")}
-        >
-          Publish
-        </Button>
-
-        {status === "scheduled" && (
-          <Button
-            variant="outline"
-            disabled={submitting}
-            onClick={() => handleSubmit("scheduled")}
-          >
-            Schedule
-          </Button>
-        )}
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}>
+              <h3>Checklist</h3>
+            </div>
+            <div className={styles.checklist}>
+              {checklist.map((item) => (
+                <div key={item.label} className={styles.checkItem}>
+                  <span>{item.label}</span>
+                  <span className={item.done ? styles.checkDone : styles.checkPending}>
+                    {item.done ? "Done" : "Pending"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </aside>
       </div>
 
       {featuredModal && (
         <div className={styles.modal}>
           <div className={styles.modalInner}>
-            <button
-              type="button"
-              className={styles.close}
-              onClick={() => setFeaturedModal(false)}
-            >
+            <button type="button" className={styles.close} onClick={() => setFeaturedModal(false)}>
               x
             </button>
 
@@ -273,11 +286,7 @@ export default function CreateHomepagePage() {
       {backgroundModal && (
         <div className={styles.modal}>
           <div className={styles.modalInner}>
-            <button
-              type="button"
-              className={styles.close}
-              onClick={() => setBackgroundModal(false)}
-            >
+            <button type="button" className={styles.close} onClick={() => setBackgroundModal(false)}>
               x
             </button>
 
