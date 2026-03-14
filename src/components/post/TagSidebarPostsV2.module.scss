@@ -1,3 +1,5 @@
+@use "sass:color";
+
 $post-radius: 12px;
 $primary: #427a76;
 $text-main: #111827;
@@ -113,7 +115,7 @@ $text-muted: #6b7280;
         cursor: pointer;
 
         &:hover {
-          color: darken($primary, 10%);
+          color: color.adjust($primary, $lightness: -10%);
         }
       }
 

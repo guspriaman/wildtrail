@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./storiesReels.module.scss";
+import styles from "./StoriesReels.module.scss";
 import type { StoryRecord } from "@/src/types/content";
 
 type StoryMedia = {

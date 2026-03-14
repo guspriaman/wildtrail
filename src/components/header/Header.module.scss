@@ -2,101 +2,97 @@
   position: fixed;
   top: 0;
   width: 100%;
-  padding: 14px 24px;
+  padding: 1rem 1.5rem;
   z-index: 1000;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  background: var(--bg-light);
-  box-shadow: var(--shadow-soft);
+  background: rgba(254, 255, 255, 0.94);
+  border-bottom: 1px solid rgba(28, 90, 65, 0.12);
+  backdrop-filter: blur(10px);
 
   a {
-    color: var(--lux-primary);
+    color: #1c5a41;
   }
 }
 
-/* LOGO */
-
 .logo img {
-  width: 150px;
+  width: 118px;
+  height: auto;
 }
-
-/* NAV */
 
 .nav ul {
   display: flex;
-  gap: 28px;
+  gap: 1rem;
   list-style: none;
 
   li a {
     text-transform: uppercase;
-    letter-spacing: .08em;
-    font-size: 14px;
+    letter-spacing: 0.08em;
+    font-size: 0.78rem;
     font-weight: 400;
-    padding: 6px 12px;
-    border-radius: 6px;
-
-    transition: all .2s ease;
+    padding: 0.65rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 
     &:hover {
-      background: var(--lux-primary);
-      color: var(--text-light);
+      background: #f4fbf7;
+      border-color: rgba(28, 90, 65, 0.14);
+      color: #1a1519;
     }
-    
   }
 }
-
-/* MOBILE */
 
 @media (max-width: 768px) {
   .nav {
     position: absolute;
-    top: 70px;
+    top: 76px;
     left: 0;
     width: 100%;
-    background: var(--bg-light);
-    padding: 24px;
-
-    transform: translateY(-200%);
+    background: #feffff;
+    padding: 1rem 1.25rem 1.25rem;
+    border-bottom: 1px solid rgba(28, 90, 65, 0.12);
+    transform: translateY(-120%);
     opacity: 0;
     visibility: hidden;
-    transition: .3s ease;
+    transition: 0.25s ease;
 
     ul {
       flex-direction: column;
-      gap: 16px;
+      gap: 0.8rem;
     }
 
     &.open {
       transform: translateY(0);
       opacity: 1;
       visibility: visible;
-      box-shadow: var(--shadow-soft);
     }
   }
 }
 
-/* RIGHT */
-
 .rightSection {
   display: flex;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .iconBtn {
-  background: transparent;
-  border: none;
-  padding: 8px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: #feffff;
+  border: 1px solid rgba(28, 90, 65, 0.12);
+  border-radius: 999px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
   svg {
-    color: var(--lux-primary);
+    color: #1c5a41;
   }
 
-  &:hover svg {
-    color: var(--lux-gold);
+  &:hover {
+    background: #f4fbf7;
+    border-color: rgba(28, 90, 65, 0.2);
   }
 }

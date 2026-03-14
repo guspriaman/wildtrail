@@ -1,4 +1,4 @@
-import { db } from "@/src/lib/db";
+import { db, ensurePostSchema } from "@/src/lib/db";
 import { NextResponse } from "next/server";
 import type { UpdatePostBody } from "@/src/types/api";
 import type { PostRecord, Tag } from "@/src/types/content";
@@ -11,6 +11,7 @@ export async function GET(_req: Request, context: RouteContext) {
   const { id } = await context.params;
 
   try {
+    await ensurePostSchema();
     await db.query(
       `
       UPDATE posts
@@ -77,13 +78,23 @@ export async function PUT(req: Request, context: RouteContext) {
     title,
     slug,
     content,
+    excerpt,
+    seo_title,
+    meta_description,
     featured_image,
     category_id,
     status,
+    visibility,
+    allow_comments,
+    is_featured,
+    template,
+    author_name,
+    last_edited_by,
     publish_at,
   } = (await req.json()) as UpdatePostBody;
 
   try {
+    await ensurePostSchema();
     await db.query(
       `
       UPDATE posts 
@@ -91,9 +102,18 @@ export async function PUT(req: Request, context: RouteContext) {
         title = ?,
         slug = ?,
         content = ?,
+        excerpt = ?,
+        seo_title = ?,
+        meta_description = ?,
         featured_image = ?,
         category_id = ?,
         status = ?,
+        visibility = ?,
+        allow_comments = ?,
+        is_featured = ?,
+        template = ?,
+        author_name = ?,
+        last_edited_by = ?,
         publish_at = ?
       WHERE id = ?
       `,
@@ -101,9 +121,18 @@ export async function PUT(req: Request, context: RouteContext) {
         title,
         slug,
         content,
+        excerpt ?? null,
+        seo_title ?? null,
+        meta_description ?? null,
         featured_image ?? null,
         category_id ?? null,
         status ?? "draft",
+        visibility ?? "public",
+        allow_comments ? 1 : 0,
+        is_featured ? 1 : 0,
+        template ?? null,
+        author_name ?? null,
+        last_edited_by ?? author_name ?? null,
         status === "scheduled" ? publish_at : null,
         id,
       ]

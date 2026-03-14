@@ -1,0 +1,434 @@
+@use "../../../../styles/admin-tools" as admin;
+
+.formContainer {
+  @include admin.page-shell(2rem, 24px);
+  color: var(--text-dark);
+
+  h1 {
+    font-size: 1.7rem;
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: -0.03em;
+    color: var(--text-dark);
+  }
+}
+
+.pageHeader {
+  margin-bottom: 1.5rem;
+}
+
+.pageIntro {
+  margin: 0.35rem 0 0;
+  color: var(--text-soft-dark);
+  font-size: 0.9rem;
+}
+
+.editorLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.editorColumn,
+.sidebarColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.sidebarColumn {
+  position: sticky;
+  top: 96px;
+}
+
+.editorCard,
+.sidebarCard {
+  @include admin.panel(1.25rem, 18px);
+}
+
+.contentToolbar,
+.sidebarSectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  h2,
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+
+.contentToolbar {
+  align-items: center;
+}
+
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.field,
+.formSection,
+.publishBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.field label,
+.formSection label,
+.publishBox label,
+.label {
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft-dark);
+}
+
+.editorCard input,
+.editorCard textarea,
+.editorCard select,
+.sidebarCard input,
+.sidebarCard textarea,
+.sidebarCard select {
+  @include admin.input-base(0.85rem 1rem, 14px);
+  font-size: 0.95rem;
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.slugWrapper {
+  display: flex;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.slugPrefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  background: #1c5a41;
+  color: #feffff;
+  white-space: nowrap;
+}
+
+.slugInput {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-dark);
+}
+
+.helperText,
+.optional {
+  font-size: 0.78rem;
+  color: var(--text-soft-dark);
+}
+
+.infoList {
+  margin: 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--text-soft-dark);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border-light);
+
+  &:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  span {
+    color: var(--text-dark);
+    font-size: 0.92rem;
+  }
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #1c5a41;
+  }
+}
+
+.imageField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fileInput {
+  min-height: 48px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: #feffff;
+
+  &::file-selector-button {
+    margin-right: 0.8rem;
+    padding: 0.6rem 0.95rem;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    color: var(--text-soft-light);
+    cursor: pointer;
+  }
+}
+
+.galleryButton {
+  @include admin.button-outline(var(--lux-primary), 0.78rem 1rem);
+  min-height: 48px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+
+.blockTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.blockButton {
+  @include admin.button-outline(var(--lux-primary), 0.62rem 0.9rem);
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.previewImage {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 18px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+}
+
+.tagCount {
+  font-size: 0.76rem;
+  color: var(--text-soft-dark);
+}
+
+.tagBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.searchInput {
+  width: 100%;
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.tagChip {
+  padding: 0.58rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: #feffff;
+  color: var(--text-soft-light);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background: var(--bg-soft);
+    border-color: #5aaf76;
+  }
+}
+
+.active {
+  background: #1c5a41;
+  border-color: #1c5a41;
+  color: #feffff;
+}
+
+.emptyTag {
+  color: var(--text-soft-dark);
+  font-size: 0.82rem;
+}
+
+.quickCreateTag {
+  display: grid;
+  gap: 0.65rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.editorWrapper {
+  :global(.jodit-container) {
+    border-radius: 18px !important;
+    border: 1px solid var(--border-light) !important;
+    overflow: hidden;
+  }
+
+  :global(.jodit-toolbar__box) {
+    background: var(--bg-soft) !important;
+    border-bottom: 1px solid var(--border-light) !important;
+    padding: 8px !important;
+  }
+
+  :global(.jodit-workplace) {
+    min-height: 520px;
+    background: #feffff !important;
+  }
+
+  :global(.jodit-status-bar) {
+    display: none !important;
+  }
+}
+
+.publishBox {
+  gap: 0.75rem;
+}
+
+.checklist {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.checkItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.78rem 0.9rem;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: #feffff;
+  font-size: 0.86rem;
+  color: var(--text-dark);
+}
+
+.checkDone,
+.checkPending {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  padding: 0.34rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.checkDone {
+  background: rgba(90, 175, 118, 0.14);
+  color: #1c5a41;
+}
+
+.checkPending {
+  background: var(--bg-soft);
+  color: var(--text-soft-dark);
+}
+
+.revisionList {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.revisionItem {
+  padding: 0.78rem 0.9rem;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: #feffff;
+  color: var(--text-soft-dark);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.select {
+  width: 100%;
+}
+
+.modal {
+  @include admin.modal-overlay;
+
+  .modalInner {
+    width: min(92vw, 920px);
+    max-height: 88vh;
+    overflow-y: auto;
+    @include admin.page-shell(1.4rem, 22px);
+
+    h3 {
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+    }
+
+    .close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background: #feffff;
+      cursor: pointer;
+    }
+  }
+}
+
+.jodit-icon {
+  width: 14px;
+  height: 14px;
+  fill: #1a1519;
+}
+
+.formActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  > * {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1080px) {
+  .editorLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbarActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .sidebarColumn {
+    position: static;
+  }
+
+  .editorWrapper {
+    :global(.jodit-workplace) {
+      min-height: 380px;
+    }
+  }
+}

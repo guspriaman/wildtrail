@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import styles from "./posts.module.scss";
+import styles from "./PostsPage.module.scss";
 import type {
   CommentRecord,
   LikeSummaryRow,

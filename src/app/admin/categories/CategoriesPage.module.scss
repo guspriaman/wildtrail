@@ -1,0 +1,124 @@
+@use "../../../styles/admin-tools" as admin;
+
+.container {
+  @include admin.page-shell(1.75rem, 24px);
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 400;
+    margin-bottom: 1.4rem;
+    letter-spacing: -0.03em;
+    color: var(--text-dark);
+  }
+}
+
+.addRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+
+  input {
+    @include admin.input-base(0.78rem 0.92rem, 14px);
+  }
+
+  .addBtn {
+    @include admin.button-solid(0.78rem 1.2rem);
+    border-radius: 14px;
+    min-width: 120px;
+  }
+}
+
+.searchRow {
+  margin-bottom: 1rem;
+
+  input {
+    width: 100%;
+    @include admin.input-base(0.78rem 0.92rem, 14px);
+  }
+}
+
+.tableWrapper {
+  @include admin.table-shell;
+  border-radius: 20px;
+}
+
+.table {
+  @include admin.table-base;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.88rem;
+  color: var(--text-soft-dark);
+}
+
+.pagination {
+  margin-top: 1.4rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+
+  button {
+    @include admin.button-outline(var(--lux-primary), 0.45rem 0.82rem);
+    border-radius: 10px;
+    font-size: 0.8rem;
+  }
+
+  .activePage {
+    background: #1c5a41;
+    color: #feffff;
+    border-color: #1c5a41;
+  }
+}
+
+.editBtn {
+  @include admin.button-outline(var(--lux-primary), 0.42rem 0.8rem);
+  border-radius: 10px;
+  margin-right: 0.5rem;
+}
+
+.deleteBtn {
+  @include admin.button-danger(0.42rem 0.8rem);
+  border-radius: 10px;
+}
+
+.modalOverlay {
+  @include admin.modal-overlay;
+}
+
+.modal {
+  @include admin.modal-card(min(100%, 420px));
+  color: var(--text-dark);
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  input {
+    @include admin.input-base(0.78rem 0.92rem, 14px);
+    width: 100%;
+    margin-bottom: 0.9rem;
+  }
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+
+  button {
+    border-radius: 12px;
+  }
+
+  .cancelBtn {
+    @include admin.button-outline(var(--text-soft-light), 0.62rem 0.95rem);
+  }
+
+  .saveBtn {
+    @include admin.button-solid(0.62rem 0.95rem);
+  }
+}

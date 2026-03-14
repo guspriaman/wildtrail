@@ -1,0 +1,139 @@
+@mixin panel($padding: 1.5rem, $radius: 14px) {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-radius: $radius;
+  padding: $padding;
+}
+
+@mixin page-shell($padding: 2.5rem, $radius: 16px) {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: $padding;
+  background: var(--bg-light);
+  border: 1px solid var(--border-light);
+  border-radius: $radius;
+}
+
+@mixin focus-ring($color: rgba(58, 84, 72, 0.18)) {
+  outline: none;
+  box-shadow: 0 0 0 3px $color;
+}
+
+@mixin input-base($padding: 0.75rem, $radius: 10px) {
+  width: 100%;
+  padding: $padding;
+  border: 1px solid var(--border-light);
+  border-radius: $radius;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  font-weight: 400;
+
+  &:focus {
+    border-color: var(--lux-primary);
+    @include focus-ring();
+  }
+}
+
+@mixin button-base($background, $text: #fff, $border: transparent) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid $border;
+  border-radius: 10px;
+  background: $background;
+  color: $text;
+  cursor: pointer;
+  font-weight: 400;
+  line-height: 1;
+  text-decoration: none;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    opacity: 0.96;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+@mixin button-solid($padding: 0.75rem 1.2rem) {
+  @include button-base(var(--lux-primary), var(--text-light), var(--lux-primary));
+  padding: $padding;
+}
+
+@mixin button-outline($color: var(--lux-primary), $padding: 0.55rem 1rem) {
+  @include button-base(transparent, $color, $color);
+  padding: $padding;
+
+  &:hover {
+    background: $color;
+    color: var(--text-light);
+  }
+}
+
+@mixin button-danger($padding: 0.55rem 1rem) {
+  @include button-base(var(--status-danger-text), #fff);
+  padding: $padding;
+}
+
+@mixin table-shell {
+  overflow-x: auto;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: var(--bg-panel);
+}
+
+@mixin table-base {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 15px 14px;
+    background: #f4f7fb;
+    color: var(--text-soft-dark);
+    font-size: 0.82rem;
+    text-align: left;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 400;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-dark);
+    font-size: 0.85rem;
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  tbody tr:hover {
+    background: var(--bg-soft);
+  }
+}
+
+@mixin modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(17, 24, 39, 0.52);
+}
+
+@mixin modal-card($width: min(100%, 560px)) {
+  width: $width;
+  max-height: 90vh;
+  overflow-y: auto;
+  @include panel(1.5rem, 16px);
+}

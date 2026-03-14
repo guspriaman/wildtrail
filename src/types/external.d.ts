@@ -137,6 +137,7 @@ declare module "jodit-react" {
   interface JoditEditorProps {
     value?: string;
     onChange?: (value: string) => void;
+    config?: unknown;
   }
 
   export default function JoditEditor(

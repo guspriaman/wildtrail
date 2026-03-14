@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/src/components/ui/Button";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
-import styles from "./create.module.scss";
+import styles from "./CreatePage.module.scss";
 import type {
   MediaLibraryItem,
   PostStatus,

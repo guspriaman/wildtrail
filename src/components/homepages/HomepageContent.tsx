@@ -3,10 +3,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import styles from "./componentHomepages.module.scss";
+import styles from "./HomepageContent.module.scss";
 import type { HomepageRecord } from "@/src/types/content";
 
-export default function ComponentHomepages() {
+export default function HomepageContent() {
   const [items, setItems] = useState<HomepageRecord[]>([]);
   const [active, setActive] = useState(0);
 

@@ -7,6 +7,7 @@ import type {
   CommentRecord,
   LikeSummaryRow,
   PostStatus,
+  PostVisibility,
   RelatedPost,
   PostRecord,
   StoryRecord,
@@ -102,9 +103,18 @@ export interface CreatePostBody {
   title: string;
   slug: string;
   content: string;
+  excerpt?: string | null;
+  seo_title?: string | null;
+  meta_description?: string | null;
   featured_image: string;
   category_id?: number | null;
   status?: PostStatus;
+  visibility?: PostVisibility;
+  allow_comments?: boolean;
+  is_featured?: boolean;
+  template?: string | null;
+  author_name?: string | null;
+  last_edited_by?: string | null;
   publish_at?: string | null;
   tagIds?: number[];
 }
@@ -113,9 +123,18 @@ export interface UpdatePostBody {
   title: string;
   slug: string;
   content: string;
+  excerpt?: string | null;
+  seo_title?: string | null;
+  meta_description?: string | null;
   featured_image?: string | null;
   category_id?: number | null;
   status?: PostStatus;
+  visibility?: PostVisibility;
+  allow_comments?: boolean;
+  is_featured?: boolean;
+  template?: string | null;
+  author_name?: string | null;
+  last_edited_by?: string | null;
   publish_at?: string | null;
 }
 

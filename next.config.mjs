@@ -1,9 +1,10 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactCompiler: false,
-
-  turbopack: false,
-
   images: {
     remotePatterns: [
       {
@@ -19,11 +20,9 @@ const nextConfig = {
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN,
   },
 
-  experimental: {
-    serverActions: true,
-  },
+  outputFileTracingRoot: __dirname,
 
-  // ✅ FIX SCSS HMR removeChild BUG
+  // Keep dev file watching stable for SCSS-heavy admin pages.
   webpack(config) {
     config.watchOptions = {
       poll: 1000,

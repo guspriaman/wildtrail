@@ -145,7 +145,7 @@ export default function LoginPage() {
           Forgot password?
         </p>
 
-        <span className={styles.footer}>Secure Admin Panel</span>
+        <span className={styles.footer}>WildTrail Admin Panel</span>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import styles from "./homepages.module.scss";
+import styles from "./HomepagesPage.module.scss";
 import type { HomepageRecord } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";
 

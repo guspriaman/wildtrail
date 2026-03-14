@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./category.module.scss";
+import styles from "./CategoriesPage.module.scss";
 import type { Category } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";
 

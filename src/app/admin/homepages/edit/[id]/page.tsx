@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import styles from "./edit.module.scss";
+import styles from "./EditPage.module.scss";
 import Button from "@/src/components/ui/Button";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
 import type { HomepageRecord, MediaLibraryItem, PostStatus } from "@/src/types/content";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./storyCategories.module.scss";
+import styles from "./StoryCategoriesPage.module.scss";
 import type { StoryCategory } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";
 

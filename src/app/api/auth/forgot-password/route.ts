@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
   await transporter.sendMail({
     to: user.email,
-    from: `"Admin Panel" <${process.env.SMTP_USER}>`,
+    from: `"WildTrail Admin" <${process.env.SMTP_USER}>`,
     subject: "Reset Password",
     html: `
     <p>Halo ${user.name}</p>

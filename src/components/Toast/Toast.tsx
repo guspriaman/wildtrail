@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import styles from "./toast.module.scss";
+import styles from "./Toast.module.scss";
 
 type ToastType = "success" | "error";
 

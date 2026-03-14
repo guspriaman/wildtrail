@@ -13,6 +13,7 @@ type GlobalMySql = typeof globalThis & {
 };
 
 const globalForMySQL = globalThis as GlobalMySql;
+let postSchemaReady: Promise<void> | null = null;
 
 if (!globalForMySQL.mysqlPool) {
   globalForMySQL.mysqlPool = mysql.createPool({
@@ -27,6 +28,67 @@ if (!globalForMySQL.mysqlPool) {
 }
 
 export const db = globalForMySQL.mysqlPool;
+
+export async function ensurePostSchema() {
+  if (!postSchemaReady) {
+    postSchemaReady = (async () => {
+      const requiredColumns = [
+        { name: "excerpt", sql: "ALTER TABLE posts ADD COLUMN excerpt TEXT NULL AFTER content" },
+        {
+          name: "seo_title",
+          sql: "ALTER TABLE posts ADD COLUMN seo_title VARCHAR(255) NULL AFTER excerpt",
+        },
+        {
+          name: "meta_description",
+          sql: "ALTER TABLE posts ADD COLUMN meta_description TEXT NULL AFTER seo_title",
+        },
+        {
+          name: "visibility",
+          sql: "ALTER TABLE posts ADD COLUMN visibility ENUM('public','private') NOT NULL DEFAULT 'public' AFTER status",
+        },
+        {
+          name: "allow_comments",
+          sql: "ALTER TABLE posts ADD COLUMN allow_comments TINYINT(1) NOT NULL DEFAULT 1 AFTER visibility",
+        },
+        {
+          name: "is_featured",
+          sql: "ALTER TABLE posts ADD COLUMN is_featured TINYINT(1) NOT NULL DEFAULT 0 AFTER allow_comments",
+        },
+        {
+          name: "template",
+          sql: "ALTER TABLE posts ADD COLUMN template VARCHAR(64) NULL AFTER is_featured",
+        },
+        {
+          name: "author_name",
+          sql: "ALTER TABLE posts ADD COLUMN author_name VARCHAR(255) NULL AFTER template",
+        },
+        {
+          name: "last_edited_by",
+          sql: "ALTER TABLE posts ADD COLUMN last_edited_by VARCHAR(255) NULL AFTER author_name",
+        },
+      ];
+
+      for (const column of requiredColumns) {
+        const [rows] = await db.query<Array<{ total: number }>>(
+          `
+          SELECT COUNT(*) AS total
+          FROM INFORMATION_SCHEMA.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE()
+            AND TABLE_NAME = 'posts'
+            AND COLUMN_NAME = ?
+          `,
+          [column.name]
+        );
+
+        if (!rows[0]?.total) {
+          await db.query(column.sql);
+        }
+      }
+    })();
+  }
+
+  await postSchemaReady;
+}
 
 function buildSlug(name: string, slug?: string): string {
   return (

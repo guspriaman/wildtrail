@@ -1,0 +1,68 @@
+@use "../../../styles/admin-tools" as admin;
+
+.wrapper {
+  @include admin.page-shell(1.75rem, 24px);
+  width: 100%;
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 400;
+    margin-bottom: 1.4rem;
+    color: var(--text-dark);
+    letter-spacing: -0.03em;
+  }
+}
+
+.table {
+  @include admin.table-base;
+  background: #feffff;
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.comment {
+  max-width: 380px;
+  line-height: 1.6;
+  color: var(--text-soft-dark);
+}
+
+.pending,
+.approved,
+.newComment {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pending {
+  background: #eef7f1;
+  color: #2a8f68;
+}
+
+.approved {
+  background: #dff3e6;
+  color: #1c5a41;
+}
+
+.newComment {
+  background: #1a1519;
+  color: #feffff;
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .comment {
+    max-width: 220px;
+  }
+}

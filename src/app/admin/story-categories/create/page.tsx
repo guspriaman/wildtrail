@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import styles from "../storyCategories.module.scss";
+import styles from "../StoryCategoriesPage.module.scss";
 import type { ApiErrorResponse } from "@/src/types/api";
 
 export default function CreateStoryCategoryPage() {

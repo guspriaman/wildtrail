@@ -1,0 +1,260 @@
+@use "../../styles/admin-tools" as admin;
+
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 0.5rem 2rem;
+  color: var(--text-soft-light);
+
+  h1 {
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 400;
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.03em;
+  }
+
+  > p {
+    color: var(--text-soft-dark);
+    margin-bottom: 2rem;
+    font-size: 0.96rem;
+    font-weight: 300;
+  }
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+
+  button {
+    @include admin.button-outline(var(--lux-primary), 0.72rem 1.15rem);
+    background: #ffffff;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--text-soft-light);
+
+    &:hover {
+      background: #f4fbf7;
+      color: var(--lux-primary);
+    }
+  }
+}
+
+.highlightBox {
+  @include admin.panel(1.6rem, 22px);
+  margin-bottom: 2.6rem;
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+
+  select,
+  input[type="date"] {
+    @include admin.input-base(0.7rem 0.85rem, 12px);
+    min-width: 170px;
+    font-size: 0.86rem;
+  }
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.highlightList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-light);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    button {
+      @include admin.button-outline(var(--lux-primary), 0.5rem 0.9rem);
+      border-radius: 12px;
+      font-size: 0.78rem;
+    }
+  }
+}
+
+.viewBtn,
+.editBtn {
+  border-radius: 12px;
+  font-size: 0.78rem;
+}
+
+.viewBtn {
+  @include admin.button-outline(var(--lux-primary), 0.5rem 0.9rem);
+}
+
+.editBtn {
+  @include admin.button-outline(var(--text-soft-light), 0.5rem 0.9rem);
+}
+
+.thumb {
+  width: 78px;
+  height: 58px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-soft);
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.noImage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  color: var(--text-soft-dark);
+}
+
+.info {
+  strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  small {
+    color: var(--text-soft-dark);
+    font-size: 0.76rem;
+    font-weight: 300;
+  }
+}
+
+.empty {
+  text-align: center;
+  padding: 1.4rem 0;
+  color: var(--text-soft-dark);
+  font-size: 0.88rem;
+}
+
+.highlightSection {
+  margin-top: 2.8rem;
+
+  h2 {
+    margin-bottom: 1.25rem;
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  @include admin.panel(0, 22px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--lux-gold);
+  }
+}
+
+.imageWrapper {
+  height: 168px;
+  background: var(--bg-soft);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.cardBody {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  h3 {
+    font-size: 1rem;
+    line-height: 1.35;
+    font-weight: 400;
+  }
+
+  button {
+    @include admin.button-solid(0.7rem 0.9rem);
+    margin-top: auto;
+    border-radius: 14px;
+    font-size: 0.82rem;
+  }
+}
+
+.categoryBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.category {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lux-primary);
+}
+
+.categoryDesc,
+.meta {
+  color: var(--text-soft-dark);
+  font-size: 0.78rem;
+}
+
+.loading {
+  text-align: center;
+  margin-top: 4rem;
+  color: var(--text-soft-dark);
+}
+
+@media (max-width: 640px) {
+  .menu button {
+    flex: 1 1 100%;
+  }
+
+  .actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .highlightList li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

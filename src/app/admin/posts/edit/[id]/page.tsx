@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
@@ -11,217 +11,369 @@ import type {
   MediaLibraryItem,
   PostRecord,
   PostStatus,
+  PostVisibility,
   Tag,
 } from "@/src/types/content";
-import type { ApiErrorResponse, TagsListResponse } from "@/src/types/api";
-import styles from "./edit.module.scss";
+import type {
+  ApiErrorResponse,
+  CreateTagBody,
+  TagsListResponse,
+} from "@/src/types/api";
+import type { AuthUser } from "@/src/types/user";
+import styles from "./EditPage.module.scss";
 
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
+const TEMPLATE_OPTIONS = ["standard", "feature", "travel-guide", "spotlight"] as const;
 
-type EditablePostResponse = PostRecord & {
-  tags?: Array<Pick<Tag, "id">> | string | null;
+type PostEditorTemplate = (typeof TEMPLATE_OPTIONS)[number];
+type EditablePostResponse = PostRecord & { tags?: Array<Pick<Tag, "id">> | string | null };
+type GalleryUploadResponse = { success: boolean; data?: MediaLibraryItem };
+type EditorState = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  seoTitle: string;
+  metaDescription: string;
+  categoryId: string;
+  content: string;
+  postStatus: PostStatus;
+  visibility: PostVisibility;
+  allowComments: boolean;
+  isFeatured: boolean;
+  template: PostEditorTemplate;
+  publishAt: string;
+  selectedTagIds: number[];
+  imagePreview: string;
+  galleryImage: MediaLibraryItem | null;
 };
+type RevisionEntry = { timestamp: string; label: string };
 
-type GalleryUploadResponse = {
-  success: boolean;
-  data?: MediaLibraryItem;
-};
+const CONTENT_BLOCKS = [
+  { label: "Quote", snippet: '<blockquote><p>Tambahkan kutipan penting di sini.</p></blockquote>' },
+  { label: "Info Box", snippet: '<div class="info-box"><p>Tambahkan informasi penting di sini.</p></div>' },
+  { label: "CTA", snippet: '<div class="cta-box"><h3>Call to Action</h3><p>Tambahkan ajakan di sini.</p></div>' },
+  { label: "Gallery", snippet: '<p><strong>[Gallery placeholder]</strong></p>' },
+] as const;
 
 function generateSlug(text = ""): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
-function normalizeTagIds(
-  rawTags: EditablePostResponse["tags"]
-): number[] {
+function normalizeTagIds(rawTags: EditablePostResponse["tags"]): number[] {
   if (Array.isArray(rawTags)) {
-    return rawTags
-      .map((tag) => tag.id)
-      .filter((id): id is number => Number.isFinite(id));
+    return rawTags.map((tag) => tag.id).filter((id): id is number => Number.isFinite(id));
   }
-
   if (typeof rawTags === "string") {
-    return rawTags
-      .split(",")
-      .map((tagId) => Number(tagId.trim()))
-      .filter((id) => Number.isFinite(id));
+    return rawTags.split(",").map((tagId) => Number(tagId.trim())).filter((id) => Number.isFinite(id));
   }
-
   return [];
+}
+
+function safeReadStorage<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeSeoTitle(value: string, fallback: string): string {
+  return value.trim() || fallback.trim();
 }
 
 export default function EditPostPage() {
   const router = useRouter();
   const params = useParams<{ id: string | string[] }>();
   const postId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const autosaveKey = `wildtrail-post-edit-${postId}`;
+  const revisionKey = `wildtrail-post-edit-revisions-${postId}`;
+  const initialSnapshotRef = useRef("");
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
+  const [excerpt, setExcerpt] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [content, setContent] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
-
   const [postStatus, setPostStatus] = useState<PostStatus>("draft");
+  const [visibility, setVisibility] = useState<PostVisibility>("public");
+  const [allowComments, setAllowComments] = useState(true);
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [template, setTemplate] = useState<PostEditorTemplate>("standard");
   const [publishAt, setPublishAt] = useState("");
-
   const [tags, setTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
-
+  const [tagSearch, setTagSearch] = useState("");
+  const [newTagName, setNewTagName] = useState("");
+  const [newTagType, setNewTagType] = useState<"topic" | "location" | "season">("topic");
+  const [creatingTag, setCreatingTag] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
-  const [galleryImage, setGalleryImage] = useState<MediaLibraryItem | null>(
-    null
-  );
+  const [galleryImage, setGalleryImage] = useState<MediaLibraryItem | null>(null);
   const [uploading, setUploading] = useState(false);
-
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
   const [contentGalleryOpen, setContentGalleryOpen] = useState(false);
-
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [author, setAuthor] = useState<AuthUser | null>(null);
+  const [createdAt, setCreatedAt] = useState("");
+  const [updatedAt, setUpdatedAt] = useState("");
+  const [autosaveStatus, setAutosaveStatus] = useState("Belum ada autosave");
+  const [revisions, setRevisions] = useState<RevisionEntry[]>([]);
+
+  const editorConfig = useMemo(() => ({
+    buttons: ["paragraph", "bold", "italic", "underline", "|", "ul", "ol", "|", "link", "image", "blockquote", "|", "undo", "redo"],
+    toolbarAdaptive: false,
+    showCharsCounter: false,
+    showWordsCounter: true,
+    showXPathInStatusbar: false,
+    askBeforePasteHTML: false,
+    askBeforePasteFromWord: false,
+    height: 540,
+  }), []);
 
   useEffect(() => {
     let active = true;
-
     async function loadMeta() {
       try {
-        const [categoriesRes, tagsRes] = await Promise.all([
+        const [categoriesRes, tagsRes, authRes] = await Promise.all([
           fetch("/api/categories"),
-          fetch("/api/tags"),
+          fetch("/api/tags?limit=100"),
+          fetch("/api/auth/me"),
         ]);
-
         const categoriesData: unknown = await categoriesRes.json();
         const tagsData: TagsListResponse | { data?: Tag[] } = await tagsRes.json();
-
+        const authData: { user?: AuthUser | null } = await authRes.json();
         if (!active) return;
-
         setCategories(Array.isArray(categoriesData) ? categoriesData : []);
         setTags(Array.isArray(tagsData.data) ? tagsData.data : []);
+        setAuthor(authData.user ?? null);
       } catch {
         if (!active) return;
         setCategories([]);
         setTags([]);
       }
     }
-
     void loadMeta();
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
     let active = true;
-
     async function loadPost() {
       if (!postId) {
         setLoading(false);
         return;
       }
-
       try {
         const res = await fetch(`/api/posts/${postId}`);
-        if (!res.ok) {
-          throw new Error("Gagal load post");
-        }
-
+        if (!res.ok) throw new Error("Gagal load post");
         const data: EditablePostResponse = await res.json();
-
         if (!active) return;
 
-        setTitle(data.title ?? "");
-        setSlug(data.slug ?? "");
-        setSlugTouched(true);
-        setContent(data.content ?? "");
-        setCategoryId(data.category_id ? String(data.category_id) : "");
-        setPostStatus(data.status ?? "draft");
-        setPublishAt(
-          data.publish_at
-            ? new Date(data.publish_at).toISOString().slice(0, 16)
-            : ""
-        );
+        const stored = safeReadStorage<Partial<EditorState> | null>(autosaveKey, null);
+        const storedRevisions = safeReadStorage<RevisionEntry[]>(revisionKey, []);
+        setRevisions(storedRevisions);
 
-        if (data.featured_image) {
-          setImagePreview(data.featured_image);
-          setGalleryImage({
+        const nextState: EditorState = {
+          title: data.title ?? "",
+          slug: data.slug ?? "",
+          excerpt: stored?.excerpt ?? data.excerpt ?? "",
+          seoTitle: stored?.seoTitle ?? data.seo_title ?? "",
+          metaDescription: stored?.metaDescription ?? data.meta_description ?? "",
+          categoryId: stored?.categoryId ?? (data.category_id ? String(data.category_id) : ""),
+          content: stored?.content ?? data.content ?? "",
+          postStatus: stored?.postStatus ?? data.status ?? "draft",
+          visibility: stored?.visibility ?? ((data.visibility as PostVisibility) ?? "public"),
+          allowComments: stored?.allowComments ?? Boolean(data.allow_comments ?? 1),
+          isFeatured: stored?.isFeatured ?? Boolean(data.is_featured ?? 0),
+          template: stored?.template ?? ((data.template as PostEditorTemplate) ?? "standard"),
+          publishAt: stored?.publishAt ?? (data.publish_at ? new Date(data.publish_at).toISOString().slice(0, 16) : ""),
+          selectedTagIds: stored?.selectedTagIds ?? normalizeTagIds(data.tags),
+          imagePreview: stored?.imagePreview ?? data.featured_image ?? "",
+          galleryImage: stored?.galleryImage ?? (data.featured_image ? {
             id: 0,
             filename: "featured-image",
             url: data.featured_image,
             mime: "image/*",
             title: null,
             alt: null,
-          });
-        } else {
-          setImagePreview("");
-          setGalleryImage(null);
-        }
+          } : null),
+        };
 
-        setSelectedTagIds(normalizeTagIds(data.tags));
+        setTitle(nextState.title);
+        setSlug(nextState.slug);
+        setSlugTouched(true);
+        setExcerpt(nextState.excerpt);
+        setSeoTitle(nextState.seoTitle);
+        setMetaDescription(nextState.metaDescription);
+        setCategoryId(nextState.categoryId);
+        setContent(nextState.content);
+        setPostStatus(nextState.postStatus);
+        setVisibility(nextState.visibility);
+        setAllowComments(nextState.allowComments);
+        setIsFeatured(nextState.isFeatured);
+        setTemplate(nextState.template);
+        setPublishAt(nextState.publishAt);
+        setSelectedTagIds(nextState.selectedTagIds);
+        setImagePreview(nextState.imagePreview);
+        setGalleryImage(nextState.galleryImage);
+        setCreatedAt(data.created_at ?? "");
+        setUpdatedAt(data.updated_at ?? "");
+
+        if (stored) setAutosaveStatus("Autosave draft dipulihkan");
+        initialSnapshotRef.current = JSON.stringify(nextState);
       } catch {
         alert("Gagal memuat data post");
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     }
-
     void loadPost();
+    return () => { active = false; };
+  }, [autosaveKey, postId, revisionKey]);
 
-    return () => {
-      active = false;
+  const editorState = useMemo<EditorState>(() => ({
+    title,
+    slug,
+    excerpt,
+    seoTitle,
+    metaDescription,
+    categoryId,
+    content,
+    postStatus,
+    visibility,
+    allowComments,
+    isFeatured,
+    template,
+    publishAt,
+    selectedTagIds,
+    imagePreview,
+    galleryImage,
+  }), [title, slug, excerpt, seoTitle, metaDescription, categoryId, content, postStatus, visibility, allowComments, isFeatured, template, publishAt, selectedTagIds, imagePreview, galleryImage]);
+
+  const hasUnsavedChanges = useMemo(() => JSON.stringify(editorState) !== initialSnapshotRef.current, [editorState]);
+
+  useEffect(() => {
+    if (loading) return;
+    const timer = window.setTimeout(() => {
+      window.localStorage.setItem(autosaveKey, JSON.stringify(editorState));
+      const nextRevision: RevisionEntry = { timestamp: new Date().toISOString(), label: title || "Untitled revision" };
+      const storedRevisions = safeReadStorage<RevisionEntry[]>(revisionKey, []);
+      const merged = [nextRevision, ...storedRevisions].slice(0, 5);
+      window.localStorage.setItem(revisionKey, JSON.stringify(merged));
+      setRevisions(merged);
+      setAutosaveStatus(`Autosaved ${new Date().toLocaleTimeString()}`);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [autosaveKey, editorState, loading, revisionKey, title]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!hasUnsavedChanges) return;
+      event.preventDefault();
+      event.returnValue = "";
     };
-  }, [postId]);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
-  function handleImageChange(event: {
-    target: { files: FileList | null };
-  }) {
+  const filteredTags = useMemo(() => tags.filter((tag) => tag.name.toLowerCase().includes(tagSearch.toLowerCase())), [tagSearch, tags]);
+  const selectedTagNames = useMemo(() => tags.filter((tag) => selectedTagIds.includes(tag.id)).map((tag) => tag.name), [selectedTagIds, tags]);
+  const checklist = useMemo(() => [
+    { label: "Judul terisi", done: Boolean(title.trim()) },
+    { label: "Slug tersedia", done: Boolean(slug.trim()) },
+    { label: "Excerpt terisi", done: Boolean(excerpt.trim()) },
+    { label: "Kategori dipilih", done: Boolean(categoryId) },
+    { label: "Featured image dipilih", done: Boolean(imagePreview) },
+    { label: "Minimal 1 tag", done: selectedTagIds.length > 0 },
+    { label: "Konten cukup panjang", done: content.replace(/<[^>]+>/g, "").trim().length > 120 },
+    { label: "SEO title siap", done: Boolean(normalizeSeoTitle(seoTitle, title)) },
+    { label: "Meta description siap", done: Boolean(metaDescription.trim()) },
+  ], [title, slug, excerpt, categoryId, imagePreview, selectedTagIds.length, content, seoTitle, metaDescription]);
+
+  function handleImageChange(event: { target: { files: FileList | null } }) {
     const file = event.target.files?.[0];
     if (!file) return;
-
     setSelectedFile(file);
     setImagePreview(URL.createObjectURL(file));
     setGalleryImage(null);
   }
 
-  async function uploadToGalleryIfNeeded(
-    file: File | null
-  ): Promise<MediaLibraryItem | null> {
+  async function uploadToGalleryIfNeeded(file: File | null): Promise<MediaLibraryItem | null> {
     if (!file) return null;
-
     setUploading(true);
     const formData = new FormData();
     formData.append("file", file);
-
     try {
-      const res = await fetch("/api/gallery/upload", {
-        method: "POST",
-        body: formData,
-      });
-
+      const res = await fetch("/api/gallery/upload", { method: "POST", body: formData });
       const data: GalleryUploadResponse = await res.json();
       if (!data.success || !data.data) {
         alert("Upload gallery gagal");
         return null;
       }
-
       setGalleryImage(data.data);
       return data.data;
-    } catch {
-      alert("Upload gallery gagal");
-      return null;
     } finally {
       setUploading(false);
     }
   }
 
-  function openGalleryModal() {
-    setGalleryModalOpen(true);
+  async function handleCreateTag() {
+    if (!newTagName.trim()) return;
+    setCreatingTag(true);
+    try {
+      const payload: CreateTagBody = { name: newTagName.trim(), type: newTagType };
+      const res = await fetch("/api/tags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        alert("Gagal membuat tag");
+        return;
+      }
+      const created = (await res.json()) as Tag;
+      setTags((prev) => [created, ...prev]);
+      setSelectedTagIds((prev) => [...prev, created.id]);
+      setNewTagName("");
+    } finally {
+      setCreatingTag(false);
+    }
+  }
+
+  function removeFeaturedImage() {
+    setSelectedFile(null);
+    setGalleryImage(null);
+    setImagePreview("");
+  }
+
+  function insertBlock(snippet: string) {
+    setContent((prev) => `${prev}\n${snippet}`);
+  }
+
+  function openPreview() {
+    const draftKey = `wildtrail-post-preview-${postId}-${Date.now()}`;
+    window.localStorage.setItem(draftKey, JSON.stringify({
+      title,
+      slug,
+      excerpt,
+      content,
+      featured_image: imagePreview || null,
+      category_name: categories.find((category) => String(category.id) === categoryId)?.name || "",
+      tags: selectedTagNames,
+      seo_title: normalizeSeoTitle(seoTitle, title),
+      meta_description: metaDescription,
+      visibility,
+      template,
+      status: postStatus,
+    }));
+    window.open(`/admin/posts/preview?draftKey=${draftKey}`, "_blank");
   }
 
   async function handleSubmit(targetStatus: PostStatus) {
@@ -229,21 +381,17 @@ export default function EditPostPage() {
       alert("Judul, slug, dan content wajib diisi");
       return;
     }
-
     if (targetStatus === "scheduled" && !publishAt) {
       alert("Tanggal publish wajib diisi");
       return;
     }
-
     if (!postId) {
       alert("ID post tidak ditemukan");
       return;
     }
 
     setSubmitting(true);
-
     let finalImageUrl = galleryImage?.url ?? null;
-
     if (selectedFile && !galleryImage) {
       const uploaded = await uploadToGalleryIfNeeded(selectedFile);
       if (!uploaded) {
@@ -256,10 +404,19 @@ export default function EditPostPage() {
     const payload = {
       title,
       slug,
+      excerpt,
+      seo_title: normalizeSeoTitle(seoTitle, title),
+      meta_description: metaDescription,
       category_id: categoryId ? Number(categoryId) : null,
       content,
       featured_image: finalImageUrl,
       status: targetStatus,
+      visibility,
+      allow_comments: allowComments,
+      is_featured: isFeatured,
+      template,
+      author_name: author?.name ?? null,
+      last_edited_by: author?.name ?? null,
       publish_at: targetStatus === "scheduled" ? publishAt : null,
     };
 
@@ -269,7 +426,6 @@ export default function EditPostPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
       if (!res.ok) {
         const err: ApiErrorResponse = await res.json();
         alert(err.error || "Gagal update post");
@@ -282,6 +438,8 @@ export default function EditPostPage() {
         body: JSON.stringify({ tagIds: selectedTagIds }),
       });
 
+      window.localStorage.removeItem(autosaveKey);
+      window.localStorage.removeItem(revisionKey);
       router.push("/admin/posts");
     } catch {
       alert("Terjadi kesalahan");
@@ -296,166 +454,235 @@ export default function EditPostPage() {
 
   return (
     <div className={styles.formContainer}>
-      <h1>Edit Post</h1>
-
-      <form>
-        <div className={styles.field}>
-          <label>Post Title</label>
-          <input
-            type="text"
-            value={title}
-            onChange={(event) => {
-              const value = event.target.value;
-              setTitle(value);
-
-              if (!slugTouched) {
-                setSlug(generateSlug(value));
-              }
-            }}
-            required
-          />
+      <div className={styles.pageHeader}>
+        <div>
+          <h1>Edit Post</h1>
+          <p className={styles.pageIntro}>Edit isi artikel di kiri, lalu kelola setting editorial di kanan.</p>
         </div>
+      </div>
 
-        <div className={styles.field}>
-          <label>Slug</label>
-          <div className={styles.slugWrapper}>
-            <span className={styles.slugPrefix}>/posts/</span>
-            <input
-              type="text"
-              value={slug}
-              readOnly
-              className={styles.slugInput}
-            />
+      <form className={styles.editorLayout}>
+        <section className={styles.editorColumn}>
+          <div className={styles.editorCard}>
+            <div className={styles.field}>
+              <label>Post Title</label>
+              <input
+                type="text"
+                value={title}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setTitle(value);
+                  if (!slugTouched) setSlug(generateSlug(value));
+                }}
+                required
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label>Permalink</label>
+              <div className={styles.slugWrapper}>
+                <span className={styles.slugPrefix}>/posts/</span>
+                <input type="text" value={slug} readOnly className={styles.slugInput} />
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div className={styles.imageField}>
-          <input type="file" accept="image/*" onChange={handleImageChange} />
-          <Button variant="outline" onClick={openGalleryModal}>
-            Choose from Gallery
-          </Button>
-        </div>
+          <div className={styles.editorCard}>
+            <div className={styles.contentToolbar}>
+              <div>
+                <h2>Content</h2>
+                <p className={styles.helperText}>Tulis dan revisi konten utama di sini.</p>
+              </div>
+              <div className={styles.toolbarActions}>
+                <Button type="button" variant="outline" size="sm" onClick={() => setContentGalleryOpen(true)}>Insert Image</Button>
+                <Button type="button" variant="outline" size="sm" onClick={openPreview}>Preview</Button>
+              </div>
+            </div>
 
-        {imagePreview && (
-          <img
-            src={imagePreview}
-            alt="Featured image preview"
-            className={styles.previewImage}
-          />
-        )}
-
-        <div className={styles.formSection}>
-          <label>Category</label>
-          <select
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-          >
-            <option value="">Choose category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className={styles.tagBox}>
-          <div className={styles.tagList}>
-            {tags.map((tag) => {
-              const active = selectedTagIds.includes(tag.id);
-              return (
-                <button
-                  key={tag.id}
-                  type="button"
-                  className={`${styles.tagChip} ${active ? styles.active : ""}`}
-                  onClick={() =>
-                    setSelectedTagIds((prev) =>
-                      active
-                        ? prev.filter((tagId) => tagId !== tag.id)
-                        : [...prev, tag.id]
-                    )
-                  }
-                >
-                  {tag.name}
+            <div className={styles.blockTools}>
+              {CONTENT_BLOCKS.map((block) => (
+                <button key={block.label} type="button" className={styles.blockButton} onClick={() => insertBlock(block.snippet)}>
+                  {block.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className={styles.editorWrapper}>
+              <JoditEditor value={content} onChange={setContent} config={editorConfig} />
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div className={styles.contentGalleryButton}>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setContentGalleryOpen(true)}
-          >
-            Insert Image from Gallery
-          </Button>
-        </div>
+        <aside className={styles.sidebarColumn}>
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>Publish</h3></div>
+            <div className={styles.publishBox}>
+              <label>Status</label>
+              <select value={postStatus} onChange={(event) => setPostStatus(event.target.value as PostStatus)}>
+                <option value="draft">Draft</option>
+                <option value="published">Publish Now</option>
+                <option value="scheduled">Schedule</option>
+              </select>
+              {postStatus === "scheduled" && (
+                <input type="datetime-local" value={publishAt} onChange={(event) => setPublishAt(event.target.value)} />
+              )}
+              <label>Visibility</label>
+              <select value={visibility} onChange={(event) => setVisibility(event.target.value as PostVisibility)}>
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+              </select>
+            </div>
 
-        <div className={styles.editorWrapper}>
-          <JoditEditor value={content} onChange={setContent} />
-        </div>
+            <div className={styles.formActions}>
+              <Button type="button" onClick={() => handleSubmit("draft")} disabled={submitting || uploading}>Save Draft</Button>
+              <Button type="button" variant="primary" onClick={() => handleSubmit("published")} disabled={submitting || uploading}>Update & Publish</Button>
+              {postStatus === "scheduled" && (
+                <Button type="button" variant="outline" onClick={() => handleSubmit("scheduled")} disabled={submitting || uploading}>Update Schedule</Button>
+              )}
+            </div>
 
-        <div className={styles.publishBox}>
-          <select
-            value={postStatus}
-            onChange={(event) =>
-              setPostStatus(event.target.value as PostStatus)
-            }
-          >
-            <option value="draft">Draft</option>
-            <option value="published">Publish Now</option>
-            <option value="scheduled">Schedule</option>
-          </select>
+            <div className={styles.infoList}>
+              <div><span>Autosave</span><strong>{autosaveStatus}</strong></div>
+              <div><span>Author</span><strong>{author?.name || "Unknown"}</strong></div>
+              <div><span>Created</span><strong>{createdAt ? new Date(createdAt).toLocaleString() : "-"}</strong></div>
+              <div><span>Updated</span><strong>{updatedAt ? new Date(updatedAt).toLocaleString() : "-"}</strong></div>
+            </div>
+          </section>
 
-          {postStatus === "scheduled" && (
-            <input
-              type="datetime-local"
-              value={publishAt}
-              onChange={(event) => setPublishAt(event.target.value)}
-            />
-          )}
-        </div>
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>Excerpt</h3></div>
+            <textarea className={styles.textarea} value={excerpt} onChange={(event) => setExcerpt(event.target.value)} placeholder="Ringkasan singkat artikel." />
+          </section>
 
-        <div className={styles.formActions}>
-          <Button
-            onClick={() => handleSubmit("draft")}
-            disabled={submitting || uploading}
-          >
-            Save Draft
-          </Button>
-          <Button
-            variant="primary"
-            onClick={() => handleSubmit("published")}
-            disabled={submitting || uploading}
-          >
-            Update & Publish
-          </Button>
-          {postStatus === "scheduled" && (
-            <Button
-              variant="outline"
-              onClick={() => handleSubmit("scheduled")}
-              disabled={submitting || uploading}
-            >
-              Update Schedule
-            </Button>
-          )}
-        </div>
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>SEO</h3></div>
+            <div className={styles.formSection}>
+              <label>SEO Title</label>
+              <input type="text" value={seoTitle} onChange={(event) => setSeoTitle(event.target.value)} />
+            </div>
+            <div className={styles.formSection}>
+              <label>Meta Description</label>
+              <textarea className={styles.textarea} value={metaDescription} onChange={(event) => setMetaDescription(event.target.value)} />
+            </div>
+          </section>
+
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>Post Settings</h3></div>
+            <div className={styles.toggleRow}>
+              <label>Allow Comments</label>
+              <input type="checkbox" checked={allowComments} onChange={(event) => setAllowComments(event.target.checked)} />
+            </div>
+            <div className={styles.toggleRow}>
+              <label>Featured / Pinned</label>
+              <input type="checkbox" checked={isFeatured} onChange={(event) => setIsFeatured(event.target.checked)} />
+            </div>
+            <div className={styles.formSection}>
+              <label>Template</label>
+              <select value={template} onChange={(event) => setTemplate(event.target.value as PostEditorTemplate)}>
+                {TEMPLATE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+          </section>
+
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>Category</h3></div>
+            <div className={styles.formSection}>
+              <label>Category</label>
+              <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+                <option value="">Choose category</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>{category.name}</option>
+                ))}
+              </select>
+            </div>
+          </section>
+
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}>
+              <h3>Tags</h3>
+              <span className={styles.tagCount}>{selectedTagIds.length} selected</span>
+            </div>
+
+            <input type="text" className={styles.searchInput} value={tagSearch} onChange={(event) => setTagSearch(event.target.value)} placeholder="Search tags..." />
+            <div className={styles.tagBox}>
+              <div className={styles.tagList}>
+                {filteredTags.map((tag: Tag) => {
+                  const active = selectedTagIds.includes(tag.id);
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      className={`${styles.tagChip} ${active ? styles.active : ""}`}
+                      onClick={() =>
+                        setSelectedTagIds((prev) =>
+                          active ? prev.filter((tagId) => tagId !== tag.id) : [...prev, tag.id]
+                        )
+                      }
+                    >
+                      {tag.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className={styles.quickCreateTag}>
+              <input type="text" value={newTagName} onChange={(event) => setNewTagName(event.target.value)} placeholder="Add new tag" />
+              <select value={newTagType} onChange={(event) => setNewTagType(event.target.value as "topic" | "location" | "season")}>
+                <option value="topic">Topic</option>
+                <option value="location">Location</option>
+                <option value="season">Season</option>
+              </select>
+              <Button type="button" variant="outline" size="sm" onClick={handleCreateTag} disabled={creatingTag}>
+                {creatingTag ? "Adding..." : "Add Tag"}
+              </Button>
+            </div>
+          </section>
+
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>Featured Image</h3></div>
+            <div className={styles.imageField}>
+              <input type="file" accept="image/*" onChange={handleImageChange} className={styles.fileInput} />
+              <Button type="button" variant="outline" onClick={() => setGalleryModalOpen(true)}>Choose from Gallery</Button>
+              {imagePreview && (
+                <Button type="button" variant="secondary" size="sm" onClick={removeFeaturedImage}>Remove Image</Button>
+              )}
+            </div>
+            {imagePreview && <img src={imagePreview} alt="Featured image preview" className={styles.previewImage} />}
+          </section>
+
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>Editorial Checklist</h3></div>
+            <div className={styles.checklist}>
+              {checklist.map((item: { label: string; done: boolean }) => (
+                <div key={item.label} className={styles.checkItem}>
+                  <span className={item.done ? styles.checkDone : styles.checkPending} />
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.sidebarCard}>
+            <div className={styles.sidebarSectionHeader}><h3>Recent Autosaves</h3></div>
+            <div className={styles.revisionList}>
+              {revisions.length > 0 ? revisions.map((revision) => (
+                <div key={revision.timestamp} className={styles.revisionItem}>
+                  <strong>{revision.label}</strong>
+                  <span>{new Date(revision.timestamp).toLocaleString()}</span>
+                </div>
+              )) : <p className={styles.helperText}>Belum ada autosave.</p>}
+            </div>
+          </section>
+        </aside>
       </form>
 
       {galleryModalOpen && (
         <div className={styles.modal}>
           <div className={styles.modalInner}>
-            <button
-              type="button"
-              className={styles.close}
-              onClick={() => setGalleryModalOpen(false)}
-            >
-              x
-            </button>
-
+            <button type="button" className={styles.close} onClick={() => setGalleryModalOpen(false)}>x</button>
             <GalleryPicker
               mode="select"
               onSelect={(item: MediaLibraryItem) => {
@@ -472,23 +699,11 @@ export default function EditPostPage() {
       {contentGalleryOpen && (
         <div className={styles.modal}>
           <div className={styles.modalInner}>
-            <button
-              type="button"
-              className={styles.close}
-              onClick={() => setContentGalleryOpen(false)}
-            >
-              x
-            </button>
-
+            <button type="button" className={styles.close} onClick={() => setContentGalleryOpen(false)}>x</button>
             <GalleryPicker
               mode="select"
               onSelect={(item: MediaLibraryItem) => {
-                setContent(
-                  (prev) =>
-                    `${prev}<p><img src="${item.url}" alt="${
-                      item.alt || ""
-                    }" /></p>`
-                );
+                setContent((prev) => `${prev}<p><img src="${item.url}" alt="${item.alt || ""}" /></p>`);
                 setContentGalleryOpen(false);
               }}
             />

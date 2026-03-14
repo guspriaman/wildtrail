@@ -1,0 +1,204 @@
+@use "../../../styles/admin-tools" as admin;
+
+.wrapper {
+  @include admin.page-shell(1.75rem, 24px);
+}
+
+.heading {
+  font-size: 1.6rem;
+  margin-bottom: 1.3rem;
+  color: var(--text-dark);
+  letter-spacing: -0.03em;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+
+  > div,
+  .uploadForm {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  input,
+  select {
+    @include admin.input-base(0.72rem 0.9rem, 14px);
+    min-width: 210px;
+  }
+
+  button {
+    @include admin.button-solid(0.72rem 1rem);
+    border-radius: 14px;
+  }
+}
+
+.uploadForm {
+  input[type="file"] {
+    font-size: 0.84rem;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: #feffff;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.videoThumb {
+  width: 100%;
+  height: 160px;
+  background: var(--bg-soft);
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.card img,
+.videoThumb {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.cardFooter {
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.filename {
+  font-size: 0.82rem;
+  color: var(--text-soft-light);
+  word-break: break-word;
+}
+
+.actions {
+  display: flex;
+  gap: 0.55rem;
+
+  button {
+    flex: 1;
+    @include admin.button-outline(var(--lux-primary), 0.58rem 0.7rem);
+    border-radius: 12px;
+    font-size: 0.76rem;
+  }
+
+  button:last-child {
+    @include admin.button-danger(0.58rem 0.7rem);
+  }
+}
+
+.pagination {
+  margin-top: 1.4rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+
+  button {
+    @include admin.button-outline(var(--lux-primary), 0.45rem 0.82rem);
+    border-radius: 10px;
+  }
+}
+
+.modal {
+  @include admin.modal-overlay;
+}
+
+.modalInner {
+  width: min(95%, 980px);
+  @include admin.page-shell(1.4rem, 22px);
+  position: relative;
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: #feffff;
+  cursor: pointer;
+}
+
+.modalBody {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.25rem;
+
+  img,
+  video {
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: 18px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+  }
+}
+
+.metaForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+
+  label {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-soft-dark);
+  }
+
+  input {
+    @include admin.input-base(0.72rem 0.9rem, 14px);
+  }
+}
+
+.metaFormActions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.save {
+  @include admin.button-solid(0.75rem 1rem);
+  border-radius: 14px;
+}
+
+.copy {
+  @include admin.button-outline(var(--text-soft-light), 0.75rem 1rem);
+  border-radius: 14px;
+}
+
+@media (max-width: 860px) {
+  .controls,
+  .modalBody {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}

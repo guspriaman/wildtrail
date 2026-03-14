@@ -6,7 +6,7 @@ import { useRouter, useParams } from "next/navigation";
 import Button from "@/src/components/ui/Button";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
 import Toast from "@/src/components/Toast/Toast";
-import styles from "./edit.module.scss";
+import styles from "./EditPage.module.scss";
 import type {
   MediaLibraryItem,
   StoryCategory,

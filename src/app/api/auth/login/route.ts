@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     });
 
     await transporter.sendMail({
-      from: `"Admin Panel" <${process.env.SMTP_USER}>`,
+      from: `"WildTrail Admin" <${process.env.SMTP_USER}>`,
       to: user.email,
       subject: "Kode OTP Login",
       html: `

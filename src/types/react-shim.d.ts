@@ -40,6 +40,8 @@ declare module "react" {
     deps?: readonly unknown[]
   ): void;
 
+  export function useMemo<T>(factory: () => T, deps: readonly unknown[]): T;
+
   export function useRef<T>(initialValue: T): MutableRefObject<T>;
 }
 

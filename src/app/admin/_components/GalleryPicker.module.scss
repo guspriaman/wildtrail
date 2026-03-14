@@ -1,198 +1,105 @@
-/* ======================================================
-   BASE
-====================================================== */
+@use "../../../styles/admin-tools" as admin;
+
 .wrapper {
-  padding: 24px;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #111827;
-  background: #fff;
+  padding: 1.25rem;
+  color: var(--text-dark);
+  background: #feffff;
 }
 
-/* ======================================================
-   TOOLBAR
-====================================================== */
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .filters {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .filters input,
 .filters select {
-  min-width: 200px;
-  padding: 9px 12px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  font-size: 14px;
-  background: #fff;
-  transition: all 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: #427a76;
-    box-shadow: 0 0 0 3px rgba(66, 122, 118, 0.18);
-  }
+  min-width: 180px;
+  @include admin.input-base(0.72rem 0.9rem, 14px);
 }
 
-.filters button {
-  padding: 9px 16px;
-  border-radius: 8px;
-  border: none;
-  background: #427a76;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-
-  &:hover {
-    background: #0d6a63;
-  }
+.filters button,
+.upload button,
+.pagination button,
+.primary {
+  @include admin.button-solid(0.72rem 0.95rem);
+  border-radius: 14px;
 }
 
-/* Upload */
 .upload {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 
   input[type="file"] {
-    font-size: 13px;
-  }
-
-  button {
-    padding: 9px 16px;
-    border-radius: 8px;
-    background: #111827;
-    color: #fff;
-    border: none;
-    font-size: 14px;
-    cursor: pointer;
-
-    &:hover {
-      background: #000;
-    }
+    font-size: 0.82rem;
   }
 }
 
-/* ======================================================
-   GRID & CARD
-====================================================== */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 18px;
+  gap: 1rem;
 }
 
 .card {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
-  }
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #feffff;
 
   img,
   video {
     width: 100%;
     height: 170px;
     object-fit: cover;
-    background: #111827;
+    background: var(--bg-soft);
   }
 }
 
 .cardFooter {
-  padding: 14px;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.8rem;
 }
 
 .filename {
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
+  font-size: 0.82rem;
+  color: var(--text-soft-light);
   word-break: break-word;
 }
 
-/* ======================================================
-   ACTION BUTTONS
-====================================================== */
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 0.6rem;
 }
 
 .actions button {
   flex: 1;
-  padding: 7px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  border-radius: 12px;
 }
 
 .secondary {
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
-  color: #374151;
-
-  &:hover {
-    background: #e5e7eb;
-  }
+  @include admin.button-outline(var(--text-soft-light), 0.68rem 0.85rem);
 }
 
-.primary {
-  background: #427a76;
-  border: none;
-  color: #fff;
-
-  &:hover {
-    background: #0d6a63;
-  }
-}
-
-/* ======================================================
-   PAGINATION
-====================================================== */
 .pagination {
-  margin-top: 28px;
+  margin-top: 1.4rem;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 14px;
-
-  button {
-    padding: 9px 16px;
-    border-radius: 8px;
-    background: #427a76;
-    color: #fff;
-    border: none;
-    font-size: 14px;
-    cursor: pointer;
-
-    &:disabled {
-      background: #9ca3af;
-      cursor: not-allowed;
-    }
-
-    &:hover:not(:disabled) {
-      background: #0d6a63;
-    }
-  }
+  gap: 0.75rem;
 }

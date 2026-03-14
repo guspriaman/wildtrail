@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
-import styles from "./footer.module.scss";
+import styles from "./Footer.module.scss";
+import BrandLogo from "@/src/components/brand/BrandLogo";
 
 export default function Footer() {
   const [currentYear] = useState(() => new Date().getFullYear());
@@ -11,13 +11,7 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.footerTop}>
         <div className={styles.logo}>
-          <Image
-            src="/images/DAI_logo_white.png"
-            alt="Logo"
-            width={150}
-            height={50}
-            priority
-          />
+          <BrandLogo width={132} height={44} priority />
         </div>
 
         <div className={styles.menu}>
@@ -52,7 +46,7 @@ export default function Footer() {
       </div>
 
       <div className={styles.footerBottom}>
-        <p>{`© ${currentYear} Your Company. All rights reserved.`}</p>
+        <p>{`© ${currentYear} WildTrail. All rights reserved.`}</p>
       </div>
     </footer>
   );

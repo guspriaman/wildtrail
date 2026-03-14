@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import styles from "./AdminDashboard.module.scss";
+import styles from "./DashboardPage.module.scss";
 import type { AuthUser } from "@/src/types/user";
 import type {
   CommentRecord,

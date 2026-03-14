@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./AdminComments.module.scss";
+import styles from "./CommentsPage.module.scss";
 import Button from "@/src/components/ui/Button";
 import type { CommentRecord } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";

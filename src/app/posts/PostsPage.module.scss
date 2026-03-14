@@ -1,0 +1,53 @@
+.section {
+  padding: 5.5rem 1rem;
+  position: relative;
+
+  @media (max-width: 768px) {
+    padding: 4rem 1rem;
+  }
+}
+
+.sectionHeader {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 3rem;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 400;
+    margin-bottom: 0.8rem;
+    color: #1a1519;
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #5f6d64;
+  }
+}
+
+.featured {
+  background: #feffff;
+}
+
+.blog {
+  background: #f4fbf7;
+  border-top: 1px solid rgba(28, 90, 65, 0.08);
+  border-bottom: 1px solid rgba(28, 90, 65, 0.08);
+}
+
+.updates {
+  background: #feffff;
+}
+
+.section > *:not(.sectionHeader) {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.loading {
+  text-align: center;
+  padding: 5rem 0;
+  color: #5f6d64;
+}

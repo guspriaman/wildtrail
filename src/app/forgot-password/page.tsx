@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./ForgotPassword.module.scss";
+import styles from "./ForgotPasswordPage.module.scss";
 
 type ForgotPasswordResponse = {
   message?: string;

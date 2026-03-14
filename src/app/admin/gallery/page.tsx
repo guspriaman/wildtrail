@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./gallery.module.scss";
+import styles from "./GalleryPage.module.scss";
 import type { MediaLibraryItem } from "@/src/types/content";
 import type {
   GalleryDeleteBody,

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/src/lib/db";
+import { db, ensurePostSchema } from "@/src/lib/db";
 import type { CreatePostBody } from "@/src/types/api";
 import type { PostStatus, PostWithTagSummary } from "@/src/types/content";
 import type { UserIdRow } from "@/src/types/user";
@@ -19,15 +19,25 @@ async function autoPublishScheduledPosts() {
 
 export async function POST(req: Request) {
   try {
+    await ensurePostSchema();
     const body = (await req.json()) as CreatePostBody;
 
     const {
       title,
       slug,
       content,
+      excerpt = null,
+      seo_title = null,
+      meta_description = null,
       featured_image,
       category_id = null,
       status = "draft",
+      visibility = "public",
+      allow_comments = true,
+      is_featured = false,
+      template = null,
+      author_name = null,
+      last_edited_by = null,
       publish_at = null,
       tagIds = [],
     } = body;
@@ -78,19 +88,37 @@ export async function POST(req: Request) {
         title,
         slug,
         content,
+        excerpt,
+        seo_title,
+        meta_description,
         featured_image,
         category_id,
         status,
+        visibility,
+        allow_comments,
+        is_featured,
+        template,
+        author_name,
+        last_edited_by,
         publish_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
         title.trim(),
         slug.trim(),
         content,
+        excerpt,
+        seo_title,
+        meta_description,
         featured_image,
         category_id,
         status,
+        visibility,
+        allow_comments ? 1 : 0,
+        is_featured ? 1 : 0,
+        template,
+        author_name,
+        last_edited_by ?? author_name,
         status === "scheduled" ? publish_at : null,
       ]
     );
@@ -123,6 +151,7 @@ export async function POST(req: Request) {
 
 export async function GET() {
   try {
+    await ensurePostSchema();
     await autoPublishScheduledPosts();
 
     const [rows] = await db.query(`

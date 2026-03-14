@@ -1,0 +1,25 @@
+.postPage {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 7rem 1.25rem 5rem;
+}
+
+.related {
+  margin-top: 4rem;
+  display: grid;
+  gap: 3rem;
+}
+
+hr {
+  margin: 3rem 0;
+  border: 0;
+  border-top: 1px solid rgba(28, 90, 65, 0.12);
+}
+
+.commentTitle {
+  font-size: 1.4rem;
+  margin-bottom: 1.2rem;
+  font-weight: 400;
+  color: #1c5a41;
+  letter-spacing: -0.03em;
+}

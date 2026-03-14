@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./AdminLikes.module.scss";
+import styles from "./LikesPage.module.scss";
 import type { LikeSummaryRow } from "@/src/types/content";
 
 export default function AdminLikes() {

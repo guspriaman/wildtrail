@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import styles from "./button.module.scss";
+import styles from "./Button.module.scss";
 
 type ButtonVariant =
   | "primary"

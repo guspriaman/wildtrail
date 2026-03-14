@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./Header.module.scss";
 import { FiMenu, FiX, FiSearch } from "react-icons/fi";
+import BrandLogo from "@/src/components/brand/BrandLogo";
 
 const NAV_ITEMS = [
   { href: "/", label: "Beranda" },
@@ -20,13 +20,7 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.logo}>
-        <Image
-          src="/logo/logo.png"
-          alt="Logo"
-          width={150}
-          height={50}
-          priority
-        />
+        <BrandLogo width={118} height={38} priority />
       </div>
 
       <nav className={`${styles.nav} ${mobileOpen ? styles.open : ""}`}>

@@ -9,7 +9,7 @@ import LikeButton from "@/src/components/button/LikeButton";
 import RelatedByCategory from "@/src/components/RelatedPosts/RelatedByCategory";
 import RelatedByTags from "@/src/components/RelatedPosts/RelatedByTags";
 import type { PostRecord, Tag } from "@/src/types/content";
-import "./postPage.scss";
+import "./PostDetailPage.scss";
 
 type PostTag =
   | string

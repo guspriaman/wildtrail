@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import PostCardList from "@/src/components/post/PostCardList";
 import UpdatesWithSidebar from "@/src/components/layouts/UpdatesWithSidebar";
 import BlogCardList from "@/src/components/post/BlogCardList";
-import styles from "./Posts.module.scss";
+import styles from "./PostsPage.module.scss";
 import type { PostWithMetrics } from "@/src/types/content";
 
 export default function Posts() {

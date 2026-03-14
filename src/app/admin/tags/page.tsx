@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./tagsList.module.scss";
+import styles from "./TagsPage.module.scss";
 import type { Tag, TagType } from "@/src/types/content";
 import type { ApiErrorResponse, PaginationMeta, TagsListResponse } from "@/src/types/api";
 

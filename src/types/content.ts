@@ -41,6 +41,7 @@ export interface LikeSummaryRow {
 }
 
 export type PostStatus = "draft" | "published" | "scheduled";
+export type PostVisibility = "public" | "private";
 export type StoryType = "media" | "embed";
 
 export interface PostRecord {
@@ -48,9 +49,18 @@ export interface PostRecord {
   title: string;
   slug: string;
   content: string;
+  excerpt?: string | null;
+  seo_title?: string | null;
+  meta_description?: string | null;
   featured_image: string | null;
   category_id: number | null;
   status: PostStatus;
+  visibility?: PostVisibility;
+  allow_comments?: number | boolean;
+  is_featured?: number | boolean;
+  template?: string | null;
+  author_name?: string | null;
+  last_edited_by?: string | null;
   publish_at: string | null;
   created_at?: string;
   updated_at?: string;

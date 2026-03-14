@@ -5,7 +5,7 @@ import Header from "@/src/components/header/Header";
 import Footer from "@/src/components/footer/Footer";
 import UpdatesWithSidebar from "../components/layouts/UpdatesWithSidebar";
 import PostCardTags from "../components/post/PostCardTags";
-import ComponentHomepages from "@/src/components/homepages/ComponentHomepages";
+import HomepageContent from "@/src/components/homepages/HomepageContent";
 import StoriesReels from "../components/StoriesReels/StoriesReels";
 import PostCardListV2 from "../components/post/PostCardListV2";
 import type { Category, PostWithTagSummary, Tag } from "@/src/types/content";
@@ -65,7 +65,7 @@ export default function Home() {
   return (
     <>
       <Header />
-      <ComponentHomepages />
+      <HomepageContent />
       <StoriesReels />
       <UpdatesWithSidebar />
       <PostCardListV2 posts={posts} categories={categories} />

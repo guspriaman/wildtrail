@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Toast from "@/src/components/Toast/Toast";
-import styles from "./stories.module.scss";
+import styles from "./StoriesPage.module.scss";
 import type { StoryRecord } from "@/src/types/content";
 
 type ToastState = {
