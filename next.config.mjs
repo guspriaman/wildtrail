@@ -1,8 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactCompiler: false, // ⬅ MATIKAN TOTAL, sumber masalahnya
+  reactCompiler: false,
 
-  // Hapus atau matikan Turbopack
   turbopack: false,
 
   images: {
@@ -22,6 +21,16 @@ const nextConfig = {
 
   experimental: {
     serverActions: true,
+  },
+
+  // ✅ FIX SCSS HMR removeChild BUG
+  webpack(config) {
+    config.watchOptions = {
+      poll: 1000,
+      aggregateTimeout: 300,
+    };
+
+    return config;
   },
 };
 

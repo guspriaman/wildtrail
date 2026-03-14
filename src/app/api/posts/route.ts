@@ -1,0 +1,159 @@
+import { NextResponse } from "next/server";
+import { db } from "@/src/lib/db";
+import type { CreatePostBody } from "@/src/types/api";
+import type { PostStatus, PostWithTagSummary } from "@/src/types/content";
+import type { UserIdRow } from "@/src/types/user";
+
+const ALLOWED_POST_STATUS: PostStatus[] = ["draft", "published", "scheduled"];
+
+async function autoPublishScheduledPosts() {
+  await db.query(`
+    UPDATE posts
+    SET status = 'published',
+        publish_at = NULL
+    WHERE status = 'scheduled'
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+  `);
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = (await req.json()) as CreatePostBody;
+
+    const {
+      title,
+      slug,
+      content,
+      featured_image,
+      category_id = null,
+      status = "draft",
+      publish_at = null,
+      tagIds = [],
+    } = body;
+
+    if (!title || !slug || !content) {
+      return NextResponse.json(
+        { error: "title, slug, dan content wajib diisi" },
+        { status: 400 }
+      );
+    }
+
+    if (!featured_image) {
+      return NextResponse.json(
+        { error: "Gambar wajib di-upload" },
+        { status: 400 }
+      );
+    }
+
+    if (!ALLOWED_POST_STATUS.includes(status)) {
+      return NextResponse.json(
+        { error: "Status post tidak valid" },
+        { status: 400 }
+      );
+    }
+
+    if (status === "scheduled" && !publish_at) {
+      return NextResponse.json(
+        { error: "publish_at wajib untuk scheduled post" },
+        { status: 400 }
+      );
+    }
+
+    const [existing] = await db.query(
+      "SELECT id FROM posts WHERE slug = ? LIMIT 1",
+      [slug]
+    );
+
+    if ((existing as UserIdRow[]).length > 0) {
+      return NextResponse.json(
+        { error: "Slug sudah digunakan" },
+        { status: 400 }
+      );
+    }
+
+    const [result] = await db.query(
+      `
+      INSERT INTO posts (
+        title,
+        slug,
+        content,
+        featured_image,
+        category_id,
+        status,
+        publish_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      `,
+      [
+        title.trim(),
+        slug.trim(),
+        content,
+        featured_image,
+        category_id,
+        status,
+        status === "scheduled" ? publish_at : null,
+      ]
+    );
+
+    const postId = (result as { insertId: number }).insertId;
+
+    if (Array.isArray(tagIds) && tagIds.length > 0) {
+      for (const tagId of tagIds) {
+        await db.query("INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)", [
+          postId,
+          tagId,
+        ]);
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      id: postId,
+      message: "Post berhasil dibuat",
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Server error";
+    console.error("POST /api/posts ERROR:", error);
+    return NextResponse.json(
+      { error: "Server error", detail },
+      { status: 500 }
+    );
+  }
+}
+
+export async function GET() {
+  try {
+    await autoPublishScheduledPosts();
+
+    const [rows] = await db.query(`
+      SELECT 
+        p.id,
+        p.title,
+        p.slug,
+        p.content,
+        p.featured_image,
+        p.category_id,
+        p.status,
+        p.publish_at,
+        p.created_at,
+        p.updated_at,
+        c.name AS category_name,
+        GROUP_CONCAT(DISTINCT t.name ORDER BY t.name ASC SEPARATOR ', ') AS tags
+      FROM posts p
+      LEFT JOIN categories c ON c.id = p.category_id
+      LEFT JOIN post_tags pt ON pt.post_id = p.id
+      LEFT JOIN tags t ON t.id = pt.tag_id
+      GROUP BY p.id
+      ORDER BY p.created_at DESC
+    `);
+
+    return NextResponse.json(rows as PostWithTagSummary[]);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Server error";
+    console.error("GET /api/posts ERROR:", error);
+    return NextResponse.json(
+      { error: "Gagal mengambil data posts", detail },
+      { status: 500 }
+    );
+  }
+}

@@ -4,7 +4,7 @@
   margin: 2.5rem auto;
   padding: 0 1.5rem;
   font-family: "Open Sans", "Inter", system-ui, sans-serif;
-  color: #1f2937;
+  color: var(--text-soft-light);
 
   h1 {
     font-size: 1.9rem;
@@ -13,7 +13,7 @@
   }
 
   p {
-    color: #6b7280;
+    color: var(--text-soft-dark);
     margin-bottom: 2.2rem;
   }
 }
@@ -27,20 +27,20 @@
 
   button {
     padding: 0.75rem 1.4rem;
-    border: 1px solid #e5e7eb;
-    background: #ffffff;
-    color: #111827;
+    border: 1px solid var(--border-light);
+    background: var(--bg-light);
+    color: var(--text-dark);
     font-size: 0.9rem;
     font-weight: 600;
     border-radius: 10px;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-soft);
 
     &:hover {
-      background: #111827;
-      color: #ffffff;
-      border-color: #111827;
+      background: var(--lux-dark);
+      color: var(--text-light);
+      border-color: var(--lux-dark);
       transform: translateY(-1px);
     }
   }
@@ -48,11 +48,11 @@
 
 /* ================= HIGHLIGHT POSTS ================= */
 .highlightBox {
-  background: #ffffff;
+  background: var(--bg-panel);
   border-radius: 14px;
   padding: 1.5rem 1.75rem;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-soft);
   margin-bottom: 3rem;
 
   h2 {
@@ -73,22 +73,22 @@
   input[type="date"] {
     padding: 0.55rem 0.75rem;
     border-radius: 8px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-light);
     font-size: 0.85rem;
-    background: #fff;
-    color: #111827;
+    background: var(--bg-light);
+    color: var(--text-dark);
     transition: 0.2s;
 
     &:focus {
       outline: none;
-      border-color: #111827;
-      box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.1);
+      border-color: var(--lux-primary);
+      box-shadow: 0 0 0 2px rgba(58,84,72,.15);
     }
   }
 }
 
 .actions {
-  margin-left: auto; // dorong grup ke kanan
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -105,27 +105,26 @@
     align-items: center;
     gap: 1rem;
     padding: 0.9rem 0;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--border-light);
 
     &:last-child {
       border-bottom: none;
     }
 
     button {
-      // margin-left: auto;
       padding: 0.45rem 0.9rem;
       font-size: 0.75rem;
       font-weight: 600;
       border-radius: 8px;
-      border: 1px solid #111827;
+      border: 1px solid var(--lux-primary);
       background: transparent;
-      color: #111827;
+      color: var(--lux-primary);
       cursor: pointer;
       transition: 0.2s;
 
       &:hover {
-        background: #111827;
-        color: #fff;
+        background: var(--lux-primary);
+        color: var(--text-light);
       }
     }
   }
@@ -136,15 +135,15 @@
   font-size: 0.75rem;
   font-weight: 600;
   border-radius: 8px;
-  border: 1px solid #2563eb;
+  border: 1px solid var(--lux-primary);
   background: transparent;
-  color: #2563eb;
+  color: var(--lux-primary);
   cursor: pointer;
   transition: 0.2s;
 
   &:hover {
-    background: #2563eb;
-    color: #fff;
+    background: var(--lux-primary);
+    color: var(--text-light);
   }
 }
 
@@ -153,17 +152,18 @@
   font-size: 0.75rem;
   font-weight: 600;
   border-radius: 8px;
-  border: 1px solid #111827;
+  border: 1px solid var(--lux-dark);
   background: transparent;
-  color: #111827;
+  color: var(--lux-dark);
   cursor: pointer;
   transition: 0.2s;
 
   &:hover {
-    background: #111827;
-    color: #fff;
+    background: var(--lux-dark);
+    color: var(--text-light);
   }
 }
+
 @media (max-width: 640px) {
   .actions {
     align-self: flex-end;
@@ -175,7 +175,7 @@
   height: 52px;
   border-radius: 8px;
   overflow: hidden;
-  background: #f3f4f6;
+  background: var(--bg-soft);
   flex-shrink: 0;
 
   img {
@@ -189,7 +189,7 @@
   width: 100%;
   height: 100%;
   font-size: 0.65rem;
-  color: #9ca3af;
+  color: var(--text-soft-dark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -204,13 +204,13 @@
 
   small {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--text-soft-dark);
   }
 }
 
 .empty {
   text-align: center;
-  color: #9ca3af;
+  color: var(--text-soft-dark);
   font-size: 0.85rem;
   padding: 1.2rem 0;
 }
@@ -233,23 +233,23 @@
 }
 
 .card {
-  background: #ffffff;
+  background: var(--bg-panel);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-soft);
   display: flex;
   flex-direction: column;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-dark);
   }
 }
 
 .imageWrapper {
   height: 160px;
-  background: #f3f4f6;
+  background: var(--bg-soft);
 
   img {
     width: 100%;
@@ -272,8 +272,8 @@
 
   button {
     margin-top: auto;
-    background: #2563eb;
-    color: #ffffff;
+    background: var(--lux-primary);
+    color: var(--text-light);
     border: none;
     padding: 0.55rem;
     border-radius: 8px;
@@ -283,7 +283,7 @@
     transition: 0.2s;
 
     &:hover {
-      background: #1d4ed8;
+      background: var(--lux-dark);
     }
   }
 }
@@ -291,13 +291,13 @@
 .category {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #2563eb;
+  color: var(--lux-primary);
   text-transform: uppercase;
 }
 
 .meta {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: var(--text-soft-dark);
 }
 
 /* ================= LOADING ================= */
@@ -305,7 +305,7 @@
   text-align: center;
   margin-top: 4rem;
   font-size: 1.1rem;
-  color: #6b7280;
+  color: var(--text-soft-dark);
 }
 
 /* ================= RESPONSIVE ================= */
@@ -325,7 +325,6 @@
   }
 }
 
-
 .categoryBlock {
   display: flex;
   flex-direction: column;
@@ -336,10 +335,10 @@
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  color: #2563eb;
+  color: var(--lux-primary);
 }
 
 .categoryDesc {
   font-size: 11px;
-  color: #6b7280; // abu-abu halus
+  color: var(--text-soft-dark);
 }
