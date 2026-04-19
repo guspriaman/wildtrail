@@ -1,5 +1,6 @@
 import { db, ensurePostSchema } from "@/src/lib/db";
 import { NextResponse } from "next/server";
+import { getAuthPayloadFromReq } from "@/src/lib/requireAuth";
 import type { UpdatePostBody } from "@/src/types/api";
 import type { PostRecord, Tag } from "@/src/types/content";
 
@@ -7,7 +8,7 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_req: Request, context: RouteContext) {
+export async function GET(req: Request, context: RouteContext) {
   const { id } = await context.params;
 
   try {
@@ -28,7 +29,8 @@ export async function GET(_req: Request, context: RouteContext) {
       `
       SELECT 
         p.*,
-        c.name AS category_name
+        c.name AS category_name,
+        c.slug AS category_slug
       FROM posts p
       LEFT JOIN categories c ON c.id = p.category_id
       WHERE p.id = ?
@@ -43,6 +45,20 @@ export async function GET(_req: Request, context: RouteContext) {
     }
 
     const post = posts[0];
+    const authPayload = getAuthPayloadFromReq(req);
+
+    if (!authPayload) {
+      const isPubliclyVisible =
+        post.visibility === "public" &&
+        (post.status === "published" ||
+          (post.status === "scheduled" &&
+            post.publish_at !== null &&
+            new Date(post.publish_at).getTime() <= Date.now()));
+
+      if (!isPubliclyVisible) {
+        return NextResponse.json({ error: "Post tidak ditemukan" }, { status: 404 });
+      }
+    }
 
     const [tagRows] = await db.query(
       `

@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import styles from "./UsersPage.module.scss";
 import type { FormEvent } from "react";
-import type { ApiErrorResponse, ApiMessageResponse, UsersListResponse } from "@/src/types/api";
+import type {
+  ApiErrorResponse,
+  ApiMessageResponse,
+  UsersListResponse,
+} from "@/src/types/api";
 import type { AuthRole } from "@/src/types/auth";
 import type { AuthUser } from "@/src/types/user";
 
@@ -15,6 +23,7 @@ interface UserFormState {
 }
 
 type EditUserState = Omit<UserFormState, "password">;
+type RoleFilter = "all" | AuthRole;
 
 const EMPTY_CREATE_FORM: UserFormState = {
   name: "",
@@ -36,6 +45,8 @@ async function parseJson<T>(response: Response): Promise<T> {
 export default function UsersPage() {
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
   const [showEdit, setShowEdit] = useState(false);
   const [editingUser, setEditingUser] = useState<AuthUser | null>(null);
@@ -44,6 +55,18 @@ export default function UsersPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [createForm, setCreateForm] = useState<UserFormState>(EMPTY_CREATE_FORM);
   const [creating, setCreating] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<AuthUser | null>(null);
+
+  function showSuccess(message: string) {
+    setSuccessMessage(message);
+    window.setTimeout(() => setSuccessMessage(""), 1800);
+  }
+
+  function showError(message: string) {
+    setErrorMessage(message);
+  }
 
   useEffect(() => {
     let active = true;
@@ -53,16 +76,17 @@ export default function UsersPage() {
         const res = await fetch("/api/users");
         const data = await parseJson<UsersListResponse | ApiErrorResponse>(res);
 
-        if (!active) {
-          return;
-        }
+        if (!active) return;
 
         if (res.ok && "users" in data) {
           setUsers(data.users);
           return;
         }
 
-        console.error("Fetch users error:", "error" in data ? data.error : "Unknown error");
+        console.error(
+          "Fetch users error:",
+          "error" in data ? data.error : "Unknown error"
+        );
       } catch (err) {
         if (active) {
           console.error("Fetch users error:", err);
@@ -93,20 +117,18 @@ export default function UsersPage() {
   }
 
   async function handleDelete(id: number) {
-    if (!window.confirm("Yakin hapus user ini?")) {
-      return;
-    }
-
     try {
       const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
 
       if (res.ok) {
         setUsers((prev) => prev.filter((user) => user.id !== id));
+        setDeleteTarget(null);
+        showSuccess("User berhasil dihapus.");
         return;
       }
 
       const data = await parseJson<ApiErrorResponse>(res);
-      window.alert(data.error || "Gagal menghapus user");
+      showError(data.error || "Gagal menghapus user");
     } catch (err) {
       console.error(err);
     }
@@ -143,11 +165,12 @@ export default function UsersPage() {
           )
         );
         closeEdit();
+        showSuccess("User berhasil diperbarui.");
         return;
       }
 
       const data = await parseJson<ApiErrorResponse>(res);
-      window.alert(data.error || "Gagal update user");
+      showError(data.error || "Gagal update user");
     } catch (err) {
       console.error(err);
     }
@@ -173,16 +196,16 @@ export default function UsersPage() {
       const data = await parseJson<ApiMessageResponse | ApiErrorResponse>(res);
 
       if (res.ok) {
-        window.alert("User berhasil dibuat");
         await refreshUsers();
         closeCreate();
+        showSuccess("User baru berhasil dibuat.");
         return;
       }
 
-      window.alert("error" in data ? data.error : "Gagal membuat user");
+      showError("error" in data ? data.error : "Gagal membuat user");
     } catch (err) {
       console.error("Error saat register:", err);
-      window.alert("Terjadi kesalahan saat registrasi");
+      showError("Terjadi kesalahan saat registrasi");
     } finally {
       setCreating(false);
     }
@@ -193,196 +216,358 @@ export default function UsersPage() {
     setCreateForm(EMPTY_CREATE_FORM);
   }
 
+  const filteredUsers = useMemo(() => {
+    return users.filter((user) => {
+      const matchesRole = roleFilter === "all" ? true : user.role === roleFilter;
+      const haystack = `${user.name} ${user.email} ${user.role}`.toLowerCase();
+      const matchesQuery = haystack.includes(query.trim().toLowerCase());
+      return matchesRole && matchesQuery;
+    });
+  }, [query, roleFilter, users]);
+
+  const stats = useMemo(
+    () => [
+      { label: "Total Users", value: users.length },
+      { label: "Admins", value: users.filter((user) => user.role === "admin").length },
+      {
+        label: "Karyawan",
+        value: users.filter((user) => user.role === "karyawan").length,
+      },
+      {
+        label: "Visible Results",
+        value: filteredUsers.length,
+      },
+    ],
+    [filteredUsers.length, users]
+  );
+
   if (loading) {
-    return <p>Loading...</p>;
+    return <div className={styles.emptyState}>Loading users...</div>;
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h2>Users</h2>
-        <button className={styles.addBtn} onClick={() => setShowCreate(true)}>
-          Add New User
-        </button>
+    <div className={styles.wrapper}>
+      <div className={styles.pageHeader}>
+        <div>
+          <span className={styles.eyebrow}>Administration</span>
+          <h1>Users</h1>
+          <p>Kelola akun admin dan tim editorial dari satu control surface yang rapi.</p>
+        </div>
+
+        <div className={styles.headerActions}>
+          <Link href="/admin/users/create" className={styles.secondaryAction}>
+            Open Create Page
+          </Link>
+          <Button variant="primary" onClick={() => setShowCreate(true)}>
+            Add New User
+          </Button>
+        </div>
       </div>
 
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Nama</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
+      <div className={styles.statsGrid}>
+        {stats.map((item) => (
+          <div key={item.label} className={styles.statCard}>
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+          </div>
+        ))}
+      </div>
 
-        <tbody>
-          {users.length === 0 ? (
+      <div className={styles.toolbar}>
+        <input
+          placeholder="Cari nama, email, atau role"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+
+        <div className={styles.filterTabs}>
+          {(["all", "admin", "karyawan"] as RoleFilter[]).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={roleFilter === item ? styles.filterActive : ""}
+              onClick={() => setRoleFilter(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
             <tr>
-              <td colSpan={5}>Tidak ada user</td>
+              <th>ID</th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Access</th>
+              <th>Actions</th>
             </tr>
-          ) : (
-            users.map((user) => (
-              <tr key={user.id}>
-                <td>{user.id}</td>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.role}</td>
-                <td className={styles.actions}>
-                  <button className={styles.editBtn} onClick={() => openEdit(user)}>
-                    Edit
-                  </button>
-                  <button
-                    className={styles.deleteBtn}
-                    onClick={() => void handleDelete(user.id)}
-                  >
-                    Delete
-                  </button>
+          </thead>
+
+          <tbody>
+            {filteredUsers.length === 0 ? (
+              <tr>
+                <td colSpan={5} className={styles.emptyState}>
+                  Tidak ada user yang cocok.
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              filteredUsers.map((user) => (
+                <tr key={user.id}>
+                  <td>#{user.id}</td>
+                  <td>
+                    <div className={styles.primaryCell}>
+                      <strong>{user.name}</strong>
+                      <span>{user.email}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      className={
+                        user.role === "admin" ? styles.roleAdmin : styles.roleStaff
+                      }
+                    >
+                      {user.role}
+                    </span>
+                  </td>
+                  <td>
+                    <div className={styles.accessCell}>
+                      <strong>
+                        {user.role === "admin" ? "Full administration" : "Editorial workspace"}
+                      </strong>
+                      <span>
+                        {user.role === "admin"
+                          ? "User, taxonomy, content, and CMS control"
+                          : "Content creation and routine publishing"}
+                      </span>
+                    </div>
+                  </td>
+                  <td className={styles.actions}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEdit(user)}
+                      className={styles.iconButton}
+                      title="Edit"
+                      ariaLabel={`Edit ${user.name}`}
+                    >
+                      <FiEdit2 />
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => setDeleteTarget(user)}
+                      className={styles.iconButton}
+                      title="Delete"
+                      ariaLabel={`Delete ${user.name}`}
+                    >
+                      <FiTrash2 />
+                    </Button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
-      {showEdit && (
+      {showEdit ? (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
-            <h3>Edit User</h3>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Update User</span>
+                <h3>Edit User</h3>
+              </div>
+            </div>
 
             <form onSubmit={handleEditSubmit}>
-              <div className={styles.formGroup}>
-                <label>Nama</label>
-                <input
-                  value={editForm.name}
-                  onChange={(event) =>
-                    setEditForm((prev) => ({ ...prev, name: event.target.value }))
-                  }
-                  required
-                />
+              <div className={styles.formGrid}>
+                <label>
+                  <span>Name</span>
+                  <input
+                    value={editForm.name}
+                    onChange={(event) =>
+                      setEditForm((prev) => ({ ...prev, name: event.target.value }))
+                    }
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    value={editForm.email}
+                    onChange={(event) =>
+                      setEditForm((prev) => ({ ...prev, email: event.target.value }))
+                    }
+                    required
+                  />
+                </label>
+
+                <label className={styles.fullWidth}>
+                  <span>Role</span>
+                  <select
+                    value={editForm.role}
+                    onChange={(event) =>
+                      setEditForm((prev) => ({
+                        ...prev,
+                        role: event.target.value as AuthRole,
+                      }))
+                    }
+                  >
+                    <option value="karyawan">Karyawan</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </label>
               </div>
 
-              <div className={styles.formGroup}>
-                <label>Email</label>
-                <input
-                  type="email"
-                  value={editForm.email}
-                  onChange={(event) =>
-                    setEditForm((prev) => ({ ...prev, email: event.target.value }))
-                  }
-                  required
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label>Role</label>
-                <select
-                  value={editForm.role}
-                  onChange={(event) =>
-                    setEditForm((prev) => ({
-                      ...prev,
-                      role: event.target.value as AuthRole,
-                    }))
-                  }
-                >
-                  <option value="karyawan">Karyawan</option>
-                  <option value="admin">Admin</option>
-                </select>
+              <div className={styles.noteCard}>
+                <strong>Access note</strong>
+                <p>
+                  Gunakan role admin hanya untuk operator yang memang perlu mengelola
+                  pengguna, taxonomy, dan kontrol penuh CMS.
+                </p>
               </div>
 
               <div className={styles.modalActions}>
-                <button className={styles.saveBtn}>Simpan</button>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={closeEdit}
-                >
-                  Batal
-                </button>
+                <Button variant="secondary" onClick={closeEdit}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary">
+                  Save Changes
+                </Button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {showCreate && (
+      {showCreate ? (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
-            <h3>Buat User Baru</h3>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>New User</span>
+                <h3>Create User</h3>
+              </div>
+            </div>
 
             <form onSubmit={handleCreateSubmit}>
-              <div className={styles.formGroup}>
-                <label>Nama</label>
-                <input
-                  value={createForm.name}
-                  onChange={(event) =>
-                    setCreateForm((prev) => ({ ...prev, name: event.target.value }))
-                  }
-                  required
-                />
+              <div className={styles.formGrid}>
+                <label>
+                  <span>Name</span>
+                  <input
+                    value={createForm.name}
+                    onChange={(event) =>
+                      setCreateForm((prev) => ({ ...prev, name: event.target.value }))
+                    }
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span>Email</span>
+                  <input
+                    type="email"
+                    value={createForm.email}
+                    onChange={(event) =>
+                      setCreateForm((prev) => ({ ...prev, email: event.target.value }))
+                    }
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span>Password</span>
+                  <input
+                    type="password"
+                    value={createForm.password}
+                    onChange={(event) =>
+                      setCreateForm((prev) => ({
+                        ...prev,
+                        password: event.target.value,
+                      }))
+                    }
+                    required
+                  />
+                </label>
+
+                <label>
+                  <span>Role</span>
+                  <select
+                    value={createForm.role}
+                    onChange={(event) =>
+                      setCreateForm((prev) => ({
+                        ...prev,
+                        role: event.target.value as AuthRole,
+                      }))
+                    }
+                  >
+                    <option value="karyawan">Karyawan</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </label>
               </div>
 
-              <div className={styles.formGroup}>
-                <label>Email</label>
-                <input
-                  type="email"
-                  value={createForm.email}
-                  onChange={(event) =>
-                    setCreateForm((prev) => ({ ...prev, email: event.target.value }))
-                  }
-                  required
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label>Password</label>
-                <input
-                  type="password"
-                  value={createForm.password}
-                  onChange={(event) =>
-                    setCreateForm((prev) => ({
-                      ...prev,
-                      password: event.target.value,
-                    }))
-                  }
-                  required
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label>Role</label>
-                <select
-                  value={createForm.role}
-                  onChange={(event) =>
-                    setCreateForm((prev) => ({
-                      ...prev,
-                      role: event.target.value as AuthRole,
-                    }))
-                  }
-                >
-                  <option value="karyawan">Karyawan</option>
-                  <option value="admin">Admin</option>
-                </select>
+              <div className={styles.noteCard}>
+                <strong>Onboarding note</strong>
+                <p>
+                  Setelah akun dibuat, pastikan kredensial disampaikan lewat jalur aman
+                  dan role sudah sesuai dengan kebutuhan kerja pengguna.
+                </p>
               </div>
 
               <div className={styles.modalActions}>
-                <button className={styles.saveBtn}>
-                  {creating ? "Membuat..." : "Buat"}
-                </button>
-
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={closeCreate}
-                >
-                  Batal
-                </button>
+                <Button variant="secondary" onClick={closeCreate}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" disabled={creating}>
+                  {creating ? "Creating..." : "Create User"}
+                </Button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      ) : null}
+
+      {deleteTarget ? (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Delete User</span>
+                <h3>Hapus &quot;{deleteTarget.name}&quot;?</h3>
+              </div>
+            </div>
+
+            <div className={styles.noteCard}>
+              <strong>Konfirmasi penghapusan</strong>
+              <p>
+                User dengan email {deleteTarget.email} akan dihapus dari workspace
+                admin. Pastikan akun ini memang tidak lagi dibutuhkan.
+              </p>
+            </div>
+
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+                Cancel
+              </Button>
+              <Button variant="danger" onClick={() => void handleDelete(deleteTarget.id)}>
+                Delete User
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {successMessage ? <div className={styles.successPopup}>{successMessage}</div> : null}
+      {errorMessage ? (
+        <Toast type="error" message={errorMessage} onClose={() => setErrorMessage("")} />
+      ) : null}
     </div>
   );
 }

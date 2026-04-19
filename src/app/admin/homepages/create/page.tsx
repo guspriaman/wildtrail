@@ -5,12 +5,14 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./CreatePage.module.scss";
 import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
 import type { MediaLibraryItem, PostStatus } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";
 
 export default function CreateHomepagePage() {
   const router = useRouter();
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [title, setTitle] = useState("");
   const [titleLink, setTitleLink] = useState("");
   const [description, setDescription] = useState("");
@@ -47,12 +49,12 @@ export default function CreateHomepagePage() {
 
   async function handleSubmit(targetStatus: PostStatus) {
     if (!title || !titleLink || !description) {
-      alert("Title, Title Link, dan Description wajib diisi");
+      setToast({ type: "error", message: "Title, Title Link, dan Description wajib diisi." });
       return;
     }
 
     if (targetStatus === "scheduled" && !publishAt) {
-      alert("Tanggal publish wajib diisi");
+      setToast({ type: "error", message: "Tanggal publish wajib diisi." });
       return;
     }
 
@@ -77,13 +79,14 @@ export default function CreateHomepagePage() {
 
       if (!res.ok) {
         const err: ApiErrorResponse = await res.json();
-        alert(err.error || "Gagal membuat homepage");
+        setToast({ type: "error", message: err.error || "Gagal membuat homepage" });
         return;
       }
 
-      router.push("/admin/homepages");
+      setToast({ type: "success", message: "Homepage berhasil dibuat." });
+      window.setTimeout(() => router.push("/admin/homepages"), 700);
     } catch {
-      alert("Terjadi kesalahan server");
+      setToast({ type: "error", message: "Terjadi kesalahan server" });
     } finally {
       setSubmitting(false);
     }
@@ -92,10 +95,22 @@ export default function CreateHomepagePage() {
   return (
     <div className={styles.formContainer}>
       <div className={styles.pageHeader}>
-        <h1>Create Homepage</h1>
-        <p className={styles.pageIntro}>
-          Atur hero homepage dengan susunan konten dan media yang lebih terstruktur.
-        </p>
+        <div className={styles.pageHeaderContent}>
+          <div>
+            <h1>Create Homepage</h1>
+            <p className={styles.pageIntro}>
+              Atur hero homepage dengan susunan konten dan media yang lebih terstruktur.
+            </p>
+          </div>
+          <div className={styles.pageQuickActions}>
+            <Button type="button" variant="secondary" size="sm" disabled={submitting} onClick={() => handleSubmit("draft")}>
+              Save Draft
+            </Button>
+            <Button type="button" variant="primary" size="sm" disabled={submitting} onClick={() => handleSubmit("published")}>
+              Publish
+            </Button>
+          </div>
+        </div>
       </div>
 
       <div className={styles.editorLayout}>
@@ -139,6 +154,13 @@ export default function CreateHomepagePage() {
             <div className={styles.sidebarSectionHeader}>
               <h3>Publish</h3>
             </div>
+            <div className={styles.publishSummary}>
+              <span className={styles.summaryLabel}>Current Status</span>
+              <div className={styles.summaryPills}>
+                <span className={styles.statusPill}>{status}</span>
+                <span className={styles.statusPill}>{featuredPreview || backgroundPreview ? "Has media" : "Draft media"}</span>
+              </div>
+            </div>
             <div className={styles.publishBox}>
               <label>Status</label>
               <select
@@ -156,6 +178,10 @@ export default function CreateHomepagePage() {
                   onChange={(event) => setPublishAt(event.target.value)}
                 />
               )}
+              <div className={styles.publishMeta}>
+                <div><span>Publish time</span><strong>{publishAt || "Immediately"}</strong></div>
+                <div><span>Assets</span><strong>{featuredPreview || backgroundPreview ? "Ready" : "Waiting"}</strong></div>
+              </div>
               <div className={styles.formActions}>
                 <Button
                   type="button"
@@ -200,7 +226,7 @@ export default function CreateHomepagePage() {
                   Remove Image
                 </Button>
               )}
-              {featuredPreview && (
+              {featuredPreview ? (
                 <div className={styles.previewWrapper}>
                   <img
                     src={featuredPreview}
@@ -208,7 +234,13 @@ export default function CreateHomepagePage() {
                     className={styles.previewImage}
                   />
                 </div>
+              ) : (
+                <div className={styles.imagePlaceholder}>Belum ada featured image dipilih.</div>
               )}
+              <div className={styles.imageMeta}>
+                <div><span>Source</span><strong>{featuredImage ? "Gallery" : "None"}</strong></div>
+                <div><span>State</span><strong>{featuredPreview ? "Ready" : "Waiting"}</strong></div>
+              </div>
             </div>
           </section>
 
@@ -234,7 +266,7 @@ export default function CreateHomepagePage() {
                   Remove Image
                 </Button>
               )}
-              {backgroundPreview && (
+              {backgroundPreview ? (
                 <div className={styles.previewWrapper}>
                   <img
                     src={backgroundPreview}
@@ -242,7 +274,13 @@ export default function CreateHomepagePage() {
                     className={styles.previewImage}
                   />
                 </div>
+              ) : (
+                <div className={styles.imagePlaceholder}>Belum ada background image dipilih.</div>
               )}
+              <div className={styles.imageMeta}>
+                <div><span>Source</span><strong>{backgroundImage ? "Gallery" : "None"}</strong></div>
+                <div><span>State</span><strong>{backgroundPreview ? "Ready" : "Waiting"}</strong></div>
+              </div>
             </div>
           </section>
 
@@ -301,6 +339,14 @@ export default function CreateHomepagePage() {
           </div>
         </div>
       )}
+
+      {toast ? (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }

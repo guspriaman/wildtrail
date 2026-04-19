@@ -7,6 +7,15 @@ import styles from "./RelatedByTags.module.scss";
 import type { RelatedPostsResponse } from "@/src/types/api";
 import type { RelatedPost } from "@/src/types/content";
 
+function stripHtml(html = ""): string {
+  return html.replace(/<[^>]*>/g, "");
+}
+
+function summarize(content = "", limit = 150): string {
+  const text = stripHtml(content).trim();
+  return text.length > limit ? `${text.slice(0, limit).trim()}...` : text;
+}
+
 interface RelatedByTagsProps {
   postId: number | string;
 }
@@ -39,7 +48,10 @@ export default function RelatedByTags({ postId }: RelatedByTagsProps) {
 
   return (
     <section className={styles.related}>
-      <h3 className={styles.title}>Artikel dengan Tag Serupa</h3>
+      <div className={styles.header}>
+        <p className={styles.kicker}>Echoes nearby</p>
+        <h3 className={styles.title}>Stories shaped by a similar mood</h3>
+      </div>
 
       <div className={styles.cardsWrapper}>
         {posts.map((post, index) => {
@@ -71,15 +83,10 @@ export default function RelatedByTags({ postId }: RelatedByTagsProps) {
                   <h3 className={styles.postTitle}>{title}</h3>
                 </Link>
 
-                <div
-                  className={styles.description}
-                  dangerouslySetInnerHTML={{
-                    __html:
-                      content.length > 150
-                        ? `${content.substring(0, 150)}...`
-                        : content,
-                  }}
-                />
+                <p className={styles.description}>{summarize(content)}</p>
+                <Link href={`/posts/${post.id}`} className={styles.readMore}>
+                  Open this reflection
+                </Link>
               </div>
             </div>
           );

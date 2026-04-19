@@ -137,3 +137,20 @@
   overflow-y: auto;
   @include panel(1.5rem, 16px);
 }
+
+@mixin media-frame($ratio: 1 / 1, $radius: 16px, $fit: cover) {
+  position: relative;
+  aspect-ratio: $ratio;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  border-radius: $radius;
+  background: var(--bg-soft);
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: $fit;
+    display: block;
+  }
+}

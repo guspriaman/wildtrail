@@ -1,0 +1,66 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #f8faf8;
+  padding: 40px 20px;
+}
+
+.card {
+  width: min(680px, 100%);
+  background: #feffff;
+  border: 1px solid rgba(28, 90, 65, 0.12);
+  border-radius: 28px;
+  padding: 32px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(42, 143, 104, 0.1);
+  color: #1c5a41;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 18px 0 10px;
+  font-size: clamp(2rem, 3vw, 3.25rem);
+  font-weight: 400;
+  color: #1a1519;
+}
+
+.description {
+  margin: 0 auto 24px;
+  max-width: 52ch;
+  color: rgba(26, 21, 25, 0.72);
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.action,
+.actionSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 90, 65, 0.16);
+  color: #1c5a41;
+  text-decoration: none;
+}
+
+.action {
+  background: #1c5a41;
+  color: #feffff;
+}

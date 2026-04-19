@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, ensurePostSchema } from "@/src/lib/db";
+import { getAuthPayloadFromReq } from "@/src/lib/requireAuth";
 import type { CreatePostBody } from "@/src/types/api";
 import type { PostStatus, PostWithTagSummary } from "@/src/types/content";
 import type { UserIdRow } from "@/src/types/user";
@@ -101,7 +102,7 @@ export async function POST(req: Request) {
         author_name,
         last_edited_by,
         publish_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
         title.trim(),
@@ -149,10 +150,11 @@ export async function POST(req: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     await ensurePostSchema();
     await autoPublishScheduledPosts();
+    const authPayload = getAuthPayloadFromReq(req);
 
     const [rows] = await db.query(`
       SELECT 
@@ -160,18 +162,36 @@ export async function GET() {
         p.title,
         p.slug,
         p.content,
+        p.excerpt,
+        p.seo_title,
+        p.meta_description,
         p.featured_image,
         p.category_id,
         p.status,
+        p.visibility,
+        p.allow_comments,
+        p.is_featured,
+        p.template,
+        p.author_name,
+        p.last_edited_by,
         p.publish_at,
         p.created_at,
         p.updated_at,
         c.name AS category_name,
+        c.slug AS category_slug,
         GROUP_CONCAT(DISTINCT t.name ORDER BY t.name ASC SEPARATOR ', ') AS tags
       FROM posts p
       LEFT JOIN categories c ON c.id = p.category_id
       LEFT JOIN post_tags pt ON pt.post_id = p.id
       LEFT JOIN tags t ON t.id = pt.tag_id
+      ${
+        authPayload
+          ? ""
+          : `
+      WHERE p.visibility = 'public'
+        AND p.status = 'published'
+      `
+      }
       GROUP BY p.id
       ORDER BY p.created_at DESC
     `);

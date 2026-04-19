@@ -42,7 +42,9 @@ export default function CommentForm({
       setLoading(false);
 
       if (!res.ok) {
-        toast.error(`Gagal mengirim komentar! (${result.error || "Error"})`);
+        toast.error(
+          `Your note could not be delivered yet. ${result.error || "Please try again."}`
+        );
         return;
       }
 
@@ -50,12 +52,14 @@ export default function CommentForm({
       setEmail("");
       setComment("");
 
-      toast.success("Komentar berhasil dikirim! Akan tampil setelah disetujui admin.");
+      toast.success(
+        "Your note has been sent and will appear after editorial review."
+      );
 
       if (typeof onSuccess === "function") onSuccess();
     } catch {
       setLoading(false);
-      toast.error("Terjadi kesalahan. Coba lagi.");
+      toast.error("A quiet glitch interrupted the note. Please try again.");
     }
   }
 
@@ -64,9 +68,18 @@ export default function CommentForm({
       <Toaster position="top-right" reverseOrder={false} />
 
       <form onSubmit={submitComment} className={styles.commentForm}>
+        <div className={styles.formIntro}>
+          <p className={styles.kicker}>Leave a field note</p>
+          <h3>Share what this trail stirred in you</h3>
+          <p className={styles.guidance}>
+            Gentle reflections, useful tips, and kind observations help every
+            reader travel a little farther.
+          </p>
+        </div>
+
         <input
           type="text"
-          placeholder="Nama"
+          placeholder="Your name"
           value={userName}
           onChange={(event) => setName(event.target.value)}
           required
@@ -74,21 +87,21 @@ export default function CommentForm({
 
         <input
           type="email"
-          placeholder="Email"
+          placeholder="Email address"
           value={userEmail}
           onChange={(event) => setEmail(event.target.value)}
           required
         />
 
         <textarea
-          placeholder="Komentar kamu..."
+          placeholder="Write a thoughtful note for fellow wanderers..."
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           required
         />
 
         <button disabled={loading}>
-          {loading ? "Mengirim..." : "Kirim Komentar"}
+          {loading ? "Sending your note..." : "Leave a note"}
         </button>
       </form>
     </>

@@ -22,10 +22,6 @@ function excerpt(html = "", limit = 150): string {
   return text.length > limit ? `${text.slice(0, limit)}...` : text;
 }
 
-function slugify(text = ""): string {
-  return text.toLowerCase().trim().replace(/\s+/g, "-");
-}
-
 interface TravelPostGridProps {
   posts?: PostWithMetrics[];
 }
@@ -49,9 +45,10 @@ export default function TravelPostGrid({
         {posts.map((post, index) => {
           if (!post?.id) return null;
 
-          const categorySlug = post.category_name
-            ? slugify(post.category_name)
-            : null;
+          const categorySlug = post.category_slug || null;
+          const summary = post.excerpt?.trim()
+            ? excerpt(post.excerpt, 150)
+            : excerpt(post.content || "", 150);
 
           return (
             <article
@@ -93,13 +90,13 @@ export default function TravelPostGrid({
                 <h3 className={styles.title}>{post.title || "Untitled Post"}</h3>
 
                 <div className={styles.meta}>
-                  <span>Like {post.likes ?? 0}</span>
-                  <span>Komentar {post.comment_count ?? 0}</span>
+                  <span>{post.likes ?? 0} appreciations</span>
+                  <span>{post.comment_count ?? 0} notes</span>
                 </div>
 
-                <p className={styles.description}>{excerpt(post.content || "")}</p>
+                <p className={styles.description}>{summary}</p>
 
-                <span className={styles.button}>Read More</span>
+                <span className={styles.button}>Open the route</span>
               </div>
             </article>
           );

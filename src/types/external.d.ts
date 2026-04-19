@@ -130,7 +130,17 @@ declare module "react-icons/fi" {
   export function FiTag(props?: IconProps): JSX.Element;
   export function FiGrid(props?: IconProps): JSX.Element;
   export function FiImage(props?: IconProps): JSX.Element;
+  export function FiArrowRight(props?: IconProps): JSX.Element;
+  export function FiPlay(props?: IconProps): JSX.Element;
+  export function FiStar(props?: IconProps): JSX.Element;
   export function FiUsers(props?: IconProps): JSX.Element;
+  export function FiCopy(props?: IconProps): JSX.Element;
+  export function FiEdit(props?: IconProps): JSX.Element;
+  export function FiEdit2(props?: IconProps): JSX.Element;
+  export function FiEye(props?: IconProps): JSX.Element;
+  export function FiEyeOff(props?: IconProps): JSX.Element;
+  export function FiTrash(props?: IconProps): JSX.Element;
+  export function FiTrash2(props?: IconProps): JSX.Element;
 }
 
 declare module "jodit-react" {

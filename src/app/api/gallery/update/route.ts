@@ -5,7 +5,7 @@ import type { MediaLibraryItem } from "@/src/types/content";
 
 export async function POST(req: Request) {
   try {
-    const { id, title, alt } = (await req.json()) as GalleryUpdateBody;
+    const { id, title, alt, url } = (await req.json()) as GalleryUpdateBody;
     if (!id) {
       return NextResponse.json(
         { success: false, error: "id required" },
@@ -13,11 +13,10 @@ export async function POST(req: Request) {
       );
     }
 
-    await db.query("UPDATE media_library SET title = ?, alt = ? WHERE id = ?", [
-      title || null,
-      alt || null,
-      id,
-    ]);
+    await db.query(
+      "UPDATE media_library SET title = ?, alt = ?, url = ? WHERE id = ?",
+      [title || null, alt || null, url || null, id]
+    );
 
     const [rows] = await db.query(
       "SELECT id, filename, url, mime, title, alt, created_at FROM media_library WHERE id = ?",

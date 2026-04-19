@@ -41,10 +41,15 @@ export default function CommentList({ postId }: CommentListProps) {
 
   return (
     <div className={styles.commentList}>
-      <h3>{comments.length} Komentar</h3>
+      <div className={styles.listHeader}>
+        <p className={styles.kicker}>Reader Notes</p>
+        <h3>{comments.length} notes from the trail</h3>
+      </div>
 
       {comments.length === 0 && (
-        <p className={styles.noComment}>Belum ada komentar.</p>
+        <p className={styles.noComment}>
+          No notes have been left yet. Be the first to add a gentle trace.
+        </p>
       )}
 
       {comments.map((comment) => {
@@ -70,7 +75,7 @@ export default function CommentList({ postId }: CommentListProps) {
               <span className={styles.commentDate}>
                 {comment.created_at
                   ? new Date(comment.created_at).toLocaleString()
-                  : "-"}
+                  : "A quiet moment ago"}
               </span>
             </div>
           </div>

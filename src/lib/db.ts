@@ -14,6 +14,7 @@ type GlobalMySql = typeof globalThis & {
 
 const globalForMySQL = globalThis as GlobalMySql;
 let postSchemaReady: Promise<void> | null = null;
+let pinnedPostsSchemaReady: Promise<void> | null = null;
 
 if (!globalForMySQL.mysqlPool) {
   globalForMySQL.mysqlPool = mysql.createPool({
@@ -88,6 +89,31 @@ export async function ensurePostSchema() {
   }
 
   await postSchemaReady;
+}
+
+export async function ensurePinnedPostsSchema() {
+  if (!pinnedPostsSchemaReady) {
+    pinnedPostsSchemaReady = (async () => {
+      await ensurePostSchema();
+      await db.query(`
+        CREATE TABLE IF NOT EXISTS pinned_posts (
+          id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+          post_id INT NOT NULL,
+          media_type ENUM('image', 'video') NOT NULL DEFAULT 'image',
+          media_url VARCHAR(2048) NULL,
+          sort_order TINYINT UNSIGNED NOT NULL DEFAULT 1,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          CONSTRAINT fk_pinned_posts_post
+            FOREIGN KEY (post_id) REFERENCES posts(id)
+            ON DELETE CASCADE,
+          UNIQUE KEY unique_pinned_media_slot (media_type, sort_order)
+        )
+      `);
+    })();
+  }
+
+  await pinnedPostsSchemaReady;
 }
 
 function buildSlug(name: string, slug?: string): string {

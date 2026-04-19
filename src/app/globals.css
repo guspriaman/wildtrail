@@ -64,6 +64,12 @@
 
   --container-max: 1400px;
   --container-padding: 20px;
+  --site-shell-max: 1320px;
+  --site-shell-gutter: 16px;
+  --site-shell-gutter-mobile: 12px;
+  --section-space: 64px;
+  --section-space-lg: 88px;
+  --section-space-sm: 40px;
 }
 
 
@@ -147,7 +153,6 @@ picture {
 a {
   color: var(--lux-primary); /* link warna brand */
   text-decoration: none;
-  transition: .25s;
 }
 
 a:hover {

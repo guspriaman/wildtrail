@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Toast from "@/src/components/Toast/Toast";
+import { FiCopy } from "react-icons/fi";
 import styles from "./GalleryPicker.module.scss";
 import type { MediaLibraryItem } from "@/src/types/content";
 import type { GalleryListResponse, GalleryMutationResponse } from "@/src/types/api";
@@ -25,6 +27,7 @@ export default function GalleryPicker({
   mode = "admin",
   onSelect,
 }: GalleryPickerProps) {
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [items, setItems] = useState<MediaLibraryItem[]>([]);
   const [pageInfo, setPageInfo] = useState<GalleryPickerPageInfo>({
     page: 1,
@@ -84,7 +87,10 @@ export default function GalleryPicker({
 
   async function handleUpload(event: { preventDefault(): void }) {
     event.preventDefault();
-    if (!file) return alert("Pilih file dulu");
+    if (!file) {
+      setToast({ type: "error", message: "Pilih file dulu." });
+      return;
+    }
 
     const formData = new FormData();
     formData.append("file", file);
@@ -97,6 +103,7 @@ export default function GalleryPicker({
     if (json.success) {
       await load(1);
       setFile(null);
+      setToast({ type: "success", message: "Upload berhasil." });
     }
   }
 
@@ -106,7 +113,7 @@ export default function GalleryPicker({
       : window.location.origin + url;
 
     await navigator.clipboard.writeText(finalUrl);
-    alert("URL disalin");
+    setToast({ type: "success", message: "URL disalin." });
   }
 
   return (
@@ -141,17 +148,24 @@ export default function GalleryPicker({
         <div className={styles.grid}>
           {items.map((item) => (
             <div key={item.id} className={styles.card}>
-              <img src={item.url} alt={item.filename} />
+              {item.mime.startsWith("video/") ? (
+                <video src={item.url} muted playsInline />
+              ) : (
+                <img src={item.url} alt={item.filename} />
+              )}
 
               <div className={styles.cardFooter}>
                 <div className={styles.filename}>{item.filename}</div>
 
                 <div className={styles.actions}>
                   <button
+                    type="button"
                     className={styles.secondary}
                     onClick={() => void copyUrl(item.url)}
+                    aria-label={`Copy URL ${item.filename}`}
+                    title="Copy URL"
                   >
-                    Copy URL
+                    <FiCopy />
                   </button>
 
                   {mode === "select" && (
@@ -186,6 +200,14 @@ export default function GalleryPicker({
           Next
         </button>
       </div>
+
+      {toast ? (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }

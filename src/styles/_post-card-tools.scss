@@ -1,0 +1,157 @@
+@mixin section-shell($padding-y: 40px, $padding-x: 20px) {
+  width: 100%;
+  max-width: var(--site-shell-max);
+  margin: 0 auto;
+  padding: $padding-y $padding-x;
+  color: var(--text-dark);
+}
+
+@mixin filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1.6rem;
+
+  button {
+    min-height: 40px;
+    padding: 0 1rem;
+    border: 1px solid rgba(28, 90, 65, 0.12);
+    border-radius: 999px;
+    background: rgba(254, 255, 255, 0.88);
+    color: #1c5a41;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    &:hover,
+    &.active {
+      background: #1c5a41;
+      border-color: #1c5a41;
+      color: #feffff;
+    }
+  }
+}
+
+@mixin card-grid($min: 280px, $gap: 20px) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax($min, 1fr));
+  gap: $gap;
+}
+
+@mixin editorial-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: rgba(254, 255, 255, 0.92);
+  border: 1px solid rgba(28, 90, 65, 0.1);
+  cursor: pointer;
+
+  &:hover {
+    border-color: rgba(28, 90, 65, 0.18);
+    background: #feffff;
+  }
+}
+
+@mixin card-image($ratio: 4 / 3) {
+  position: relative;
+  width: 100%;
+  aspect-ratio: $ratio;
+  background: #eef3ec;
+  overflow: hidden;
+}
+
+@mixin card-content($padding: 18px) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: $padding;
+}
+
+@mixin card-category {
+  display: inline-flex;
+  width: fit-content;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2a8f68;
+  margin-bottom: 0.55rem;
+  text-decoration: none;
+}
+
+@mixin card-title($size: 1.08rem) {
+  display: -webkit-box;
+  font-size: $size;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #1a1519;
+  margin-bottom: 0.55rem;
+  min-height: calc(1.4em * 2);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin card-meta {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  color: #71806f;
+  margin-bottom: 0.7rem;
+
+  span {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.4;
+  }
+
+  span + span::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(113, 128, 111, 0.55);
+    margin-right: 0.8rem;
+  }
+}
+
+@mixin card-description($clamp: 3) {
+  display: -webkit-box;
+  font-size: 0.92rem;
+  line-height: 1.72;
+  color: #5d695f;
+  margin-bottom: 1rem;
+  min-height: calc(1.72em * #{$clamp});
+  -webkit-line-clamp: $clamp;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin card-cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #1c5a41;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+
+  &::after {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+  }
+}
+
+@mixin empty-state {
+  text-align: center;
+  color: #71806f;
+  padding: 60px 0;
+}

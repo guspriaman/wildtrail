@@ -1,83 +1,63 @@
 .likeWrapper {
-    margin: 32px 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  
-  /* =====================
-  BUTTON – MINIMAL
-  ===================== */
-  
-  .likeButton {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  
-    padding: 6px 12px;
-    border-radius: 999px;
-  
-    background: transparent;
-    border: 1px solid rgba(0,0,0,.15);
-  
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.likeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: rgba(28, 90, 65, 0.04);
+  border: 1px solid rgba(28, 90, 65, 0.12);
+  font-size: 0.82rem;
+  font-weight: 400;
+  cursor: pointer;
+
+  svg {
     font-size: 13px;
-    font-weight: 500;
-  
-    cursor: pointer;
-    transition: border-color .2s ease, color .2s ease;
-  
-    svg {
-      font-size: 14px;
-      color: #e6d8a3;
-    }
-  
-    span {
-      color: #0f3d3a;
-    }
-  
-    &:hover:not(:disabled) {
-      border-color: #0f3d3a;
-    }
-  
-    &:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
+    color: #2a8f68;
   }
-  
-  /* =====================
-  LIKED STATE
-  ===================== */
-  
-  .liked {
-    border-color: #0f3d3a;
-  
-    svg {
-      color: #0f3d3a;
-    }
-  
-    span {
-      color: #0f3d3a;
-    }
+
+  span {
+    color: #1c5a41;
+    letter-spacing: 0.02em;
   }
-  
-  /* =====================
-  COUNT
-  ===================== */
-  
-  .likeCount {
-    font-size: 13px;
-    color: #6b7280;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(28, 90, 65, 0.22);
+    background: rgba(28, 90, 65, 0.08);
   }
-  
-  /* =====================
-  MOBILE
-  ===================== */
-  
-  @media(max-width:640px) {
-    .likeButton {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
-  
+}
+
+.liked {
+  border-color: #1c5a41;
+
+  svg,
+  span {
+    color: #1c5a41;
+  }
+}
+
+.likeCount {
+  min-width: 42px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 90, 65, 0.1);
+  color: #71806f;
+  font-size: 0.82rem;
+  padding: 0 0.9rem;
+}

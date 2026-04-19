@@ -1,18 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import styles from "./StoriesReels.module.scss";
-import type { StoryRecord } from "@/src/types/content";
-
-type StoryMedia = {
-  url: string;
-  type?: string | null;
-};
-
-type PublishedStory = StoryRecord & {
-  featured_media?: StoryMedia | null;
-};
+import type { PublishedStory } from "@/src/lib/public-content";
 
 function normalizeEmbed(url?: string | null): string | null {
   if (!url) return null;
@@ -34,8 +25,11 @@ function normalizeEmbed(url?: string | null): string | null {
   return null;
 }
 
-export default function StoriesReels() {
-  const [stories, setStories] = useState<PublishedStory[]>([]);
+interface StoriesReelsProps {
+  stories: PublishedStory[];
+}
+
+export default function StoriesReels({ stories }: StoriesReelsProps) {
 
   useEffect(() => {
     if (!document.getElementById("tiktok-embed")) {
@@ -48,14 +42,6 @@ export default function StoriesReels() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/stories/published")
-      .then((response) => response.json())
-      .then((data: PublishedStory[]) =>
-        setStories(Array.isArray(data) ? data : [])
-      );
-  }, []);
-
-  useEffect(() => {
     (window as unknown as { tiktokEmbedLoad?: () => void }).tiktokEmbedLoad?.();
   }, [stories]);
 
@@ -63,7 +49,14 @@ export default function StoriesReels() {
 
   return (
     <section className={styles.wrapper}>
-      <h2 className={styles.heading}>Latest Stories</h2>
+      <div className={styles.header}>
+        <span className={styles.eyebrow}>Field Notes</span>
+        <h2 className={styles.heading}>Reels from the trail</h2>
+        <p className={styles.description}>
+          Potongan visual pendek dari hutan, pantai, kabut puncak, dan lanskap
+          terbuka yang bergerak lebih cepat dari artikel panjang.
+        </p>
+      </div>
 
       <div className={styles.track}>
         {stories.map((story) => {
@@ -106,7 +99,9 @@ export default function StoriesReels() {
                   ))}
               </div>
 
-              <div className={styles.caption}></div>
+              <div className={styles.caption}>
+                <span>{story.title}</span>
+              </div>
             </article>
           );
         })}

@@ -22,10 +22,6 @@ function excerpt(html = "", limit = 120): string {
   return text.length > limit ? `${text.slice(0, limit)}...` : text;
 }
 
-function slugify(text = ""): string {
-  return text.toLowerCase().trim().replace(/\s+/g, "-");
-}
-
 interface BlogCardListProps {
   posts?: PostWithMetrics[];
 }
@@ -42,9 +38,10 @@ export default function BlogCardList({ posts = [] }: BlogCardListProps) {
       {posts.map((post, index) => {
         if (!post?.id) return null;
 
-        const categorySlug = post.category_name
-          ? slugify(post.category_name)
-          : null;
+        const categorySlug = post.category_slug || null;
+        const summary = post.excerpt?.trim()
+          ? excerpt(post.excerpt, 120)
+          : excerpt(post.content || "", 120);
 
         return (
           <article
@@ -84,13 +81,13 @@ export default function BlogCardList({ posts = [] }: BlogCardListProps) {
               <h3>{post.title || "Untitled Post"}</h3>
 
               <div className={styles.meta}>
-                <span>Like {post.likes ?? 0}</span>
-                <span>Komentar {post.comment_count ?? 0}</span>
+                <span>{post.likes ?? 0} appreciations</span>
+                <span>{post.comment_count ?? 0} notes</span>
               </div>
 
-              <p>{excerpt(post.content || "")}</p>
+              <p>{summary}</p>
 
-              <span className={styles.readMore}>Read More</span>
+              <span className={styles.readMore}>Read the field note</span>
             </div>
           </article>
         );

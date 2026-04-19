@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import styles from "./CategoriesPage.module.scss";
 import type { Category } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";
@@ -16,38 +19,47 @@ function generateSlug(name = ""): string {
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+
+  const [createModal, setCreateModal] = useState(false);
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editCategory, setEditCategory] = useState<Category | null>(null);
   const [editName, setEditName] = useState("");
   const [editSlug, setEditSlug] = useState("");
 
+  const [deleteCategory, setDeleteCategory] = useState<Category | null>(null);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
   const categoriesPerPage = 8;
 
+  function showSuccess(message: string) {
+    setSuccessMessage(message);
+    window.setTimeout(() => setSuccessMessage(""), 1800);
+  }
+
+  function showError(message: string) {
+    setErrorMessage(message);
+  }
+
   async function fetchCategories() {
-    const res = await fetch("/api/categories");
-    const data: Category[] = await res.json();
-    setCategories(Array.isArray(data) ? data : []);
+    try {
+      setLoading(true);
+      const res = await fetch("/api/categories");
+      const data: Category[] = await res.json();
+      setCategories(Array.isArray(data) ? data : []);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
-    let active = true;
-
-    async function loadCategories() {
-      const res = await fetch("/api/categories");
-      const data: Category[] = await res.json();
-      if (active) {
-        setCategories(Array.isArray(data) ? data : []);
-      }
-    }
-
-    void loadCategories();
-    return () => {
-      active = false;
-    };
+    void fetchCategories();
   }, []);
 
   function handleNameChange(value: string) {
@@ -56,28 +68,23 @@ export default function CategoriesPage() {
   }
 
   async function handleAdd() {
-    if (!name.trim()) return alert("Name wajib diisi");
+    if (!name.trim()) return showError("Name wajib diisi");
 
     const res = await fetch("/api/categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, slug }),
     });
+
     const result: ApiErrorResponse = await res.json();
-    if (result.error) return alert(result.error);
+    if (result.error) return showError(result.error);
 
     await fetchCategories();
     setName("");
     setSlug("");
-  }
-
-  async function handleDelete(id: number) {
-    if (!confirm("Yakin ingin menghapus kategori ini?")) return;
-    const res = await fetch(`/api/categories/${id}`, { method: "DELETE" });
-    const result: ApiErrorResponse = await res.json();
-    if (result.error) return alert(result.error);
-
-    setCategories((prev) => prev.filter((category) => category.id !== id));
+    setCreateModal(false);
+    setCurrentPage(1);
+    showSuccess("Category baru berhasil ditambahkan.");
   }
 
   function openEdit(category: Category) {
@@ -93,15 +100,16 @@ export default function CategoriesPage() {
   }
 
   async function handleEditSubmit() {
-    if (!editName.trim() || !editCategory) return alert("Name wajib diisi");
+    if (!editName.trim() || !editCategory) return showError("Name wajib diisi");
 
     const res = await fetch(`/api/categories/${editCategory.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: editName, slug: editSlug }),
     });
+
     const result: ApiErrorResponse = await res.json();
-    if (result.error) return alert(result.error);
+    if (result.error) return showError(result.error);
 
     setCategories((prev) =>
       prev.map((category) =>
@@ -110,17 +118,59 @@ export default function CategoriesPage() {
           : category
       )
     );
+
     setIsEditOpen(false);
     setEditCategory(null);
+    showSuccess("Category berhasil diperbarui.");
   }
 
-  const filteredCategories = categories.filter(
-    (category) =>
-      category.name.toLowerCase().includes(search.toLowerCase()) ||
-      category.slug.toLowerCase().includes(search.toLowerCase())
+  async function handleDelete() {
+    if (!deleteCategory) return;
+
+    const res = await fetch(`/api/categories/${deleteCategory.id}`, {
+      method: "DELETE",
+    });
+
+    const result: ApiErrorResponse = await res.json();
+    if (result.error) return showError(result.error);
+
+    setCategories((prev) =>
+      prev.filter((category) => category.id !== deleteCategory.id)
+    );
+    setDeleteCategory(null);
+    showSuccess("Category berhasil dihapus.");
+  }
+
+  const filteredCategories = useMemo(() => {
+    return categories.filter((category) => {
+      const query = search.trim().toLowerCase();
+      return (
+        category.name.toLowerCase().includes(query) ||
+        category.slug.toLowerCase().includes(query)
+      );
+    });
+  }, [categories, search]);
+
+  const stats = useMemo(
+    () => [
+      { label: "Total Categories", value: categories.length },
+      { label: "Visible Results", value: filteredCategories.length },
+      {
+        label: "Single Word",
+        value: categories.filter((category) => !category.name.includes(" ")).length,
+      },
+      {
+        label: "Multi Word",
+        value: categories.filter((category) => category.name.includes(" ")).length,
+      },
+    ],
+    [categories, filteredCategories.length]
   );
 
-  const totalPages = Math.ceil(filteredCategories.length / categoriesPerPage);
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredCategories.length / categoriesPerPage)
+  );
   const startIndex = (currentPage - 1) * categoriesPerPage;
   const currentCategories = filteredCategories.slice(
     startIndex,
@@ -133,26 +183,32 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className={styles.container}>
-      <h1>Categories</h1>
+    <div className={styles.wrapper}>
+      <div className={styles.pageHeader}>
+        <div>
+          <span className={styles.eyebrow}>Taxonomy</span>
+          <h1>Categories</h1>
+          <p>Kelola struktur kategori utama untuk artikel dan navigasi editorial.</p>
+        </div>
 
-      <div className={styles.addRow}>
-        <input
-          type="text"
-          placeholder="Category Name"
-          value={name}
-          onChange={(event) => handleNameChange(event.target.value)}
-        />
-        <input type="text" placeholder="Slug otomatis" value={slug} disabled />
-        <button className={styles.addBtn} onClick={() => void handleAdd()}>
-          Add
-        </button>
+        <Button variant="primary" onClick={() => setCreateModal(true)}>
+          Add Category
+        </Button>
       </div>
 
-      <div className={styles.searchRow}>
+      <div className={styles.statsGrid}>
+        {stats.map((item) => (
+          <div key={item.label} className={styles.statCard}>
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.toolbar}>
         <input
           type="text"
-          placeholder="Search categories..."
+          placeholder="Cari nama kategori atau slug"
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
@@ -162,8 +218,10 @@ export default function CategoriesPage() {
       </div>
 
       <div className={styles.tableWrapper}>
-        {filteredCategories.length === 0 ? (
-          <div className={styles.emptyState}>No categories found.</div>
+        {loading ? (
+          <div className={styles.emptyState}>Memuat kategori...</div>
+        ) : currentCategories.length === 0 ? (
+          <div className={styles.emptyState}>Tidak ada kategori yang cocok.</div>
         ) : (
           <table className={styles.table}>
             <thead>
@@ -178,21 +236,34 @@ export default function CategoriesPage() {
               {currentCategories.map((category, index) => (
                 <tr key={category.id}>
                   <td>{startIndex + index + 1}</td>
-                  <td>{category.name}</td>
-                  <td>{category.slug}</td>
                   <td>
-                    <button
-                      className={styles.editBtn}
+                    <div className={styles.primaryCell}>
+                      <strong>{category.name}</strong>
+                      <span>Primary classification</span>
+                    </div>
+                  </td>
+                  <td className={styles.slugCell}>{category.slug}</td>
+                  <td className={styles.actionCell}>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => openEdit(category)}
+                      className={styles.iconButton}
+                      title="Edit"
+                      ariaLabel={`Edit ${category.name}`}
                     >
-                      Edit
-                    </button>
-                    <button
-                      className={styles.deleteBtn}
-                      onClick={() => void handleDelete(category.id)}
+                      <FiEdit2 />
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => setDeleteCategory(category)}
+                      className={styles.iconButton}
+                      title="Delete"
+                      ariaLabel={`Delete ${category.name}`}
                     >
-                      Delete
-                    </button>
+                      <FiTrash2 />
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -201,56 +272,140 @@ export default function CategoriesPage() {
         )}
       </div>
 
-      {totalPages > 1 && (
+      {totalPages > 1 ? (
         <div className={styles.pagination}>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage === 1}
           >
             Prev
-          </button>
-          {Array.from({ length: totalPages }, (_, index) => (
-            <button
-              key={index + 1}
-              onClick={() => goToPage(index + 1)}
-              className={currentPage === index + 1 ? styles.activePage : ""}
-            >
-              {index + 1}
-            </button>
-          ))}
-          <button
+          </Button>
+          <span>
+            Page {currentPage} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => goToPage(currentPage + 1)}
             disabled={currentPage === totalPages}
           >
             Next
-          </button>
+          </Button>
         </div>
-      )}
+      ) : null}
 
-      {isEditOpen && (
+      {createModal ? (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
-            <h2>Edit Category</h2>
-            <input
-              type="text"
-              value={editName}
-              onChange={(event) => handleEditNameChange(event.target.value)}
-            />
-            <input type="text" value={editSlug} disabled />
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>New Category</span>
+                <h2>Create Category</h2>
+              </div>
+            </div>
+
+            <div className={styles.formGrid}>
+              <label>
+                <span>Name</span>
+                <input
+                  type="text"
+                  placeholder="Category name"
+                  value={name}
+                  onChange={(event) => handleNameChange(event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Slug</span>
+                <input type="text" value={slug} disabled />
+              </label>
+            </div>
+
             <div className={styles.modalActions}>
-              <button
-                className={styles.cancelBtn}
-                onClick={() => setIsEditOpen(false)}
-              >
+              <Button variant="secondary" onClick={() => setCreateModal(false)}>
                 Cancel
-              </button>
-              <button className={styles.saveBtn} onClick={() => void handleEditSubmit()}>
-                Save
-              </button>
+              </Button>
+              <Button variant="primary" onClick={() => void handleAdd()} disabled={!name.trim()}>
+                Save Category
+              </Button>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
+
+      {isEditOpen ? (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Update Category</span>
+                <h2>Edit Category</h2>
+              </div>
+            </div>
+
+            <div className={styles.formGrid}>
+              <label>
+                <span>Name</span>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(event) => handleEditNameChange(event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Slug</span>
+                <input type="text" value={editSlug} disabled />
+              </label>
+            </div>
+
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setIsEditOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => void handleEditSubmit()}
+                disabled={!editName.trim()}
+              >
+                Save Changes
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {deleteCategory ? (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Delete Category</span>
+                <h2>Hapus &quot;{deleteCategory.name}&quot;?</h2>
+              </div>
+            </div>
+
+            <p className={styles.modalCopy}>
+              Category akan dihapus dari struktur taxonomy. Tindakan ini tidak bisa
+              dibatalkan.
+            </p>
+
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setDeleteCategory(null)}>
+                Cancel
+              </Button>
+              <Button variant="danger" onClick={() => void handleDelete()}>
+                Delete Category
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {successMessage ? <div className={styles.successPopup}>{successMessage}</div> : null}
+      {errorMessage ? (
+        <Toast type="error" message={errorMessage} onClose={() => setErrorMessage("")} />
+      ) : null}
     </div>
   );
 }

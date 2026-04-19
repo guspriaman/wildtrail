@@ -1,29 +1,34 @@
-"use client";
+import TagsIndexClient from "./TagsIndexClient";
+import { buildMetadata, collectionPageJsonLd } from "@/src/lib/seo";
+import { getPublishedPosts } from "@/src/lib/public-content";
 
-import { useEffect, useState } from "react";
-import CategoryPostList from "@/src/components/post/CategoryPostList";
-import type { PostWithMetrics } from "@/src/types/content";
+const pageTitle = "Tags Index";
+const pageDescription =
+  "Masuk ke semua artikel WildTrail lewat tag, lokasi, musim, dan topik yang paling relevan dengan perjalananmu.";
 
-export default function TagIndexPage() {
-  const [posts, setPosts] = useState<PostWithMetrics[]>([]);
-  const [loading, setLoading] = useState(true);
+export const metadata = buildMetadata({
+  title: pageTitle,
+  description: pageDescription,
+  path: "/tags",
+  keywords: ["travel tags", "topic index", "wildtrail tags"],
+});
 
-  useEffect(() => {
-    fetch("/api/posts/published", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data: PostWithMetrics[]) =>
-        setPosts(Array.isArray(data) ? data : [])
-      )
-      .finally(() => setLoading(false));
-  }, []);
+export default async function TagsPage() {
+  const posts = await getPublishedPosts();
 
-  if (loading) {
-    return <p style={{ textAlign: "center" }}>Loading posts...</p>;
-  }
+  const tagsJsonLd = collectionPageJsonLd({
+    title: pageTitle,
+    description: pageDescription,
+    path: "/tags",
+  });
 
   return (
-    <main style={{ padding: "40px 0" }}>
-      <CategoryPostList posts={posts} />
-    </main>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tagsJsonLd) }}
+      />
+      <TagsIndexClient posts={posts} />
+    </>
   );
 }

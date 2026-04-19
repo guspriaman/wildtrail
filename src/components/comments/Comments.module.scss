@@ -1,51 +1,76 @@
-/* =====================
-COMMENT FORM
-===================== */
 .commentForm {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+
+  .formIntro {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .kicker {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #2a8f68;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.14rem;
+    font-weight: 400;
+    color: #1a1519;
+  }
+
+  .guidance {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #5d695f;
+  }
 
   input,
   textarea {
     width: 100%;
-    padding: 12px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    font-size: 14px;
-    font-family: "Inter", sans-serif;
-    transition: border 0.2s ease;
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    border: 1px solid rgba(28, 90, 65, 0.12);
+    font-size: 0.94rem;
+    font-family: "Poppins", sans-serif;
+    background: rgba(254, 255, 255, 0.9);
 
     &:focus {
       outline: none;
-      border-color: #0f3d3a;
+      border-color: #1c5a41;
     }
   }
 
   textarea {
-    min-height: 120px;
+    min-height: 140px;
     resize: vertical;
   }
 
   button {
-    background: transparent;
-    border: 1px solid #0f3d3a;
-    color: #0f3d3a;
-    padding: 12px 16px;
-    font-weight: 600;
-    border-radius: 8px;
+    background: #1c5a41;
+    border: 1px solid #1c5a41;
+    color: #feffff;
+    min-height: 46px;
+    padding: 0 1.15rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 0.84rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
 
     &:hover:not(:disabled) {
-      background: #0f3d3a;
-      color: #e6d8a3;
-      border-color: #0f3d3a;
+      background: #164432;
+      border-color: #164432;
     }
 
     &:disabled {
@@ -55,39 +80,51 @@ COMMENT FORM
   }
 }
 
-/* =====================
-COMMENT LIST
-===================== */
 .commentList {
-  margin-top: 30px;
+  margin-top: 2.2rem;
+
+  .listHeader {
+    display: grid;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .kicker {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #2a8f68;
+  }
 
   h3 {
-    font-size: 1.25rem;
-    margin-bottom: 16px;
-    font-weight: 600;
-    color: #0f3d3a;
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 400;
+    color: #1a1519;
   }
 
   .noComment {
-    padding: 10px 0;
-    color: #555;
-    font-style: italic;
+    padding: 0.6rem 0 0.2rem;
+    color: #667467;
+    font-style: normal;
+    line-height: 1.7;
   }
 
   .commentItem {
     display: flex;
-    gap: 15px;
-    padding: 12px 0;
-    border-bottom: 1px solid #eee;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(28, 90, 65, 0.08);
   }
 
   .avatar {
     width: 45px;
     height: 45px;
     border-radius: 50%;
-    font-size: 16px;
-    font-weight: bold;
-    color: #e6d8a3;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: #feffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -98,29 +135,26 @@ COMMENT LIST
     flex: 1;
 
     .commentName {
-      font-size: 14px;
+      font-size: 0.92rem;
       margin: 0 0 4px;
-      font-weight: 600;
-      color: #0f3d3a;
+      font-weight: 400;
+      color: #1a1519;
     }
 
     .commentText {
       margin: 4px 0;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #333;
+      font-size: 0.92rem;
+      line-height: 1.72;
+      color: #475548;
     }
 
     .commentDate {
-      font-size: 12px;
-      color: #6b7280;
+      font-size: 0.76rem;
+      color: #71806f;
     }
   }
 }
 
-/* =====================
-POPUP NOTIFIKASI
-===================== */
 .popup {
   position: fixed;
   top: 20px;
@@ -130,7 +164,6 @@ POPUP NOTIFIKASI
   font-size: 14px;
   color: white;
   z-index: 9999;
-  animation: fadeIn 0.3s ease;
 }
 
 .success {
@@ -141,41 +174,30 @@ POPUP NOTIFIKASI
   background: #c70000;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* =====================
-MOBILE RESPONSIVE
-===================== */
 @media (max-width: 640px) {
+  .commentForm h3 {
+    font-size: 1.02rem;
+  }
+
   .commentForm input,
   .commentForm textarea {
-    font-size: 13px;
-    padding: 10px;
+    font-size: 0.88rem;
+    padding: 0.8rem 0.9rem;
   }
 
   .commentForm button {
-    font-size: 13px;
-    padding: 10px;
+    font-size: 0.8rem;
   }
 
   .commentList .commentName {
-    font-size: 13px;
+    font-size: 0.88rem;
   }
 
   .commentList .commentText {
-    font-size: 12px;
+    font-size: 0.86rem;
   }
 
   .commentList h3 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
 }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import styles from "./EditPage.module.scss";
 import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
 import type { HomepageRecord, MediaLibraryItem, PostStatus } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";
@@ -13,6 +14,7 @@ export default function EditHomepagePage() {
   const router = useRouter();
   const params = useParams<{ id: string | string[] }>();
   const homepageId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const [title, setTitle] = useState("");
   const [titleLink, setTitleLink] = useState("");
@@ -95,7 +97,7 @@ export default function EditHomepagePage() {
           });
         }
       } catch {
-        alert("Gagal memuat data homepage");
+        setToast({ type: "error", message: "Gagal memuat data homepage" });
       } finally {
         if (active) {
           setLoading(false);
@@ -112,17 +114,17 @@ export default function EditHomepagePage() {
 
   async function handleSubmit(targetStatus: PostStatus) {
     if (!title || !titleLink || !description) {
-      alert("Title, Title Link, dan Description wajib diisi");
+      setToast({ type: "error", message: "Title, Title Link, dan Description wajib diisi." });
       return;
     }
 
     if (targetStatus === "scheduled" && !publishAt) {
-      alert("Tanggal publish wajib diisi");
+      setToast({ type: "error", message: "Tanggal publish wajib diisi." });
       return;
     }
 
     if (!homepageId) {
-      alert("ID homepage tidak ditemukan");
+      setToast({ type: "error", message: "ID homepage tidak ditemukan." });
       return;
     }
 
@@ -147,13 +149,14 @@ export default function EditHomepagePage() {
 
       if (!res.ok) {
         const err: ApiErrorResponse = await res.json();
-        alert(err.error || "Gagal update homepage");
+        setToast({ type: "error", message: err.error || "Gagal update homepage" });
         return;
       }
 
-      router.push("/admin/homepages");
+      setToast({ type: "success", message: "Homepage berhasil diperbarui." });
+      window.setTimeout(() => router.push("/admin/homepages"), 700);
     } catch {
-      alert("Terjadi kesalahan server");
+      setToast({ type: "error", message: "Terjadi kesalahan server" });
     } finally {
       setSubmitting(false);
     }
@@ -164,10 +167,22 @@ export default function EditHomepagePage() {
   return (
     <div className={styles.formContainer}>
       <div className={styles.pageHeader}>
-        <h1>Edit Homepage</h1>
-        <p className={styles.pageIntro}>
-          Perbarui section hero homepage dengan layout editor yang lebih rapi.
-        </p>
+        <div className={styles.pageHeaderContent}>
+          <div>
+            <h1>Edit Homepage</h1>
+            <p className={styles.pageIntro}>
+              Perbarui section hero homepage dengan layout editor yang lebih rapi.
+            </p>
+          </div>
+          <div className={styles.pageQuickActions}>
+            <Button type="button" variant="secondary" size="sm" disabled={submitting} onClick={() => handleSubmit("draft")}>
+              Save Draft
+            </Button>
+            <Button type="button" variant="primary" size="sm" disabled={submitting} onClick={() => handleSubmit("published")}>
+              Update & Publish
+            </Button>
+          </div>
+        </div>
       </div>
 
       <div className={styles.editorLayout}>
@@ -204,6 +219,13 @@ export default function EditHomepagePage() {
             <div className={styles.sidebarSectionHeader}>
               <h3>Publish</h3>
             </div>
+            <div className={styles.publishSummary}>
+              <span className={styles.summaryLabel}>Current Status</span>
+              <div className={styles.summaryPills}>
+                <span className={styles.statusPill}>{status}</span>
+                <span className={styles.statusPill}>{featuredPreview || backgroundPreview ? "Has media" : "Draft media"}</span>
+              </div>
+            </div>
             <div className={styles.publishBox}>
               <label>Status</label>
               <select
@@ -222,6 +244,11 @@ export default function EditHomepagePage() {
                   onChange={(event) => setPublishAt(event.target.value)}
                 />
               )}
+
+              <div className={styles.publishMeta}>
+                <div><span>Publish time</span><strong>{publishAt || "Immediately"}</strong></div>
+                <div><span>Assets</span><strong>{featuredPreview || backgroundPreview ? "Ready" : "Waiting"}</strong></div>
+              </div>
 
               <div className={styles.formActions}>
                 <Button
@@ -269,7 +296,7 @@ export default function EditHomepagePage() {
                   Remove Image
                 </Button>
               )}
-              {featuredPreview && (
+              {featuredPreview ? (
                 <div className={styles.previewWrapper}>
                   <img
                     src={featuredPreview}
@@ -277,7 +304,13 @@ export default function EditHomepagePage() {
                     className={styles.previewImage}
                   />
                 </div>
+              ) : (
+                <div className={styles.imagePlaceholder}>Belum ada featured image dipilih.</div>
               )}
+              <div className={styles.imageMeta}>
+                <div><span>Source</span><strong>{featuredImage ? "Gallery" : "None"}</strong></div>
+                <div><span>State</span><strong>{featuredPreview ? "Ready" : "Waiting"}</strong></div>
+              </div>
             </div>
           </section>
 
@@ -303,7 +336,7 @@ export default function EditHomepagePage() {
                   Remove Image
                 </Button>
               )}
-              {backgroundPreview && (
+              {backgroundPreview ? (
                 <div className={styles.previewWrapper}>
                   <img
                     src={backgroundPreview}
@@ -311,7 +344,13 @@ export default function EditHomepagePage() {
                     className={styles.previewImage}
                   />
                 </div>
+              ) : (
+                <div className={styles.imagePlaceholder}>Belum ada background image dipilih.</div>
               )}
+              <div className={styles.imageMeta}>
+                <div><span>Source</span><strong>{backgroundImage ? "Gallery" : "None"}</strong></div>
+                <div><span>State</span><strong>{backgroundPreview ? "Ready" : "Waiting"}</strong></div>
+              </div>
             </div>
           </section>
 
@@ -378,6 +417,14 @@ export default function EditHomepagePage() {
           </div>
         </div>
       )}
+
+      {toast ? (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }

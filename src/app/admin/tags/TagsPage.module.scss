@@ -1,76 +1,185 @@
 @use "../../../styles/admin-tools" as admin;
 
-.container {
+.wrapper {
   @include admin.page-shell(1.75rem, 24px);
+  width: 100%;
 }
 
-.title {
-  font-size: 1.6rem;
-  font-weight: 400;
-  margin-bottom: 1.4rem;
-  color: var(--text-dark);
-  letter-spacing: -0.03em;
-}
-
-.headerRow {
+.pageHeader {
   display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+
+  h1 {
+    margin: 0.2rem 0 0.35rem;
+    font-size: 1.6rem;
+    letter-spacing: -0.03em;
+    color: var(--text-dark);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
+  }
+}
+
+.eyebrow,
+.modalEyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lux-primary);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.statCard {
+  @include admin.panel(0.9rem, 18px);
+
+  span {
+    display: block;
+    color: var(--text-soft-dark);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+
+  strong {
+    color: var(--text-dark);
+    font-size: 1.45rem;
+    font-weight: 400;
+  }
+}
+
+.toolbar {
+  @include admin.panel(0.95rem, 18px);
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.25rem;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+
+  input {
+    @include admin.input-base(0.72rem 0.9rem, 14px);
+    min-width: 280px;
+    flex: 1;
+  }
 }
 
-.searchInput {
-  flex: 1;
-  @include admin.input-base(0.78rem 0.92rem, 14px);
+.filterTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+
+  button {
+    @include admin.button-outline(var(--lux-primary), 0.58rem 0.82rem);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    text-transform: capitalize;
+  }
 }
 
-.btnCreate {
-  @include admin.button-solid(0.78rem 1.15rem);
-  border-radius: 14px;
+.filterActive {
+  background: #2a8f68 !important;
+  border-color: #2a8f68 !important;
+  color: #feffff !important;
 }
 
 .tableWrapper {
   @include admin.table-shell;
-  border-radius: 20px;
 }
 
 .table {
   @include admin.table-base;
 }
 
-.btnEdit {
-  @include admin.button-outline(var(--lux-primary), 0.42rem 0.8rem);
-  margin-right: 0.45rem;
-  border-radius: 10px;
-}
+.primaryCell {
+  display: grid;
+  gap: 0.18rem;
 
-.btnDelete {
-  @include admin.button-danger(0.42rem 0.8rem);
-  border-radius: 10px;
-}
-
-.pagination {
-  margin-top: 1.4rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  button {
-    @include admin.button-outline(var(--lux-primary), 0.45rem 0.9rem);
-    border-radius: 10px;
-    font-size: 0.8rem;
+  strong {
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--text-dark);
   }
 
   span {
     color: var(--text-soft-dark);
-    font-size: 0.86rem;
+    font-size: 0.74rem;
   }
 }
 
-.empty {
+.slugCell {
+  color: var(--text-soft-dark);
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.typeBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.topic {
+  background: #dff3e6;
+  color: #1c5a41;
+}
+
+.location {
+  background: #eef7f1;
+  color: #2a8f68;
+}
+
+.season {
+  background: #f3f6f4;
+  color: #1a1519;
+}
+
+.actionCell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.iconButton {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.pagination {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.82rem;
+  }
+}
+
+.emptyState {
+  @include admin.panel(1.1rem, 18px);
   text-align: center;
-  padding: 2rem;
-  font-size: 0.88rem;
   color: var(--text-soft-dark);
 }
 
@@ -78,61 +187,85 @@
   @include admin.modal-overlay;
 }
 
-.modal,
-.editModal {
-  @include admin.modal-card(min(100%, 400px));
+.modal {
+  @include admin.modal-card(min(100%, 500px));
   color: var(--text-dark);
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
 
   h3 {
-    margin-bottom: 0.8rem;
-    color: var(--text-dark);
-    font-size: 1.02rem;
-  }
-
-  p {
-    font-size: 0.88rem;
-    margin-bottom: 1rem;
-    color: var(--text-soft-dark);
+    margin: 0.18rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 400;
   }
 }
 
-.editModal {
+.formGrid {
+  display: grid;
+  gap: 0.9rem;
+
+  label {
+    display: grid;
+    gap: 0.42rem;
+  }
+
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.78rem;
+  }
+
   input,
   select {
-    @include admin.input-base(0.74rem 0.9rem, 14px);
-    width: 100%;
-    margin-top: 0.65rem;
+    @include admin.input-base(0.74rem 0.92rem, 14px);
   }
 }
 
-.modalButtons {
+.modalCopy {
+  margin: 0;
+  color: var(--text-soft-dark);
+  line-height: 1.7;
+  font-size: 0.88rem;
+}
+
+.modalActions {
   display: flex;
   justify-content: flex-end;
-  gap: 0.7rem;
+  gap: 0.65rem;
   margin-top: 1.2rem;
-
-  button {
-    flex: 1;
-    border-radius: 12px;
-  }
-}
-
-.cancel {
-  @include admin.button-outline(var(--text-soft-light), 0.62rem 0.95rem);
-}
-
-.confirm {
-  @include admin.button-danger(0.62rem 0.95rem);
+  flex-wrap: wrap;
 }
 
 .successPopup {
   position: fixed;
   right: 24px;
   bottom: 24px;
-  padding: 0.75rem 1rem;
+  padding: 0.78rem 1rem;
   border-radius: 14px;
   border: 1px solid #5aaf76;
-  background: #dff3e6;
+  background: #f7fbf8;
   color: #1c5a41;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  z-index: 1100;
+}
+
+@media (max-width: 920px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toolbar,
+  .pageHeader,
+  .pagination {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .toolbar input {
+    min-width: 0;
+  }
 }

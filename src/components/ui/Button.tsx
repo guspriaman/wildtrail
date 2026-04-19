@@ -19,6 +19,8 @@ interface ButtonProps {
   size?: ButtonSize;
   disabled?: boolean;
   className?: string;
+  title?: string;
+  ariaLabel?: string;
 }
 
 export default function Button({
@@ -29,6 +31,8 @@ export default function Button({
   size = "md",
   disabled = false,
   className = "",
+  title,
+  ariaLabel,
 }: ButtonProps) {
   const classes = `
     ${styles.button}
@@ -43,6 +47,8 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       className={classes}
+      title={title}
+      aria-label={ariaLabel}
     >
       {children}
     </button>

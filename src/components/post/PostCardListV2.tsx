@@ -22,10 +22,6 @@ function excerpt(html = "", limit = 150): string {
   return text.length > limit ? `${text.slice(0, limit)}...` : text;
 }
 
-function slugify(text = ""): string {
-  return text.toLowerCase().trim().replace(/\s+/g, "-");
-}
-
 interface PostCardListV2Props {
   posts?: PostWithTagSummary[];
   categories?: Category[];
@@ -54,7 +50,7 @@ export default function PostCardListV2({
           className={selectedCategory === null ? styles.active : ""}
           onClick={() => setSelectedCategory(null)}
         >
-          All
+          All landscapes
         </button>
 
         <div className={styles.rightButtons}>
@@ -75,9 +71,10 @@ export default function PostCardListV2({
       <div className={styles.cardsWrapper}>
         {filtered.map((post) => {
           const imageSrc = resolveImage(post.featured_image);
-          const categorySlug = post.category_name
-            ? slugify(post.category_name)
-            : null;
+          const categorySlug = post.category_slug || null;
+          const summary = post.excerpt?.trim()
+            ? excerpt(post.excerpt, 150)
+            : excerpt(post.content || "", 150);
 
           return (
             <article
@@ -111,7 +108,8 @@ export default function PostCardListV2({
                 )}
 
                 <h3>{post.title}</h3>
-                <p>{excerpt(post.content || "")}</p>
+                <p>{summary}</p>
+                <span className={styles.readMore}>Follow this landscape</span>
               </div>
             </article>
           );

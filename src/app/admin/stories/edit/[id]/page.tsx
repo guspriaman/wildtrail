@@ -180,10 +180,22 @@ export default function EditStory() {
   return (
     <div className={styles.formContainer}>
       <div className={styles.pageHeader}>
-        <h1>Edit Story</h1>
-        <p className={styles.pageIntro}>
-          Perbarui source, kategori, dan status story dengan layout editor yang lebih fokus.
-        </p>
+        <div className={styles.pageHeaderContent}>
+          <div>
+            <h1>Edit Story</h1>
+            <p className={styles.pageIntro}>
+              Perbarui source, kategori, dan status story dengan layout editor yang lebih fokus.
+            </p>
+          </div>
+          <div className={styles.pageQuickActions}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => handleSave("draft")}>
+              Save Draft
+            </Button>
+            <Button type="button" variant="primary" size="sm" onClick={() => handleSave("published")}>
+              Update Story
+            </Button>
+          </div>
+        </div>
       </div>
 
       <div className={styles.editorLayout}>
@@ -241,7 +253,7 @@ export default function EditStory() {
                 <Button type="button" variant="outline" onClick={() => setGalleryOpen(true)}>
                   Change Media
                 </Button>
-                {featuredMedia && (
+                {featuredMedia ? (
                   <div className={styles.preview}>
                     {featuredMedia.mime?.startsWith("video") ? (
                       <video src={featuredMedia.url} controls />
@@ -252,7 +264,13 @@ export default function EditStory() {
                       />
                     )}
                   </div>
+                ) : (
+                  <div className={styles.mediaPlaceholder}>Belum ada media story dipilih.</div>
                 )}
+                <div className={styles.mediaMeta}>
+                  <div><span>Type</span><strong>{featuredMedia?.mime?.startsWith("video") ? "Video" : featuredMedia ? "Image" : "None"}</strong></div>
+                  <div><span>Status</span><strong>{featuredMedia ? "Ready" : "Waiting"}</strong></div>
+                </div>
               </div>
             )}
 
@@ -274,6 +292,13 @@ export default function EditStory() {
             <div className={styles.sidebarSectionHeader}>
               <h3>Publish</h3>
             </div>
+            <div className={styles.publishSummary}>
+              <span className={styles.summaryLabel}>Current Status</span>
+              <div className={styles.summaryPills}>
+                <span className={styles.statusPill}>{status}</span>
+                <span className={styles.statusPill}>{storyType}</span>
+              </div>
+            </div>
             <div className={styles.publishBox}>
               <label>Status</label>
               <select
@@ -291,6 +316,10 @@ export default function EditStory() {
                   onChange={(event) => setPublishAt(event.target.value)}
                 />
               )}
+              <div className={styles.publishMeta}>
+                <div><span>Publish time</span><strong>{publishAt || "Immediately"}</strong></div>
+                <div><span>Source mode</span><strong>{storyType}</strong></div>
+              </div>
               <div className={styles.formActions}>
                 <Button type="button" variant="secondary" onClick={() => handleSave("draft")}>
                   Save Draft

@@ -1,7 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
+import { FiCopy, FiEdit2, FiTrash2 } from "react-icons/fi";
 import styles from "./GalleryPage.module.scss";
 import type { MediaLibraryItem } from "@/src/types/content";
 import type {
@@ -47,6 +50,18 @@ export default function GalleryAdminPage() {
     alt: "",
     url: "",
   });
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<MediaLibraryItem | null>(null);
+
+  function showSuccess(message: string) {
+    setSuccessMessage(message);
+    window.setTimeout(() => setSuccessMessage(""), 1800);
+  }
+
+  function showError(message: string) {
+    setErrorMessage(message);
+  }
 
   async function load(page = 1) {
     setLoading(true);
@@ -88,7 +103,7 @@ export default function GalleryAdminPage() {
 
   async function handleUpload(event: { preventDefault(): void }) {
     event.preventDefault();
-    if (!file) return alert("Pilih file dulu");
+    if (!file) return showError("Pilih file dulu.");
 
     const formData = new FormData();
     formData.append("file", file);
@@ -99,16 +114,15 @@ export default function GalleryAdminPage() {
     });
     const json: GalleryMutationResponse = await res.json();
     if (json.success) {
-      alert("Upload sukses");
+      showSuccess("Upload berhasil.");
       await load(1);
       setFile(null);
     } else {
-      alert("Upload gagal: " + (json.error || "unknown"));
+      showError(`Upload gagal: ${json.error || "unknown"}`);
     }
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Hapus media ini?")) return;
     const res = await fetch("/api/gallery/delete", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -117,8 +131,10 @@ export default function GalleryAdminPage() {
     const json: GalleryMutationResponse = await res.json();
     if (json.success) {
       await load(pageInfo.page);
+      setDeleteTarget(null);
+      showSuccess("Asset berhasil dihapus.");
     } else {
-      alert("Gagal hapus");
+      showError("Gagal hapus");
     }
   }
 
@@ -135,7 +151,7 @@ export default function GalleryAdminPage() {
     if (!selected) return;
 
     if (!editMeta.url.startsWith("/")) {
-      alert("URL harus relative (contoh: /uploads/image.jpg)");
+      showError("URL harus relative (contoh: /uploads/image.jpg)");
       return;
     }
 
@@ -153,11 +169,11 @@ export default function GalleryAdminPage() {
     const json: GalleryMutationResponse = await res.json();
 
     if (json.success) {
-      alert("Metadata disimpan");
+      showSuccess("Metadata berhasil disimpan.");
       setSelected(null);
       await load(pageInfo.page);
     } else {
-      alert("Gagal simpan");
+      showError("Gagal simpan");
     }
   }
 
@@ -167,15 +183,49 @@ export default function GalleryAdminPage() {
       : window.location.origin + url;
 
     await navigator.clipboard.writeText(finalUrl);
-    alert("URL disalin");
+    showSuccess("URL berhasil disalin.");
   }
+
+  const stats = useMemo(
+    () => [
+      { label: "Assets", value: pageInfo.total },
+      {
+        label: "Images",
+        value: items.filter((item) => item.mime.startsWith("image/")).length,
+      },
+      {
+        label: "Videos",
+        value: items.filter((item) => item.mime.startsWith("video/")).length,
+      },
+    ],
+    [items, pageInfo.total]
+  );
 
   return (
     <div className={styles.wrapper}>
-      <h1 className={styles.heading}>Media Library</h1>
+      <div className={styles.pageHeader}>
+        <div>
+          <span className={styles.eyebrow}>Media</span>
+          <h1 className={styles.heading}>Media Library</h1>
+          <p>Kelola asset visual, metadata, dan URL media untuk seluruh konten.</p>
+        </div>
+
+        <Button variant="secondary" onClick={() => void load(pageInfo.page)}>
+          Refresh
+        </Button>
+      </div>
+
+      <div className={styles.statsGrid}>
+        {stats.map((item) => (
+          <div key={item.label} className={styles.statCard}>
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+          </div>
+        ))}
+      </div>
 
       <div className={styles.controls}>
-        <div>
+        <div className={styles.searchBlock}>
           <input
             placeholder="Search filename / title / alt"
             value={q}
@@ -186,7 +236,9 @@ export default function GalleryAdminPage() {
             <option value="image">Images</option>
             <option value="video">Videos</option>
           </select>
-          <button onClick={() => void load(1)}>Apply</button>
+          <Button variant="primary" onClick={() => void load(1)}>
+            Apply
+          </Button>
         </div>
 
         <form onSubmit={handleUpload} className={styles.uploadForm}>
@@ -194,12 +246,14 @@ export default function GalleryAdminPage() {
             type="file"
             onChange={(event) => setFile(event.target.files?.[0] || null)}
           />
-          <button type="submit">Upload</button>
+          <Button type="submit" variant="primary">
+            Upload
+          </Button>
         </form>
       </div>
 
       {loading ? (
-        <p>Loading...</p>
+        <div className={styles.emptyState}>Loading media library...</div>
       ) : (
         <div className={styles.grid}>
           {items.map((item) => (
@@ -220,11 +274,34 @@ export default function GalleryAdminPage() {
               )}
 
               <div className={styles.cardFooter}>
-                <div className={styles.filename}>{item.filename}</div>
                 <div className={styles.actions}>
-                  <button onClick={() => void copyUrl(item.url)}>Copy URL</button>
-                  <button onClick={() => openEdit(item)}>Edit</button>
-                  <button onClick={() => void handleDelete(item.id)}>Delete</button>
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    onClick={() => void copyUrl(item.url)}
+                    aria-label={`Copy URL ${item.filename}`}
+                    title="Copy URL"
+                  >
+                    <FiCopy />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.iconButton}
+                    onClick={() => openEdit(item)}
+                    aria-label={`Edit ${item.filename}`}
+                    title="Edit"
+                  >
+                    <FiEdit2 />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.dangerIconButton}
+                    onClick={() => setDeleteTarget(item)}
+                    aria-label={`Delete ${item.filename}`}
+                    title="Delete"
+                  >
+                    <FiTrash2 />
+                  </button>
                 </div>
               </div>
             </div>
@@ -233,21 +310,25 @@ export default function GalleryAdminPage() {
       )}
 
       <div className={styles.pagination}>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           disabled={pageInfo.page <= 1}
           onClick={() => void load(pageInfo.page - 1)}
         >
           Prev
-        </button>
+        </Button>
         <span>
-          {pageInfo.page} / {pageInfo.totalPages}
+          Page {pageInfo.page} / {pageInfo.totalPages}
         </span>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           disabled={pageInfo.page >= pageInfo.totalPages}
           onClick={() => void load(pageInfo.page + 1)}
         >
           Next
-        </button>
+        </Button>
       </div>
 
       {selected && (
@@ -262,21 +343,20 @@ export default function GalleryAdminPage() {
             </button>
 
             <div className={styles.modalBody}>
-              {selected.mime && selected.mime.startsWith("image/") ? (
-                <img
-                  src={selected.url}
-                  alt={selected.filename}
-                  style={{ maxWidth: "100%" }}
-                />
-              ) : (
-                <video
-                  src={selected.url}
-                  controls
-                  style={{ maxWidth: "100%" }}
-                />
-              )}
+              <div className={styles.modalPreview}>
+                {selected.mime && selected.mime.startsWith("image/") ? (
+                  <img src={selected.url} alt={selected.filename} />
+                ) : (
+                  <video src={selected.url} controls />
+                )}
+              </div>
 
               <div className={styles.metaForm}>
+                <div className={styles.metaSummary}>
+                  <strong>{selected.filename}</strong>
+                  <span>{selected.mime}</span>
+                </div>
+
                 <label>Title</label>
                 <input
                   value={editMeta.title}
@@ -328,6 +408,36 @@ export default function GalleryAdminPage() {
           </div>
         </div>
       )}
+
+      {deleteTarget ? (
+        <div className={styles.modal}>
+          <div className={`${styles.modalInner} ${styles.confirmPanel}`}>
+            <div className={styles.confirmHeader}>
+              <div>
+                <span className={styles.eyebrow}>Delete Asset</span>
+                <h2>Hapus &quot;{deleteTarget.filename}&quot;?</h2>
+              </div>
+            </div>
+            <p className={styles.confirmCopy}>
+              Asset media ini akan dihapus dari library dan tidak bisa dipulihkan
+              dari panel admin setelah tindakan dikonfirmasi.
+            </p>
+            <div className={styles.metaFormActions}>
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+                Cancel
+              </Button>
+              <Button variant="danger" onClick={() => void handleDelete(deleteTarget.id)}>
+                Delete Asset
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {successMessage ? <div className={styles.successPopup}>{successMessage}</div> : null}
+      {errorMessage ? (
+        <Toast type="error" message={errorMessage} onClose={() => setErrorMessage("")} />
+      ) : null}
     </div>
   );
 }

@@ -1,8 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
+import { FiEdit2, FiEye, FiHeart, FiMessageSquare, FiTrash2 } from "react-icons/fi";
 import styles from "./PostsPage.module.scss";
 import type {
   CommentRecord,
@@ -13,6 +16,7 @@ import type { ApiErrorResponse } from "@/src/types/api";
 
 type PostStatusBadge = "draft" | "published" | "scheduled";
 type LikesMap = Record<number, number>;
+type PostFilter = "all" | PostStatusBadge;
 type CommentStats = {
   total: number;
   pending: number;
@@ -47,6 +51,10 @@ export default function PostsPage() {
   const [activePost, setActivePost] = useState<PostWithTagSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<PostFilter>("all");
+  const [deleteTarget, setDeleteTarget] = useState<PostWithTagSummary | null>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const postsPerPage = 10;
 
@@ -82,7 +90,7 @@ export default function PostsPage() {
         setComments(Array.isArray(commentsData) ? commentsData : []);
         setLikesMap(likeMap);
       } catch (error) {
-        console.log("Error loading data:", error);
+        console.error("Error loading data:", error);
       } finally {
         if (active) {
           setLoading(false);
@@ -102,21 +110,17 @@ export default function PostsPage() {
 
     return {
       total: postComments.length,
-      pending: postComments.filter((comment) => comment.status === "pending")
-        .length,
+      pending: postComments.filter((comment) => comment.status === "pending").length,
       data: postComments,
     };
   }
 
   async function handleDelete(id: number) {
-    const yes = confirm("Yakin ingin menghapus post ini?");
-    if (!yes) return;
-
     try {
       const res = await fetch(`/api/posts/${id}`, { method: "DELETE" });
       if (!res.ok) {
         const err: ApiErrorResponse = await res.json();
-        alert("Gagal menghapus: " + err.error);
+        setToast({ type: "error", message: `Gagal menghapus: ${err.error}` });
         return;
       }
 
@@ -128,9 +132,10 @@ export default function PostsPage() {
         return next;
       });
       setActivePost((prev) => (prev?.id === id ? null : prev));
-      alert("Post berhasil dihapus");
+      setDeleteTarget(null);
+      setToast({ type: "success", message: "Post berhasil dihapus." });
     } catch {
-      alert("Terjadi kesalahan koneksi");
+      setToast({ type: "error", message: "Terjadi kesalahan koneksi" });
     }
   }
 
@@ -156,9 +161,42 @@ export default function PostsPage() {
     setComments((prev) => prev.filter((comment) => comment.id !== id));
   }
 
-  const totalPages = Math.ceil(posts.length / postsPerPage);
+  const filteredPosts = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+
+    return posts.filter((post) => {
+      const status = normalizeStatus(post);
+      const matchesFilter = filter === "all" ? true : status === filter;
+      const haystack =
+        `${post.title} ${post.slug || ""} ${post.category_name || ""} ${post.tags || ""}`.toLowerCase();
+      const matchesQuery = haystack.includes(trimmed);
+
+      return matchesFilter && matchesQuery;
+    });
+  }, [filter, posts, query]);
+
+  const stats = useMemo(
+    () => [
+      { label: "Total Posts", value: posts.length },
+      {
+        label: "Published",
+        value: posts.filter((post) => normalizeStatus(post) === "published").length,
+      },
+      {
+        label: "Drafts",
+        value: posts.filter((post) => normalizeStatus(post) === "draft").length,
+      },
+      {
+        label: "Pending Comments",
+        value: comments.filter((comment) => comment.status === "pending").length,
+      },
+    ],
+    [comments, posts]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / postsPerPage));
   const startIndex = (currentPage - 1) * postsPerPage;
-  const currentPosts = posts.slice(startIndex, startIndex + postsPerPage);
+  const currentPosts = filteredPosts.slice(startIndex, startIndex + postsPerPage);
 
   function goToPage(page: number) {
     if (page < 1 || page > totalPages) return;
@@ -166,16 +204,58 @@ export default function PostsPage() {
   }
 
   if (loading) {
-    return <p className={styles.loading}>Loading...</p>;
+    return <div className={styles.emptyState}>Loading posts...</div>;
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.headerRow}>
-        <h1>Posts</h1>
-        <Link href="/admin/posts/create">
-          <button className={styles.createBtn}>+ Create New Post</button>
+    <div className={styles.wrapper}>
+      <div className={styles.pageHeader}>
+        <div>
+          <span className={styles.eyebrow}>Publishing</span>
+          <h1>Posts</h1>
+          <p>Kelola artikel, status publish, engagement, dan moderasi komentar.</p>
+        </div>
+
+        <Link href="/admin/posts/create" className={styles.createBtn}>
+          Create New Post
         </Link>
+      </div>
+
+      <div className={styles.statsGrid}>
+        {stats.map((item) => (
+          <div key={item.label} className={styles.statCard}>
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.toolbar}>
+        <input
+          type="text"
+          placeholder="Cari title, slug, kategori, atau tags"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setCurrentPage(1);
+          }}
+        />
+
+        <div className={styles.filterTabs}>
+          {(["all", "published", "draft", "scheduled"] as PostFilter[]).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={filter === item ? styles.filterActive : ""}
+              onClick={() => {
+                setFilter(item);
+                setCurrentPage(1);
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={styles.tableWrapper}>
@@ -183,16 +263,14 @@ export default function PostsPage() {
           <thead>
             <tr>
               <th>No</th>
-              <th>Image</th>
-              <th>Title</th>
-              <th>Category</th>
-              <th>Tags</th>
+              <th>Preview</th>
+              <th>Post</th>
               <th>Status</th>
-              <th>Publish At</th>
-              <th>Date</th>
+              <th>Schedule</th>
+              <th>Updated</th>
               <th>Comments</th>
-              <th className={styles.center}>Likes</th>
-              <th style={{ width: "150px" }}>Actions</th>
+              <th>Likes</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -205,7 +283,6 @@ export default function PostsPage() {
                 return (
                   <tr key={post.id}>
                     <td>{startIndex + index + 1}</td>
-
                     <td>
                       {post.featured_image ? (
                         <img
@@ -214,59 +291,78 @@ export default function PostsPage() {
                           className={styles.thumb}
                         />
                       ) : (
-                        <span className={styles.noImage}>No Image</span>
+                        <span className={styles.noImage}>No image</span>
                       )}
                     </td>
-
-                    <td>{post.title}</td>
-                    <td>{post.category_name || "-"}</td>
-                    <td>{post.tags || "-"}</td>
+                    <td>
+                      <div className={styles.primaryCell}>
+                        <strong>{post.title}</strong>
+                        <span>{post.category_name || "Uncategorized"}</span>
+                        <small>{post.tags || "No tags assigned"}</small>
+                      </div>
+                    </td>
                     <td>
                       <span className={`${styles.status} ${styles[status]}`}>
                         {status}
                       </span>
                     </td>
-
-                    <td>
-                      {status === "scheduled" ? formatDate(post.publish_at) : "-"}
-                    </td>
-
+                    <td>{status === "scheduled" ? formatDate(post.publish_at) : "-"}</td>
                     <td>
                       {post.updated_at && post.updated_at !== post.created_at
                         ? formatDate(post.updated_at)
                         : formatDate(post.created_at)}
                     </td>
-
                     <td>
                       <button
+                        type="button"
                         className={styles.commentBtn}
                         onClick={() => setActivePost(post)}
+                        aria-label={`Open comments for ${post.title}`}
+                        title="Comments"
                       >
-                        {commentStats.total} Comments
-                        {commentStats.pending > 0 && (
+                        <span className={styles.commentIconRow}>
+                          <FiMessageSquare />
+                          <strong>{commentStats.total}</strong>
+                        </span>
+                        {commentStats.pending > 0 ? (
                           <span className={styles.pendingBadge}>
-                            {commentStats.pending}
+                            {commentStats.pending} pending
                           </span>
-                        )}
+                        ) : null}
                       </button>
                     </td>
-
-                    <td className={styles.center}>{likesMap[post.id] || 0}</td>
-
+                    <td>
+                      <span className={styles.metricBadge} title="Likes">
+                        <FiHeart />
+                        <strong>{likesMap[post.id] || 0}</strong>
+                      </span>
+                    </td>
                     <td className={styles.actionCol}>
-                      <Link href={`/posts/${post.id}`} target="_blank">
-                        <button className={styles.viewBtn}>View</button>
-                      </Link>
-
-                      <Link href={`/admin/posts/edit/${post.id}`}>
-                        <button className={styles.editBtn}>Edit</button>
-                      </Link>
-
-                      <button
-                        className={styles.deleteBtn}
-                        onClick={() => handleDelete(post.id)}
+                      <Link
+                        href={`/posts/${post.id}`}
+                        target="_blank"
+                        className={styles.viewBtn}
+                        aria-label={`View ${post.title}`}
+                        title="View"
                       >
-                        Delete
+                        <FiEye />
+                      </Link>
+                      <Link
+                        href={`/admin/posts/edit/${post.id}`}
+                        className={styles.editBtn}
+                        aria-label={`Edit ${post.title}`}
+                        title="Edit"
+                      >
+                        <FiEdit2 />
+                      </Link>
+                      <button
+                        type="button"
+                        className={styles.deleteBtn}
+                        onClick={() => setDeleteTarget(post)}
+                        aria-label={`Delete ${post.title}`}
+                        title="Delete"
+                      >
+                        <FiTrash2 />
                       </button>
                     </td>
                   </tr>
@@ -274,8 +370,8 @@ export default function PostsPage() {
               })
             ) : (
               <tr>
-                <td colSpan={11} className={styles.emptyState}>
-                  Tidak ada post.
+                <td colSpan={9} className={styles.emptyState}>
+                  Tidak ada post yang cocok dengan filter ini.
                 </td>
               </tr>
             )}
@@ -283,80 +379,119 @@ export default function PostsPage() {
         </table>
       </div>
 
-      {activePost && (
+      {activePost ? (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
             <div className={styles.modalHeader}>
-              <h3>Comments: {activePost.title}</h3>
-              <button type="button" onClick={() => setActivePost(null)}>
-                x
-              </button>
+              <div>
+                <span className={styles.modalEyebrow}>Moderation Queue</span>
+                <h3>Comments for {activePost.title}</h3>
+              </div>
+
+              <Button variant="secondary" size="sm" onClick={() => setActivePost(null)}>
+                Close
+              </Button>
             </div>
 
             <div className={styles.modalBody}>
               {getCommentStats(activePost.id).data.length > 0 ? (
                 getCommentStats(activePost.id).data.map((comment) => (
                   <div key={comment.id} className={styles.commentItem}>
-                    <div>
+                    <div className={styles.commentMain}>
                       <strong>{comment.user_name}</strong>
+                      <span>{comment.user_email}</span>
                       <p>{comment.comment}</p>
                       <small>{formatDate(comment.created_at)}</small>
                     </div>
 
                     <div className={styles.commentActions}>
-                      {comment.status === "pending" && (
-                        <button
-                          className={styles.approveBtn}
+                      {comment.status === "pending" ? (
+                        <Button
+                          variant="primary"
+                          size="sm"
                           onClick={() => void moderateComment(comment.id, "approve")}
                         >
                           Approve
-                        </button>
-                      )}
+                        </Button>
+                      ) : null}
 
-                      <button
-                        className={styles.deleteBtn}
+                      <Button
+                        variant="danger"
+                        size="sm"
                         onClick={() => void moderateComment(comment.id, "delete")}
                       >
                         Delete
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))
               ) : (
-                <p>Tidak ada komentar.</p>
+                <div className={styles.emptyPanel}>Tidak ada komentar untuk post ini.</div>
               )}
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {totalPages > 1 && (
+      {deleteTarget ? (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Delete Post</span>
+                <h3>Hapus &quot;{deleteTarget.title}&quot;?</h3>
+              </div>
+            </div>
+            <p className={styles.modalCopy}>
+              Post akan dihapus permanen bersama relasi komentar dan data engagement
+              yang terkait di dashboard admin.
+            </p>
+            <div className={styles.commentActions}>
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => void handleDelete(deleteTarget.id)}
+              >
+                Delete Post
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {totalPages > 1 ? (
         <div className={styles.pagination}>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage === 1}
           >
             Prev
-          </button>
-
-          {Array.from({ length: totalPages }, (_, index) => (
-            <button
-              key={index + 1}
-              onClick={() => goToPage(index + 1)}
-              className={currentPage === index + 1 ? styles.activePage : ""}
-            >
-              {index + 1}
-            </button>
-          ))}
-
-          <button
+          </Button>
+          <span>
+            Page {currentPage} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => goToPage(currentPage + 1)}
             disabled={currentPage === totalPages}
           >
             Next
-          </button>
+          </Button>
         </div>
-      )}
+      ) : null}
+
+      {toast ? (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }

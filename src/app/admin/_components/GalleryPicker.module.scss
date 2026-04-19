@@ -63,7 +63,7 @@
   img,
   video {
     width: 100%;
-    height: 170px;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     background: var(--bg-soft);
   }
@@ -84,16 +84,25 @@
 
 .actions {
   display: flex;
+  justify-content: flex-end;
   gap: 0.6rem;
+  flex-wrap: wrap;
 }
 
 .actions button {
-  flex: 1;
   border-radius: 12px;
 }
 
 .secondary {
-  @include admin.button-outline(var(--text-soft-light), 0.68rem 0.85rem);
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  @include admin.button-outline(var(--text-soft-light), 0);
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
 }
 
 .pagination {

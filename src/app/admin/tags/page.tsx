@@ -1,37 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import styles from "./TagsPage.module.scss";
 import type { Tag, TagType } from "@/src/types/content";
-import type { ApiErrorResponse, PaginationMeta, TagsListResponse } from "@/src/types/api";
+import type { PaginationMeta, TagsListResponse } from "@/src/types/api";
+
+type TagFilter = "all" | TagType;
+
+const LIMIT = 10;
+
+const EMPTY_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: LIMIT,
+  total: 0,
+  totalPages: 1,
+};
 
 export default function TagsPage() {
   const [tags, setTags] = useState<Tag[]>([]);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<TagFilter>("all");
   const [page, setPage] = useState(1);
-  const [pagination, setPagination] = useState<PaginationMeta>({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 1,
-  });
+  const [pagination, setPagination] = useState<PaginationMeta>(EMPTY_PAGINATION);
   const [loading, setLoading] = useState(true);
+
+  const [createModal, setCreateModal] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newType, setNewType] = useState<TagType>("topic");
 
   const [editModal, setEditModal] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
   const [editType, setEditType] = useState<TagType>("topic");
 
-  const [createModal, setCreateModal] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [newType, setNewType] = useState<TagType>("topic");
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [deleteTag, setDeleteTag] = useState<Tag | null>(null);
 
-  const [showModal, setShowModal] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const limit = 10;
+  function showSuccess(message: string) {
+    setSuccessMessage(message);
+    window.setTimeout(() => setSuccessMessage(""), 1800);
+  }
+
+  function showError(message: string) {
+    setErrorMessage(message);
+  }
+
+  async function loadTags(currentPage = page, searchTerm = debouncedSearch) {
+    try {
+      setLoading(true);
+      const query = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(LIMIT),
+      });
+
+      if (searchTerm) query.append("search", searchTerm);
+
+      const res = await fetch(`/api/tags?${query.toString()}`);
+      const data: TagsListResponse = await res.json();
+
+      setTags(Array.isArray(data.data) ? data.data : []);
+      setPagination(data.pagination || EMPTY_PAGINATION);
+    } catch (error) {
+      console.error("Gagal memuat tags:", error);
+      setTags([]);
+      setPagination(EMPTY_PAGINATION);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   function openEdit(tag: Tag) {
     setEditId(tag.id);
@@ -40,54 +83,12 @@ export default function TagsPage() {
     setEditModal(true);
   }
 
-  async function loadTags(
-    currentPage = page,
-    searchTerm = debouncedSearch
-  ) {
-    try {
-      setLoading(true);
-      const query = new URLSearchParams({
-        page: String(currentPage),
-        limit: String(limit),
-      });
-      if (searchTerm) query.append("search", searchTerm);
-
-      const res = await fetch(`/api/tags?${query.toString()}`);
-      const data: TagsListResponse = await res.json();
-
-      setTags(Array.isArray(data.data) ? data.data : []);
-      setPagination(
-        data.pagination || { page: 1, limit, total: 0, totalPages: 1 }
-      );
-    } catch (error) {
-      console.error("Gagal memuat tags:", error);
-      setTags([]);
-    } finally {
-      setLoading(false);
-    }
+  function openDelete(tag: Tag) {
+    setDeleteTag(tag);
+    setDeleteModal(true);
   }
 
-  async function submitEdit() {
-    if (!editId) return;
-
-    const res = await fetch(`/api/tags/${editId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: editName,
-        type: editType,
-      }),
-    });
-
-    if (!res.ok) return alert("Gagal update");
-
-    setEditModal(false);
-    await loadTags();
-  }
-
-  async function handleCreate(event?: { preventDefault(): void }) {
-    event?.preventDefault();
-
+  async function handleCreate() {
     try {
       const res = await fetch("/api/tags", {
         method: "POST",
@@ -95,48 +96,68 @@ export default function TagsPage() {
         body: JSON.stringify({ name: newName, type: newType }),
       });
 
-      if (!res.ok) throw new Error("Gagal menambahkan tag");
+      if (!res.ok) {
+        throw new Error("Gagal menambahkan tag");
+      }
 
       setCreateModal(false);
       setNewName("");
       setNewType("topic");
-      await loadTags();
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 1500);
+      await loadTags(1, debouncedSearch);
+      setPage(1);
+      showSuccess("Tag baru berhasil ditambahkan.");
     } catch (error) {
       console.error(error);
-      alert("Terjadi kesalahan saat menambahkan tag.");
+      showError("Terjadi kesalahan saat menambahkan tag.");
     }
   }
 
-  async function confirmDelete() {
-    if (!deleteId) return;
+  async function handleEdit() {
+    if (!editId) return;
+
+    const res = await fetch(`/api/tags/${editId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: editName, type: editType }),
+    });
+
+    if (!res.ok) {
+      showError("Gagal update tag.");
+      return;
+    }
+
+    setEditModal(false);
+    await loadTags();
+    showSuccess("Tag berhasil diperbarui.");
+  }
+
+  async function handleDelete() {
+    if (!deleteTag) return;
 
     try {
-      const res = await fetch(`/api/tags/${deleteId}`, { method: "DELETE" });
+      const res = await fetch(`/api/tags/${deleteTag.id}`, { method: "DELETE" });
       if (!res.ok) {
-        alert("Gagal menghapus tag!");
-        setShowModal(false);
+        showError("Gagal menghapus tag.");
         return;
       }
-      setShowModal(false);
-      setShowSuccess(true);
+
+      setDeleteModal(false);
+      setDeleteTag(null);
       await loadTags();
-      setTimeout(() => setShowSuccess(false), 1500);
+      showSuccess("Tag berhasil dihapus.");
     } catch (error) {
       console.error(error);
-      alert("Terjadi kesalahan saat menghapus tag.");
-      setShowModal(false);
+      showError("Terjadi kesalahan saat menghapus tag.");
     }
   }
 
   useEffect(() => {
-    const handler = setTimeout(() => {
+    const handler = window.setTimeout(() => {
       setDebouncedSearch(search);
       setPage(1);
-    }, 500);
+    }, 400);
 
-    return () => clearTimeout(handler);
+    return () => window.clearTimeout(handler);
   }, [search]);
 
   useEffect(() => {
@@ -147,8 +168,9 @@ export default function TagsPage() {
         setLoading(true);
         const query = new URLSearchParams({
           page: String(page),
-          limit: String(limit),
+          limit: String(LIMIT),
         });
+
         if (debouncedSearch) query.append("search", debouncedSearch);
 
         const res = await fetch(`/api/tags?${query.toString()}`);
@@ -156,13 +178,12 @@ export default function TagsPage() {
 
         if (!active) return;
         setTags(Array.isArray(data.data) ? data.data : []);
-        setPagination(
-          data.pagination || { page: 1, limit, total: 0, totalPages: 1 }
-        );
+        setPagination(data.pagination || EMPTY_PAGINATION);
       } catch (error) {
         console.error("Gagal memuat tags:", error);
         if (!active) return;
         setTags([]);
+        setPagination(EMPTY_PAGINATION);
       } finally {
         if (active) {
           setLoading(false);
@@ -175,69 +196,127 @@ export default function TagsPage() {
     return () => {
       active = false;
     };
-  }, [page, debouncedSearch, limit]);
+  }, [page, debouncedSearch]);
+
+  const filteredTags = useMemo(() => {
+    return typeFilter === "all"
+      ? tags
+      : tags.filter((tag) => tag.type === typeFilter);
+  }, [tags, typeFilter]);
+
+  const stats = useMemo(
+    () => [
+      { label: "Visible Results", value: filteredTags.length },
+      { label: "Topic Tags", value: tags.filter((tag) => tag.type === "topic").length },
+      {
+        label: "Location Tags",
+        value: tags.filter((tag) => tag.type === "location").length,
+      },
+      { label: "Season Tags", value: tags.filter((tag) => tag.type === "season").length },
+    ],
+    [filteredTags.length, tags]
+  );
 
   return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>Daftar Tags</h1>
+    <div className={styles.wrapper}>
+      <div className={styles.pageHeader}>
+        <div>
+          <span className={styles.eyebrow}>Taxonomy</span>
+          <h1>Tags</h1>
+          <p>Kelola tag editorial untuk topik, lokasi, dan konteks musiman.</p>
+        </div>
 
-      <div className={styles.headerRow}>
+        <Button variant="primary" onClick={() => setCreateModal(true)}>
+          Add Tag
+        </Button>
+      </div>
+
+      <div className={styles.statsGrid}>
+        {stats.map((item) => (
+          <div key={item.label} className={styles.statCard}>
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.toolbar}>
         <input
           type="text"
-          placeholder="Search tags..."
+          placeholder="Cari nama tag..."
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className={styles.searchInput}
         />
 
-        <button
-          className={styles.btnCreate}
-          onClick={() => setCreateModal(true)}
-        >
-          + Tambah Tag
-        </button>
+        <div className={styles.filterTabs}>
+          {(["all", "topic", "location", "season"] as TagFilter[]).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={typeFilter === item ? styles.filterActive : ""}
+              onClick={() => setTypeFilter(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={styles.tableWrapper}>
         {loading ? (
-          <p className={styles.empty}>Memuat data...</p>
-        ) : tags.length === 0 ? (
-          <p className={styles.empty}>Tidak ada tag.</p>
+          <div className={styles.emptyState}>Memuat tag...</div>
+        ) : filteredTags.length === 0 ? (
+          <div className={styles.emptyState}>Tidak ada tag yang cocok.</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
                 <th>No</th>
                 <th>ID</th>
-                <th>Nama Tag</th>
-                <th>Tipe</th>
-                <th>Aksi</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Slug</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {tags.map((tag, index) => (
+              {filteredTags.map((tag, index) => (
                 <tr key={tag.id}>
-                  <td>{(page - 1) * limit + index + 1}</td>
-                  <td>{tag.id}</td>
-                  <td>{tag.name}</td>
-                  <td>{tag.type}</td>
+                  <td>{(page - 1) * LIMIT + index + 1}</td>
+                  <td>#{tag.id}</td>
                   <td>
-                    <button
+                    <div className={styles.primaryCell}>
+                      <strong>{tag.name}</strong>
+                      <span>Taxonomy asset</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`${styles.typeBadge} ${styles[tag.type]}`}>
+                      {tag.type}
+                    </span>
+                  </td>
+                  <td className={styles.slugCell}>{tag.slug}</td>
+                  <td className={styles.actionCell}>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => openEdit(tag)}
-                      className={styles.btnEdit}
+                      className={styles.iconButton}
+                      title="Edit"
+                      ariaLabel={`Edit ${tag.name}`}
                     >
-                      Edit
-                    </button>
-
-                    <button
-                      className={styles.btnDelete}
-                      onClick={() => {
-                        setDeleteId(tag.id);
-                        setShowModal(true);
-                      }}
+                      <FiEdit2 />
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => openDelete(tag)}
+                      className={styles.iconButton}
+                      title="Delete"
+                      ariaLabel={`Delete ${tag.name}`}
                     >
-                      Delete
-                    </button>
+                      <FiTrash2 />
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -247,114 +326,163 @@ export default function TagsPage() {
       </div>
 
       <div className={styles.pagination}>
-        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={page <= 1}
+          onClick={() => setPage((current) => current - 1)}
+        >
           Prev
-        </button>
+        </Button>
         <span>
           Page {pagination.page} / {pagination.totalPages}
         </span>
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           disabled={page >= pagination.totalPages}
-          onClick={() => setPage(page + 1)}
+          onClick={() => setPage((current) => current + 1)}
         >
           Next
-        </button>
+        </Button>
       </div>
 
-      {showModal && (
+      {createModal ? (
         <div className={styles.modalOverlay}>
           <div className={styles.modal}>
-            <h3>Hapus Tag?</h3>
-            <p>Data tidak bisa dikembalikan setelah dihapus.</p>
-            <div className={styles.modalButtons}>
-              <button
-                className={styles.cancel}
-                onClick={() => setShowModal(false)}
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>New Tag</span>
+                <h3>Create Tag</h3>
+              </div>
+            </div>
+
+            <div className={styles.formGrid}>
+              <label>
+                <span>Name</span>
+                <input
+                  type="text"
+                  placeholder="Masukkan nama tag"
+                  value={newName}
+                  onChange={(event) => setNewName(event.target.value)}
+                />
+              </label>
+
+              <label>
+                <span>Type</span>
+                <select
+                  value={newType}
+                  onChange={(event) => setNewType(event.target.value as TagType)}
+                >
+                  <option value="topic">Topic</option>
+                  <option value="location">Location</option>
+                  <option value="season">Season</option>
+                </select>
+              </label>
+            </div>
+
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setCreateModal(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => void handleCreate()}
+                disabled={!newName.trim()}
               >
-                Batal
-              </button>
-              <button className={styles.confirm} onClick={() => void confirmDelete()}>
-                Ya, Hapus
-              </button>
+                Save Tag
+              </Button>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {editModal && (
+      {editModal ? (
         <div className={styles.modalOverlay}>
-          <div className={styles.editModal}>
-            <h3>Edit Tag</h3>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Update Tag</span>
+                <h3>Edit Tag</h3>
+              </div>
+            </div>
 
-            <input
-              value={editName}
-              onChange={(event) => setEditName(event.target.value)}
-              placeholder="Nama tag"
-            />
+            <div className={styles.formGrid}>
+              <label>
+                <span>Name</span>
+                <input
+                  value={editName}
+                  onChange={(event) => setEditName(event.target.value)}
+                  placeholder="Nama tag"
+                />
+              </label>
 
-            <select
-              value={editType}
-              onChange={(event) => setEditType(event.target.value as TagType)}
-            >
-              <option value="topic">Topic</option>
-              <option value="location">Location</option>
-              <option value="season">Season</option>
-            </select>
+              <label>
+                <span>Type</span>
+                <select
+                  value={editType}
+                  onChange={(event) => setEditType(event.target.value as TagType)}
+                >
+                  <option value="topic">Topic</option>
+                  <option value="location">Location</option>
+                  <option value="season">Season</option>
+                </select>
+              </label>
+            </div>
 
-            <div className={styles.modalButtons}>
-              <button
-                className={styles.cancel}
-                onClick={() => setEditModal(false)}
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setEditModal(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => void handleEdit()}
+                disabled={!editName.trim()}
               >
-                Batal
-              </button>
-
-              <button className={styles.confirm} onClick={() => void submitEdit()}>
-                Update
-              </button>
+                Update Tag
+              </Button>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {createModal && (
+      {deleteModal && deleteTag ? (
         <div className={styles.modalOverlay}>
-          <div className={styles.editModal}>
-            <h3>Tambah Tag Baru</h3>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.modalEyebrow}>Delete Tag</span>
+                <h3>Hapus &quot;{deleteTag.name}&quot;?</h3>
+              </div>
+            </div>
 
-            <input
-              type="text"
-              placeholder="Masukkan nama tag"
-              value={newName}
-              onChange={(event) => setNewName(event.target.value)}
-            />
+            <p className={styles.modalCopy}>
+              Tag akan dihapus permanen dari taxonomy editor. Tindakan ini tidak bisa
+              dibatalkan.
+            </p>
 
-            <select
-              value={newType}
-              onChange={(event) => setNewType(event.target.value as TagType)}
-            >
-              <option value="topic">Topic</option>
-              <option value="location">Location</option>
-              <option value="season">Season</option>
-            </select>
-
-            <div className={styles.modalButtons}>
-              <button
-                className={styles.cancel}
-                onClick={() => setCreateModal(false)}
+            <div className={styles.modalActions}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setDeleteModal(false);
+                  setDeleteTag(null);
+                }}
               >
-                Batal
-              </button>
-
-              <button className={styles.confirm} onClick={() => void handleCreate()}>
-                Tambah Tag
-              </button>
+                Cancel
+              </Button>
+              <Button variant="danger" onClick={() => void handleDelete()}>
+                Delete Tag
+              </Button>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
 
-      {showSuccess && <div className={styles.successPopup}>Berhasil!</div>}
+      {successMessage ? <div className={styles.successPopup}>{successMessage}</div> : null}
+      {errorMessage ? (
+        <Toast type="error" message={errorMessage} onClose={() => setErrorMessage("")} />
+      ) : null}
     </div>
   );
 }

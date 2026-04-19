@@ -1,39 +1,38 @@
 .mainLayout {
   width: 100%;
-  max-width: 1320px;
+  max-width: var(--site-shell-max);
   margin: 0 auto;
-  padding: 0 1.25rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 2.5rem;
+  padding: 0 var(--site-shell-gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
+  align-items: start;
+  gap: 2rem;
 
-  @media (max-width: 900px) {
-    flex-direction: column;
-    gap: 2rem;
-    padding: 0 1rem;
+  @media (max-width: 980px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 0 var(--site-shell-gutter-mobile);
   }
+}
+
+.leftContent,
+.rightSidebar {
+  min-width: 0;
 }
 
 .leftContent {
-  width: 70%;
-
-  @media (max-width: 900px) {
-    width: 100%;
-  }
+  background: #f8faf8;
+  border: 1px solid rgba(28, 90, 65, 0.08);
+  border-radius: 28px;
+  padding: 8px;
 }
 
 .rightSidebar {
-  width: 25%;
   position: sticky;
   top: 100px;
-  padding-top: 1rem;
 
-  @media (max-width: 900px) {
-    width: 100%;
+  @media (max-width: 980px) {
     position: relative;
     top: 0;
-    padding-top: 0;
-    border-top: 1px solid rgba(28, 90, 65, 0.1);
   }
 }

@@ -6,8 +6,11 @@ import Link from "next/link";
 import styles from "./HomepageContent.module.scss";
 import type { HomepageRecord } from "@/src/types/content";
 
-export default function HomepageContent() {
-  const [items, setItems] = useState<HomepageRecord[]>([]);
+interface HomepageContentProps {
+  items: HomepageRecord[];
+}
+
+export default function HomepageContent({ items }: HomepageContentProps) {
   const [active, setActive] = useState(0);
 
   const nextSlide = () => {
@@ -17,28 +20,6 @@ export default function HomepageContent() {
   const prevSlide = () => {
     setActive((prev) => (prev - 1 + items.length) % items.length);
   };
-
-  useEffect(() => {
-    let mounted = true;
-
-    async function load() {
-      try {
-        const res = await fetch("/api/homepages/published");
-        const data = (await res.json()) as HomepageRecord[];
-        if (mounted) {
-          setItems(Array.isArray(data) ? data : []);
-        }
-      } catch (error) {
-        console.error("Gagal load homepage slider", error);
-      }
-    }
-
-    void load();
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (items.length <= 1) {
@@ -72,8 +53,10 @@ export default function HomepageContent() {
               <div className={styles.container}>
                 <div className={styles.inner}>
                   <div className={styles.text}>
+                    <span className={styles.kicker}>Nature Journal</span>
                     <h1 className={styles.title}>{item.title}</h1>
                     <p className={styles.description}>{item.description}</p>
+                    <span className={styles.cta}>Open story lane</span>
                   </div>
 
                   {item.featured_image && (

@@ -1,147 +1,70 @@
-$post-radius: 14px;
-$primary: #427a76;
-$primary-dark: #35635f;
-$text-main: #111827;
-$text-muted: #6b7280;
+@use "../../styles/post-card-tools" as card;
 
 .postList {
-  width: 100%;
-  padding: 40px 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-  font-family: "Open Sans", sans-serif;
-  color: $text-main;
+  @include card.section-shell(28px, 0);
 
-  /* CATEGORY FILTER */
   .categoryButtons {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    margin-bottom: 30px;
-
-    button {
-      padding: 8px 18px;
-      border: 1px solid $primary;
-      border-radius: 6px;
-      background: #fff;
-      color: $primary;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-
-      &.active,
-      &:hover {
-        background: $primary;
-        color: #fff;
-      }
-    }
+    @include card.filter-bar;
 
     .rightButtons {
       display: flex;
-      gap: 12px;
-      margin-top: 10px;
+      gap: 0.65rem;
+      flex-wrap: wrap;
     }
   }
 
-  /* CARDS GRID */
   .cardsWrapper {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
+    @include card.card-grid(280px, 22px);
 
     .card {
-      display: flex;
-      flex-direction: column;
-      border-radius: $post-radius;
-      overflow: hidden;
-      background: #fff;
-      border: 1px solid $primary;
-      cursor: pointer;
-      transition: transform 0.2s;
-      min-height: 380px; // Tinggi minimal agar konsisten
+      @include card.editorial-card;
+      min-height: 100%;
 
-      &:hover {
-        transform: translateY(-2px);
+      &:hover .readMore::after {
+        width: 24px;
       }
 
       .imageWrapper {
-        position: relative;
-        width: 100%;
-        height: 180px;
-        background: #f3f4f6;
-
-        .image {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
+        @include card.card-image(4 / 3);
       }
 
       .content {
-        display: flex;
-        flex-direction: column;
-        flex: 1; // agar isi menyesuaikan card
-        padding: 15px;
+        @include card.card-content(18px);
 
         .category {
-          display: inline-block;
-          font-size: 11px;
-          font-weight: 600;
-          text-transform: uppercase;
-          color: $primary;
-          margin-bottom: 6px;
-          text-decoration: none;
+          @include card.card-category;
         }
 
-        .title {
-          font-size: 1.1rem;
-          font-weight: 600;
-          margin-bottom: 8px;
-          color: $text-main;
+        h3 {
+          @include card.card-title(1.06rem);
         }
 
-        .meta {
-          display: flex;
-          gap: 12px;
-          font-size: 11px;
-          color: $text-muted;
-          margin-bottom: 8px;
+        p {
+          @include card.card-description(3);
         }
 
-        .description {
-          font-size: 0.9rem;
-          color: $text-muted;
-          line-height: 1.5;
-          display: -webkit-box;
-          -webkit-line-clamp: 3; // maksimal 3 baris
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-          margin-bottom: 12px;
-          flex-grow: 1; // agar menekan tombol ke bawah
-        }
-
-        .button {
-          font-size: 0.9rem;
-          font-weight: 600;
-          color: $primary;
-          margin-top: auto; // tombol selalu di bawah
+        .readMore {
+          @include card.card-cta;
         }
       }
     }
   }
 
-  /* EMPTY STATE */
   .empty {
-    text-align: center;
-    color: $text-muted;
-    font-size: 1rem;
-    padding: 60px 0;
+    @include card.empty-state;
   }
 }
 
-/* RESPONSIVE */
 @media (max-width: 768px) {
-  .cardsWrapper {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  .postList {
+    .cardsWrapper {
+      grid-template-columns: 1fr;
+    }
+
+    .categoryButtons {
+      .rightButtons {
+        width: 100%;
+      }
+    }
   }
 }

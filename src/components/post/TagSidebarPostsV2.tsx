@@ -14,6 +14,8 @@ type SidebarPost = PostWithTagSummary & {
 
 interface TagSidebarPostsProps {
   apiEndpoint?: string;
+  initialTags?: Tag[];
+  initialPosts?: SidebarPost[];
 }
 
 function resolveImage(src = ""): string {
@@ -26,10 +28,6 @@ function stripHtml(html = ""): string {
   return html.replace(/<[^>]*>/g, "");
 }
 
-function slugify(text = ""): string {
-  return text.toLowerCase().trim().replace(/\s+/g, "-");
-}
-
 function excerpt(html = "", limit = 120): string {
   const text = stripHtml(html);
   return text.length > limit ? `${text.slice(0, limit)}...` : text;
@@ -37,15 +35,17 @@ function excerpt(html = "", limit = 120): string {
 
 export default function TagSidebarPosts({
   apiEndpoint = "/api",
+  initialTags = [],
+  initialPosts = [],
 }: TagSidebarPostsProps) {
   const router = useRouter();
 
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [posts, setPosts] = useState<SidebarPost[]>([]);
+  const [tags, setTags] = useState<Tag[]>(initialTags);
+  const [posts, setPosts] = useState<SidebarPost[]>(initialPosts);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [searchTag, setSearchTag] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialPosts.length === 0);
   const [page, setPage] = useState(1);
   const perPage = 6;
 
@@ -53,6 +53,11 @@ export default function TagSidebarPosts({
     let active = true;
 
     async function initialLoad() {
+      if (initialTags.length && initialPosts.length) {
+        setLoading(false);
+        return;
+      }
+
       const [tagsRes, postsRes] = await Promise.all([
         fetch(`${apiEndpoint}/tags`),
         fetch(`${apiEndpoint}/posts`),
@@ -74,7 +79,7 @@ export default function TagSidebarPosts({
     return () => {
       active = false;
     };
-  }, [apiEndpoint]);
+  }, [apiEndpoint, initialPosts, initialTags]);
 
   useEffect(() => {
     let active = true;
@@ -125,7 +130,7 @@ export default function TagSidebarPosts({
       <div className={styles.searchBar}>
         <input
           type="text"
-          placeholder="Cari tag..."
+          placeholder="Search for a landscape marker..."
           value={searchTag}
           className={styles.searchInput}
           onChange={(event) => {
@@ -145,11 +150,11 @@ export default function TagSidebarPosts({
                 setShowDropdown(false);
               }}
             >
-              Semua Post
+              All routes
             </button>
 
             {filteredTags.length === 0 && (
-              <p className={styles.noTag}>Tag tidak ditemukan</p>
+              <p className={styles.noTag}>No markers were found</p>
             )}
 
             {filteredTags.map((tag) => (
@@ -171,14 +176,15 @@ export default function TagSidebarPosts({
 
       <section className={styles.postArea}>
         {loading ? (
-          <p className={styles.loading}>Memuat post...</p>
+          <p className={styles.loading}>Gathering fresh routes...</p>
         ) : paginatedPosts.length === 0 ? (
-          <p className={styles.empty}>Tidak ada post</p>
+          <p className={styles.empty}>No routes are resting here yet</p>
         ) : (
           paginatedPosts.map((post) => {
-            const categorySlug = post.category_name
-              ? slugify(post.category_name)
-              : null;
+            const categorySlug = post.category_slug || null;
+            const summary = post.excerpt?.trim()
+              ? excerpt(post.excerpt, 120)
+              : excerpt(post.content || "", 120);
 
             return (
               <article
@@ -211,11 +217,11 @@ export default function TagSidebarPosts({
                   <h4 className={styles.title}>{post.title}</h4>
 
                   <div className={styles.meta}>
-                    <span>Like {post.likes ?? 0}</span>
-                    <span>Komentar {post.comment_count ?? 0}</span>
+                    <span>{post.likes ?? 0} appreciations</span>
+                    <span>{post.comment_count ?? 0} notes</span>
                   </div>
 
-                  <p className={styles.desc}>{excerpt(post.content)}</p>
+                  <p className={styles.desc}>{summary}</p>
                 </div>
               </article>
             );
@@ -228,7 +234,7 @@ export default function TagSidebarPosts({
               disabled={page === 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
             >
-              Prev
+              Back
             </button>
 
             <span>

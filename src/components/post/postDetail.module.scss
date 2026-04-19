@@ -1,62 +1,97 @@
 .wrapper {
-  max-width: 820px;
+  max-width: 860px;
   margin: 0 auto;
 }
 
-/* ======================
-FEATURED IMAGE
-====================== */
+.articleHero {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.heroMeta {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.metaLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71806f;
+}
 
 .featuredImage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 18px;
+  border-radius: 28px;
   overflow: hidden;
   background: #f3f4f6;
-  margin-bottom: 36px;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(28, 90, 65, 0.08);
 }
-
-/* ======================
-TITLE
-====================== */
 
 .title {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  line-height: 1.2;
-  margin-bottom: 24px;
-  color: #0f3d3a;
-  letter-spacing: -.02em;
+  font-size: clamp(2.2rem, 4.8vw, 4rem);
+  line-height: 1.05;
+  margin: 0;
+  color: #1a1519;
+  letter-spacing: -0.05em;
 }
 
-/* ======================
-META
-====================== */
+.excerpt {
+  margin: 0;
+  max-width: 44rem;
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: #5d695f;
+}
 
-.categoryWrapper,
+.standfirst {
+  margin: 0;
+  max-width: 42rem;
+  font-size: 0.92rem;
+  line-height: 1.8;
+  color: #71806f;
+  letter-spacing: 0.01em;
+}
+
 .tagsWrapper {
-  margin-bottom: 16px;
-  font-size: 13px;
+  margin-bottom: 1.25rem;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.8rem;
 
   strong {
-    font-weight: 600;
-    margin-right: 8px;
-    color: #111;
+    font-weight: 400;
+    color: #71806f;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 }
 
-/* CATEGORY */
-
 .category {
-  padding: 5px 12px;
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.55rem 0.95rem;
   border-radius: 999px;
-  background: rgba(31,95,91,.08);
-  color: #1f5f5b;
-  font-size: 12px;
+  background: rgba(42, 143, 104, 0.1);
+  color: #1c5a41;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-decoration: none;
 }
 
-/* TAGS */
+.categoryMuted {
+  @extend .category;
+  background: rgba(26, 21, 25, 0.06);
+  color: #5d695f;
+}
 
 .tagsList {
   display: flex;
@@ -65,67 +100,81 @@ META
 }
 
 .tag {
-  padding: 4px 10px;
+  padding: 0.48rem 0.85rem;
   border-radius: 999px;
-  background: rgba(230,216,163,.25);
-  color: #7a6a2a;
-  font-size: 12px;
+  background: rgba(42, 143, 104, 0.08);
+  color: #1c5a41;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
   text-decoration: none;
 }
 
-/* ======================
-CONTENT
-====================== */
-
 .content {
-  margin-top: 40px;
-  font-size: 1.05rem;
-  line-height: 1.85;
+  margin-top: 2rem;
+  font-size: 1.06rem;
+  line-height: 2;
   color: #1f2937;
 
   p {
-    margin-bottom: 20px;
+    margin-bottom: 1.45rem;
+    max-width: 66ch;
   }
 
   h2 {
-    font-size: 1.4rem;
-    margin: 48px 0 20px;
+    font-size: 1.82rem;
+    margin: 3.35rem 0 1.15rem;
+    line-height: 1.18;
   }
 
   h3 {
-    font-size: 1.2rem;
-    margin: 36px 0 16px;
+    font-size: 1.38rem;
+    margin: 2.5rem 0 0.95rem;
+    line-height: 1.25;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 1.35rem 1.15rem;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 0.55rem;
   }
 
   img {
     width: 100%;
-    border-radius: 14px;
-    margin: 30px 0;
+    border-radius: 20px;
+    margin: 2rem 0;
+    border: 1px solid rgba(28, 90, 65, 0.08);
   }
 
   blockquote {
-    margin: 32px 0;
-    padding-left: 20px;
+    margin: 2.2rem 0;
+    padding: 1.3rem 1.4rem;
     border-left: 3px solid #1f5f5b;
+    background: rgba(28, 90, 65, 0.04);
     color: #4b5563;
     font-style: italic;
+    border-radius: 0 18px 18px 0;
+    max-width: 62ch;
   }
 }
 
 .empty {
-  opacity: .5;
+  opacity: 0.6;
 }
-
-/* ======================
-MOBILE
-====================== */
 
 @media (max-width: 640px) {
   .featuredImage {
-    border-radius: 12px;
+    border-radius: 18px;
+  }
+
+  .title {
+    font-size: 2rem;
   }
 
   .content {
-    font-size: .95rem;
+    font-size: 0.96rem;
   }
 }

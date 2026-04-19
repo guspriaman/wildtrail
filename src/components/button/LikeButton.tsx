@@ -26,7 +26,7 @@ export default function LikeButton({ postId, postTitle }: LikeButtonProps) {
           setLikes(data.total || 0);
         }
       } catch {
-        toast.error("Gagal memuat like");
+        toast.error("The appreciation count could not be loaded.");
       }
     }
 
@@ -52,12 +52,12 @@ export default function LikeButton({ postId, postTitle }: LikeButtonProps) {
         const summary = (await summaryRes.json()) as TotalResponse;
         setLikes(summary.total || 0);
 
-        toast.success("Terima kasih");
+        toast.success("A small appreciation has been added.");
       } else {
-        toast.error("Sudah pernah like");
+        toast.error("This appreciation has already been recorded.");
       }
     } catch {
-      toast.error("Gagal menambahkan like");
+      toast.error("The appreciation could not be saved.");
     }
   };
 
@@ -71,10 +71,10 @@ export default function LikeButton({ postId, postTitle }: LikeButtonProps) {
         className={`${styles.likeButton} ${liked ? styles.liked : ""}`}
       >
         <FaThumbsUp />
-        <span>{liked ? "Liked" : "Like"}</span>
+        <span>{liked ? "Appreciated" : "Appreciate this story"}</span>
       </button>
 
-      <span className={styles.likeCount}>{likes}</span>
+      <span className={styles.likeCount}>{likes} appreciations</span>
     </div>
   );
 }

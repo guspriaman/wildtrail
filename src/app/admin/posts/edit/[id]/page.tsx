@@ -6,6 +6,7 @@ import { useRouter, useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
 import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
 import type {
   Category,
   MediaLibraryItem,
@@ -87,6 +88,7 @@ export default function EditPostPage() {
   const router = useRouter();
   const params = useParams<{ id: string | string[] }>();
   const postId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const autosaveKey = `wildtrail-post-edit-${postId}`;
   const revisionKey = `wildtrail-post-edit-revisions-${postId}`;
   const initialSnapshotRef = useRef("");
@@ -230,7 +232,7 @@ export default function EditPostPage() {
         if (stored) setAutosaveStatus("Autosave draft dipulihkan");
         initialSnapshotRef.current = JSON.stringify(nextState);
       } catch {
-        alert("Gagal memuat data post");
+        setToast({ type: "error", message: "Gagal memuat data post" });
       } finally {
         if (active) setLoading(false);
       }
@@ -315,7 +317,7 @@ export default function EditPostPage() {
       const res = await fetch("/api/gallery/upload", { method: "POST", body: formData });
       const data: GalleryUploadResponse = await res.json();
       if (!data.success || !data.data) {
-        alert("Upload gallery gagal");
+        setToast({ type: "error", message: "Upload gallery gagal" });
         return null;
       }
       setGalleryImage(data.data);
@@ -336,7 +338,7 @@ export default function EditPostPage() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        alert("Gagal membuat tag");
+        setToast({ type: "error", message: "Gagal membuat tag" });
         return;
       }
       const created = (await res.json()) as Tag;
@@ -379,15 +381,15 @@ export default function EditPostPage() {
 
   async function handleSubmit(targetStatus: PostStatus) {
     if (!title || !slug || !content) {
-      alert("Judul, slug, dan content wajib diisi");
+      setToast({ type: "error", message: "Judul, slug, dan content wajib diisi." });
       return;
     }
     if (targetStatus === "scheduled" && !publishAt) {
-      alert("Tanggal publish wajib diisi");
+      setToast({ type: "error", message: "Tanggal publish wajib diisi." });
       return;
     }
     if (!postId) {
-      alert("ID post tidak ditemukan");
+      setToast({ type: "error", message: "ID post tidak ditemukan." });
       return;
     }
 
@@ -429,7 +431,7 @@ export default function EditPostPage() {
       });
       if (!res.ok) {
         const err: ApiErrorResponse = await res.json();
-        alert(err.error || "Gagal update post");
+        setToast({ type: "error", message: err.error || "Gagal update post" });
         return;
       }
 
@@ -441,9 +443,10 @@ export default function EditPostPage() {
 
       window.localStorage.removeItem(autosaveKey);
       window.localStorage.removeItem(revisionKey);
-      router.push("/admin/posts");
+      setToast({ type: "success", message: "Post berhasil diperbarui." });
+      window.setTimeout(() => router.push("/admin/posts"), 700);
     } catch {
-      alert("Terjadi kesalahan");
+      setToast({ type: "error", message: "Terjadi kesalahan" });
     } finally {
       setSubmitting(false);
     }
@@ -805,6 +808,14 @@ export default function EditPostPage() {
           </div>
         </div>
       )}
+
+      {toast ? (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }

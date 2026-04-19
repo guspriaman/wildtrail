@@ -14,6 +14,8 @@ import type {
   StoryType,
   HomepageRecord,
   MediaLibraryItem,
+  PinnedMediaType,
+  PinnedPostRecord,
 } from "@/src/types/content";
 
 export interface ApiErrorResponse {
@@ -138,6 +140,14 @@ export interface UpdatePostBody {
   publish_at?: string | null;
 }
 
+export interface PinnedPostBody {
+  id?: number;
+  post_id: number;
+  media_type: PinnedMediaType;
+  media_url?: string | null;
+  sort_order: number;
+}
+
 export interface TagIdsBody {
   tagIds: number[];
 }
@@ -208,6 +218,10 @@ export interface GalleryUpdateBody {
 
 export interface GalleryDeleteBody {
   id: number;
+}
+
+export interface PinnedPostsResponse {
+  items: PinnedPostRecord[];
 }
 
 export interface UploadResponse {

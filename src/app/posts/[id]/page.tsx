@@ -1,162 +1,192 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import PostDetail from "@/src/components/post/PostDetail";
-import CommentForm from "@/src/components/comments/CommentForm";
-import CommentList from "@/src/components/comments/CommentList";
-import LikeButton from "@/src/components/button/LikeButton";
-import RelatedByCategory from "@/src/components/RelatedPosts/RelatedByCategory";
-import RelatedByTags from "@/src/components/RelatedPosts/RelatedByTags";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { db, ensurePostSchema } from "@/src/lib/db";
+import PostPageClient from "./PostPageClient";
 import type { PostRecord, Tag } from "@/src/types/content";
+import {
+  absoluteUrl,
+  articleJsonLd,
+  breadcrumbJsonLd,
+  buildMetadata,
+  resolveSeoImage,
+  summarizeText,
+} from "@/src/lib/seo";
+import { getRecentPublishedPosts } from "@/src/lib/public-content";
 import "./PostDetailPage.scss";
 
-type PostTag =
-  | string
-  | { name?: string | null }
-  | number;
-
-type PostDetailResponse = PostRecord & {
-  tags?: string | PostTag[] | null;
-  category_slug?: string | null;
-};
-
-type NormalizedTag = {
-  name: string;
-  slug: string;
-};
-
-type NormalizedPost = PostDetailResponse & {
-  tags: NormalizedTag[];
-  category_slug: string | null;
-};
-
-function slugify(text = ""): string {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-");
+interface PageProps {
+  params: Promise<{ id: string }>;
 }
 
-function cleanHtml(html = ""): string {
-  if (!html) return "";
-  return html.replace(/<meta[^>]*charset[^>]*>/gi, "");
-}
+type PublicPost = PostRecord & {
+  tags: Tag[];
+};
 
-function normalizeTags(tags: PostDetailResponse["tags"]): NormalizedTag[] {
-  if (!tags) return [];
+async function getPublicPost(id: string): Promise<PublicPost | null> {
+  await ensurePostSchema();
 
-  if (typeof tags === "string") {
-    return tags.split(",").map((tag) => ({
-      name: tag.trim(),
-      slug: slugify(tag),
-    }));
+  await db.query(
+    `
+    UPDATE posts
+    SET status = 'published',
+        publish_at = NULL
+    WHERE id = ?
+      AND status = 'scheduled'
+      AND publish_at IS NOT NULL
+      AND publish_at <= NOW()
+    `,
+    [id]
+  );
+
+  const [postRows] = await db.query(
+    `
+    SELECT
+      p.*,
+      c.name AS category_name,
+      c.slug AS category_slug
+    FROM posts p
+    LEFT JOIN categories c ON c.id = p.category_id
+    WHERE p.id = ?
+      AND p.visibility = 'public'
+      AND (
+        p.status = 'published'
+        OR (
+          p.status = 'scheduled'
+          AND p.publish_at IS NOT NULL
+          AND p.publish_at <= NOW()
+        )
+      )
+    LIMIT 1
+    `,
+    [id]
+  );
+
+  const posts = postRows as PostRecord[];
+  if (posts.length === 0) {
+    return null;
   }
 
-  if (Array.isArray(tags)) {
-    if (typeof tags[0] === "number") {
-      return [];
-    }
+  const [tagRows] = await db.query(
+    `
+    SELECT
+      t.id,
+      t.name,
+      t.slug,
+      t.type
+    FROM tags t
+    INNER JOIN post_tags pt ON pt.tag_id = t.id
+    WHERE pt.post_id = ?
+    ORDER BY t.name ASC
+    `,
+    [id]
+  );
 
-    return tags.map((tag) => {
-      const tagName =
-        typeof tag === "string"
-          ? tag
-          : typeof tag === "object" && tag
-            ? (tag.name ?? "")
-            : "";
+  return {
+    ...posts[0],
+    tags: tagRows as Tag[],
+  };
+}
 
-      return {
-        name: tagName,
-        slug: slugify(tagName),
-      };
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const post = await getPublicPost(id);
+
+  if (!post) {
+    return buildMetadata({
+      title: "Post Not Found",
+      description: "Konten yang kamu cari tidak tersedia.",
+      path: `/posts/${id}`,
+      noIndex: true,
     });
   }
 
-  return [];
+  const title = post.seo_title?.trim() || post.title;
+  const description =
+    post.meta_description?.trim() ||
+    post.excerpt?.trim() ||
+    summarizeText(post.content, 160);
+  const path = `/posts/${id}`;
+  const image = resolveSeoImage(post.featured_image);
+  const metadata = buildMetadata({
+    title,
+    description,
+    path,
+    image,
+    type: "article",
+    keywords: [
+      post.category_name || "",
+      ...(post.tags || []).map((tag) => tag.name),
+    ].filter(Boolean),
+  });
+
+  return {
+    ...metadata,
+    openGraph: {
+      ...(metadata.openGraph ?? {}),
+      type: "article",
+      publishedTime: post.publish_at || post.created_at,
+      modifiedTime: post.updated_at || post.publish_at || post.created_at,
+      authors: [post.author_name || "WildTrail"],
+      section: post.category_name || undefined,
+      tags: post.tags.map((tag) => tag.name),
+    },
+  };
 }
 
-export default function Page() {
-  const params = useParams<{ id: string | string[] }>();
-  const id = Array.isArray(params.id) ? params.id[0] : params.id;
+export default async function Page({ params }: PageProps) {
+  const { id } = await params;
+  const post = await getPublicPost(id);
 
-  const [post, setPost] = useState<NormalizedPost | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  if (!post) {
+    notFound();
+  }
+  const recentPosts = await getRecentPublishedPosts(id, 4);
 
-  useEffect(() => {
-    if (!id) return;
-
-    const controller = new AbortController();
-
-    async function loadDetail() {
-      try {
-        setLoading(true);
-        setError("");
-
-        const res = await fetch(`/api/posts/${id}`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-
-        const data: PostDetailResponse & { error?: string } = await res.json();
-
-        if (!res.ok || data?.error) {
-          throw new Error("Post tidak ditemukan");
-        }
-
-        setPost({
-          ...data,
-          content: cleanHtml(data.content),
-          tags: normalizeTags(data.tags),
-          category_slug: data.category_name ? slugify(data.category_name) : null,
-        });
-      } catch (fetchError) {
-        if (
-          typeof fetchError === "object" &&
-          fetchError &&
-          "name" in fetchError &&
-          fetchError.name === "AbortError"
-        ) {
-          return;
-        }
-
-        if (fetchError instanceof Error) {
-          setError(fetchError.message || "Gagal memuat post");
-        } else {
-          setError("Gagal memuat post");
-        }
-        setPost(null);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    void loadDetail();
-    return () => controller.abort();
-  }, [id]);
-
-  if (loading) return <p>Memuat data post...</p>;
-  if (error) return <p>{error}</p>;
-  if (!post || !id) return <p>Post tidak ditemukan.</p>;
+  const title = post.seo_title?.trim() || post.title;
+  const description =
+    post.meta_description?.trim() ||
+    post.excerpt?.trim() ||
+    summarizeText(post.content, 160);
+  const postPath = `/posts/${id}`;
+  const structuredData = [
+    articleJsonLd({
+      title,
+      description,
+      path: postPath,
+      image: post.featured_image,
+      publishedAt: post.publish_at || post.created_at,
+      updatedAt: post.updated_at || post.publish_at || post.created_at,
+      authorName: post.author_name,
+      section: post.category_name,
+      keywords: post.tags.map((tag) => tag.name),
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", url: absoluteUrl("/") },
+      { name: "Stories", url: absoluteUrl("/posts") },
+      ...(post.category_name && post.category_slug
+        ? [
+            {
+              name: post.category_name,
+              url: absoluteUrl(`/category/${post.category_slug}`),
+            },
+          ]
+        : []),
+      { name: post.title, url: absoluteUrl(postPath) },
+    ]),
+  ];
 
   return (
-    <div className="postPage">
-      <PostDetail post={post} />
-      <LikeButton postId={id} postTitle={post.title} />
-
-      <section className="related">
-        <RelatedByCategory postId={id} />
-        <RelatedByTags postId={id} />
-      </section>
-
-      <hr />
-
-      <h2 className="commentTitle">Komentar</h2>
-
-      <CommentForm postId={id} />
-      <CommentList postId={id} />
-    </div>
+    <>
+      {structuredData.map((entry, index) => (
+        <script
+          key={`post-jsonld-${index}`}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
+        />
+      ))}
+      <PostPageClient postId={id} post={post} recentPosts={recentPosts} />
+    </>
   );
 }

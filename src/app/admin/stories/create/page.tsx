@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
 import GalleryPicker from "@/src/app/admin/_components/GalleryPicker";
 import styles from "./CreatePage.module.scss";
 import type {
@@ -20,6 +21,7 @@ function generateSlug(text = ""): string {
 
 export default function CreateStoryPage() {
   const router = useRouter();
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [storyCategoryId, setStoryCategoryId] = useState("");
@@ -70,22 +72,22 @@ export default function CreateStoryPage() {
 
   async function handleSubmit(targetStatus: PostStatus) {
     if (!title || !slug || !storyType || !storyCategoryId) {
-      alert("Judul, kategori, dan tipe story wajib diisi");
+      setToast({ type: "error", message: "Judul, kategori, dan tipe story wajib diisi." });
       return;
     }
 
     if (storyType === "media" && !featuredMedia) {
-      alert("Pilih media untuk story");
+      setToast({ type: "error", message: "Pilih media untuk story." });
       return;
     }
 
     if (storyType === "embed" && !embedUrl) {
-      alert("Masukkan link social media");
+      setToast({ type: "error", message: "Masukkan link social media." });
       return;
     }
 
     if (targetStatus === "scheduled" && !publishAt) {
-      alert("Tanggal publish wajib diisi untuk schedule");
+      setToast({ type: "error", message: "Tanggal publish wajib diisi untuk schedule." });
       return;
     }
 
@@ -111,13 +113,14 @@ export default function CreateStoryPage() {
 
       const data: ApiErrorResponse = await res.json();
       if (!res.ok) {
-        alert(data.error || "Gagal membuat story");
+        setToast({ type: "error", message: data.error || "Gagal membuat story" });
         return;
       }
 
-      router.push("/admin/stories");
+      setToast({ type: "success", message: "Story berhasil dibuat." });
+      window.setTimeout(() => router.push("/admin/stories"), 700);
     } catch {
-      alert("Terjadi kesalahan server");
+      setToast({ type: "error", message: "Terjadi kesalahan server" });
     } finally {
       setSubmitting(false);
     }
@@ -126,10 +129,22 @@ export default function CreateStoryPage() {
   return (
     <div className={styles.formContainer}>
       <div className={styles.pageHeader}>
-        <h1>Create Story</h1>
-        <p className={styles.pageIntro}>
-          Buat story baru dengan alur media atau embed yang lebih rapi.
-        </p>
+        <div className={styles.pageHeaderContent}>
+          <div>
+            <h1>Create Story</h1>
+            <p className={styles.pageIntro}>
+              Buat story baru dengan alur media atau embed yang lebih rapi.
+            </p>
+          </div>
+          <div className={styles.pageQuickActions}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => handleSubmit("draft")} disabled={submitting}>
+              Save Draft
+            </Button>
+            <Button type="button" variant="primary" size="sm" onClick={() => handleSubmit("published")} disabled={submitting}>
+              {submitting ? "Saving..." : "Publish Story"}
+            </Button>
+          </div>
+        </div>
       </div>
 
       <div className={styles.editorLayout}>
@@ -202,7 +217,7 @@ export default function CreateStoryPage() {
                   Choose from Gallery
                 </Button>
 
-                {featuredMedia && (
+                {featuredMedia ? (
                   <div className={styles.preview}>
                     {featuredMedia.mime?.startsWith("video") ? (
                       <video src={featuredMedia.url} controls />
@@ -213,7 +228,14 @@ export default function CreateStoryPage() {
                       />
                     )}
                   </div>
+                ) : (
+                  <div className={styles.mediaPlaceholder}>Belum ada media story dipilih.</div>
                 )}
+
+                <div className={styles.mediaMeta}>
+                  <div><span>Type</span><strong>{featuredMedia?.mime?.startsWith("video") ? "Video" : featuredMedia ? "Image" : "None"}</strong></div>
+                  <div><span>Status</span><strong>{featuredMedia ? "Ready" : "Waiting"}</strong></div>
+                </div>
               </div>
             )}
 
@@ -239,6 +261,14 @@ export default function CreateStoryPage() {
               <h3>Publish</h3>
             </div>
 
+            <div className={styles.publishSummary}>
+              <span className={styles.summaryLabel}>Current Status</span>
+              <div className={styles.summaryPills}>
+                <span className={styles.statusPill}>{status}</span>
+                <span className={styles.statusPill}>{storyType || "unset"}</span>
+              </div>
+            </div>
+
             <div className={styles.publishBox}>
               <label>Status</label>
               <select
@@ -257,6 +287,11 @@ export default function CreateStoryPage() {
                   onChange={(event) => setPublishAt(event.target.value)}
                 />
               )}
+
+              <div className={styles.publishMeta}>
+                <div><span>Publish time</span><strong>{publishAt || "Immediately"}</strong></div>
+                <div><span>Source mode</span><strong>{storyType || "Not set"}</strong></div>
+              </div>
 
               <div className={styles.formActions}>
                 <Button
@@ -351,6 +386,14 @@ export default function CreateStoryPage() {
           </div>
         </div>
       )}
+
+      {toast ? (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }

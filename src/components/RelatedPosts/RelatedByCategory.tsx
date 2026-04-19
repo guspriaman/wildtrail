@@ -7,6 +7,15 @@ import styles from "./RelatedByCategory.module.scss";
 import type { RelatedPostsResponse } from "@/src/types/api";
 import type { RelatedPost } from "@/src/types/content";
 
+function stripHtml(html = ""): string {
+  return html.replace(/<[^>]*>/g, "");
+}
+
+function summarize(content = "", limit = 150): string {
+  const text = stripHtml(content).trim();
+  return text.length > limit ? `${text.slice(0, limit).trim()}...` : text;
+}
+
 interface RelatedByCategoryProps {
   postId: number | string;
 }
@@ -41,7 +50,10 @@ export default function RelatedByCategory({
 
   return (
     <section className={styles.related}>
-      <h3 className={styles.title}>Artikel dari Kategori yang Sama</h3>
+      <div className={styles.header}>
+        <p className={styles.kicker}>From the same path</p>
+        <h3 className={styles.title}>More stories from this landscape</h3>
+      </div>
 
       <div className={styles.cardsWrapper}>
         {posts.map((post, index) => {
@@ -77,15 +89,10 @@ export default function RelatedByCategory({
                   <h3 className={styles.postTitle}>{title}</h3>
                 </Link>
 
-                <div
-                  className={styles.description}
-                  dangerouslySetInnerHTML={{
-                    __html:
-                      content.length > 150
-                        ? `${content.substring(0, 150)}...`
-                        : content,
-                  }}
-                />
+                <p className={styles.description}>{summarize(content)}</p>
+                <Link href={`/posts/${post.id}`} className={styles.readMore}>
+                  Continue along this path
+                </Link>
               </div>
             </div>
           );

@@ -1,80 +1,63 @@
-"use client";
+import type { Metadata } from "next";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  buildMetadata,
+  collectionPageJsonLd,
+} from "@/src/lib/seo";
+import { getPostsByTag, getTagBySlugOrId } from "@/src/lib/public-content";
+import TagPageClient from "./TagPageClient";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import CategoryPostList from "@/src/components/post/CategoryPostList";
-import type { PostWithMetrics } from "@/src/types/content";
-
-function resolveTagQuery(tagParam: string): string {
-  if (/^\d+-/.test(tagParam)) {
-    return `id=${tagParam.split("-")[0]}`;
-  }
-
-  if (/^\d+$/.test(tagParam)) {
-    return `id=${tagParam}`;
-  }
-
-  return `slug=${tagParam}`;
+interface PageProps {
+  params: Promise<{ tags: string }>;
 }
 
-export default function TagPage() {
-  const params = useParams<{ tags: string | string[] }>();
-  const currentTag = Array.isArray(params.tags) ? params.tags[0] : params.tags;
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { tags } = await params;
+  const tagData = await getTagBySlugOrId(tags);
+  const tagName = tagData?.name || tags.replace(/-/g, " ");
 
-  const [posts, setPosts] = useState<PostWithMetrics[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  return buildMetadata({
+    title: `${tagName} Stories`,
+    description: `Temukan artikel WildTrail yang ditandai dengan ${tagName}, mulai dari visual stories, destination notes, hingga editorial travel.`,
+    path: `/tags/${tags}`,
+    keywords: [tagName, `${tagName} stories`, "travel tags"],
+  });
+}
 
-  useEffect(() => {
-    if (!currentTag) return;
+export default async function TagPage({ params }: PageProps) {
+  const { tags } = await params;
+  const [tagData, posts] = await Promise.all([
+    getTagBySlugOrId(tags),
+    getPostsByTag(tags),
+  ]);
+  const tagName = tagData?.name || tags.replace(/-/g, " ");
 
-    let active = true;
-
-    async function loadPostsByTag(tagParam: string) {
-      try {
-        const query = resolveTagQuery(tagParam);
-        const res = await fetch(`/api/posts/tags?${query}`, {
-          cache: "no-store",
-        });
-
-        if (!res.ok) {
-          throw new Error(`Gagal mengambil post tag: ${res.status}`);
-        }
-
-        const data: PostWithMetrics[] = await res.json();
-        if (!active) return;
-        setPosts(Array.isArray(data) ? data : []);
-        setError(null);
-      } catch (fetchError) {
-        console.error(fetchError);
-        if (!active) return;
-        setError("Gagal memuat post berdasarkan tag.");
-        setPosts([]);
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadPostsByTag(currentTag);
-
-    return () => {
-      active = false;
-    };
-  }, [currentTag]);
-
-  if (loading) {
-    return <p style={{ textAlign: "center" }}>Loading posts...</p>;
-  }
-
-  if (error) {
-    return <p style={{ textAlign: "center", color: "red" }}>{error}</p>;
-  }
+  const structuredData = [
+    collectionPageJsonLd({
+      title: `${tagName} Stories`,
+      description: `Temukan artikel WildTrail yang ditandai dengan ${tagName}.`,
+      path: `/tags/${tags}`,
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", url: absoluteUrl("/") },
+      { name: "Tags", url: absoluteUrl("/tags") },
+      { name: tagName, url: absoluteUrl(`/tags/${tags}`) },
+    ]),
+  ];
 
   return (
-    <main style={{ padding: "40px 0" }}>
-      <CategoryPostList posts={posts} />
-    </main>
+    <>
+      {structuredData.map((entry, index) => (
+        <script
+          key={`tag-jsonld-${index}`}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
+        />
+      ))}
+      <TagPageClient posts={posts} tagName={tagName} />
+    </>
   );
 }

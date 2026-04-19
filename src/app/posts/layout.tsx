@@ -1,10 +1,14 @@
 import Footer from "@/src/components/footer/Footer";
 import Header from "@/src/components/header/Header";
 import type { ReactNode } from "react";
+import { buildMetadata } from "@/src/lib/seo";
 
-export const metadata = {
-  title: "Posts - Frontend",
-};
+export const metadata = buildMetadata({
+  title: "Travel Stories and Editorial Archive",
+  description:
+    "Arsip artikel WildTrail berisi destination stories, visual essays, travel notes, dan editorial perjalanan terbaru.",
+  path: "/posts",
+});
 
 interface PostsLayoutProps {
   children: ReactNode;
@@ -14,8 +18,7 @@ export default function PostsLayout({ children }: PostsLayoutProps) {
   return (
     <div
       style={{
-        fontFamily: "Open Sans, sans-serif",
-        background: "#f9f9f9",
+        background: "#f8faf8",
         minHeight: "100vh",
       }}
     >

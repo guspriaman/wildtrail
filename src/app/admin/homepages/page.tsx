@@ -1,13 +1,18 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Button from "@/src/components/ui/Button";
+import Toast from "@/src/components/Toast/Toast";
+import { FiEdit2, FiEye, FiTrash2 } from "react-icons/fi";
 import styles from "./HomepagesPage.module.scss";
 import type { HomepageRecord } from "@/src/types/content";
 import type { ApiErrorResponse } from "@/src/types/api";
 
-function normalizeStatus(item: HomepageRecord): "draft" | "published" | "scheduled" {
+function normalizeStatus(
+  item: HomepageRecord
+): "draft" | "published" | "scheduled" {
   const status = item.status?.toLowerCase();
   if (status === "published" || status === "scheduled") {
     return status;
@@ -31,8 +36,22 @@ export default function HomepagesPage() {
   const [homepages, setHomepages] = useState<HomepageRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "draft" | "published" | "scheduled">("all");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<HomepageRecord | null>(null);
 
   const perPage = 10;
+
+  function showSuccess(message: string) {
+    setSuccessMessage(message);
+    window.setTimeout(() => setSuccessMessage(""), 1800);
+  }
+
+  function showError(message: string) {
+    setErrorMessage(message);
+  }
 
   useEffect(() => {
     let active = true;
@@ -60,9 +79,6 @@ export default function HomepagesPage() {
   }, []);
 
   async function handleDelete(id: number) {
-    const yes = confirm("Yakin ingin menghapus homepage ini?");
-    if (!yes) return;
-
     try {
       const res = await fetch(`/api/homepages/${id}`, {
         method: "DELETE",
@@ -70,20 +86,49 @@ export default function HomepagesPage() {
 
       if (!res.ok) {
         const err: ApiErrorResponse = await res.json();
-        alert(err.error || "Gagal menghapus");
+        showError(err.error || "Gagal menghapus");
         return;
       }
 
       setHomepages((prev) => prev.filter((homepage) => homepage.id !== id));
-      alert("Homepage berhasil dihapus");
+      setDeleteTarget(null);
+      showSuccess("Homepage berhasil dihapus.");
     } catch {
-      alert("Terjadi kesalahan koneksi");
+      showError("Terjadi kesalahan koneksi");
     }
   }
 
-  const totalPages = Math.ceil(homepages.length / perPage);
+  const filteredHomepages = useMemo(() => {
+    return homepages.filter((item) => {
+      const status = normalizeStatus(item);
+      const matchesFilter = filter === "all" ? true : status === filter;
+      const haystack = `${item.title} ${item.title_link} ${item.status}`.toLowerCase();
+      return matchesFilter && haystack.includes(query.trim().toLowerCase());
+    });
+  }, [filter, homepages, query]);
+
+  const stats = useMemo(
+    () => [
+      { label: "Total Homepages", value: homepages.length },
+      {
+        label: "Published",
+        value: homepages.filter((item) => normalizeStatus(item) === "published").length,
+      },
+      {
+        label: "Drafts",
+        value: homepages.filter((item) => normalizeStatus(item) === "draft").length,
+      },
+      {
+        label: "Visible Results",
+        value: filteredHomepages.length,
+      },
+    ],
+    [filteredHomepages.length, homepages]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filteredHomepages.length / perPage));
   const startIndex = (currentPage - 1) * perPage;
-  const currentData = homepages.slice(startIndex, startIndex + perPage);
+  const currentData = filteredHomepages.slice(startIndex, startIndex + perPage);
 
   function goToPage(page: number) {
     if (page < 1 || page > totalPages) return;
@@ -91,16 +136,57 @@ export default function HomepagesPage() {
   }
 
   if (loading) {
-    return <p className={styles.loading}>Loading...</p>;
+    return <div className={styles.emptyState}>Loading homepages...</div>;
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.headerRow}>
-        <h1>Homepages</h1>
-        <Link href="/admin/homepages/create">
-          <button className={styles.createBtn}>+ Create Homepage</button>
+    <div className={styles.wrapper}>
+      <div className={styles.pageHeader}>
+        <div>
+          <span className={styles.eyebrow}>Homepage Manager</span>
+          <h1>Homepages</h1>
+          <p>Atur hero, featured visual, dan halaman depan aktif situs.</p>
+        </div>
+        <Link href="/admin/homepages/create" className={styles.createBtn}>
+          Create Homepage
         </Link>
+      </div>
+
+      <div className={styles.statsGrid}>
+        {stats.map((item) => (
+          <div key={item.label} className={styles.statCard}>
+            <span>{item.label}</span>
+            <strong>{item.value}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.toolbar}>
+        <input
+          type="text"
+          placeholder="Cari title, title link, atau status"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setCurrentPage(1);
+          }}
+        />
+
+        <div className={styles.filterTabs}>
+          {(["all", "published", "draft", "scheduled"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={filter === item ? styles.filterActive : ""}
+              onClick={() => {
+                setFilter(item);
+                setCurrentPage(1);
+              }}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={styles.tableWrapper}>
@@ -114,7 +200,7 @@ export default function HomepagesPage() {
               <th>Status</th>
               <th>Publish At</th>
               <th>Date</th>
-              <th style={{ width: "160px" }}>Actions</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
@@ -126,7 +212,6 @@ export default function HomepagesPage() {
                 return (
                   <tr key={item.id}>
                     <td>{startIndex + index + 1}</td>
-
                     <td>
                       {item.featured_image ? (
                         <img
@@ -138,38 +223,50 @@ export default function HomepagesPage() {
                         <span className={styles.noImage}>No Image</span>
                       )}
                     </td>
-
-                    <td>{item.title}</td>
-                    <td>{item.title_link}</td>
-
+                    <td>
+                      <div className={styles.primaryCell}>
+                        <strong>{item.title}</strong>
+                        <span>{item.title_link}</span>
+                      </div>
+                    </td>
+                    <td className={styles.linkCell}>{item.title_link}</td>
                     <td>
                       <span className={`${styles.status} ${styles[status]}`}>
                         {status}
                       </span>
                     </td>
-
                     <td>{status === "scheduled" ? formatDate(item.publish_at) : "-"}</td>
-
                     <td>
                       {item.updated_at && item.updated_at !== item.created_at
                         ? formatDate(item.updated_at)
                         : formatDate(item.created_at)}
                     </td>
-
                     <td className={styles.actionCol}>
-                      <Link href="/" target="_blank">
-                        <button className={styles.viewBtn}>View</button>
-                      </Link>
-
-                      <Link href={`/admin/homepages/edit/${item.id}`}>
-                        <button className={styles.editBtn}>Edit</button>
-                      </Link>
-
-                      <button
-                        className={styles.deleteBtn}
-                        onClick={() => void handleDelete(item.id)}
+                      <Link
+                        href="/"
+                        target="_blank"
+                        className={styles.viewBtn}
+                        aria-label={`View ${item.title}`}
+                        title="View"
                       >
-                        Delete
+                        <FiEye />
+                      </Link>
+                      <Link
+                        href={`/admin/homepages/edit/${item.id}`}
+                        className={styles.editBtn}
+                        aria-label={`Edit ${item.title}`}
+                        title="Edit"
+                      >
+                        <FiEdit2 />
+                      </Link>
+                      <button
+                        type="button"
+                        className={styles.deleteBtn}
+                        onClick={() => setDeleteTarget(item)}
+                        aria-label={`Delete ${item.title}`}
+                        title="Delete"
+                      >
+                        <FiTrash2 />
                       </button>
                     </td>
                   </tr>
@@ -178,7 +275,7 @@ export default function HomepagesPage() {
             ) : (
               <tr>
                 <td colSpan={8} className={styles.emptyState}>
-                  Tidak ada homepage.
+                  Tidak ada homepage yang cocok.
                 </td>
               </tr>
             )}
@@ -188,31 +285,57 @@ export default function HomepagesPage() {
 
       {totalPages > 1 && (
         <div className={styles.pagination}>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage === 1}
           >
             Prev
-          </button>
-
-          {Array.from({ length: totalPages }, (_, index) => (
-            <button
-              key={index + 1}
-              onClick={() => goToPage(index + 1)}
-              className={currentPage === index + 1 ? styles.activePage : ""}
-            >
-              {index + 1}
-            </button>
-          ))}
-
-          <button
+          </Button>
+          <span>
+            Page {currentPage} / {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => goToPage(currentPage + 1)}
             disabled={currentPage === totalPages}
           >
             Next
-          </button>
+          </Button>
         </div>
       )}
+
+      {deleteTarget ? (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalCard}>
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.eyebrow}>Delete Homepage</span>
+                <h2>Hapus &quot;{deleteTarget.title}&quot;?</h2>
+              </div>
+            </div>
+            <p className={styles.modalCopy}>
+              Homepage ini akan dihapus dari manager homepage dan tidak bisa dipulihkan
+              otomatis setelah tindakan dilakukan.
+            </p>
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+                Cancel
+              </Button>
+              <Button variant="danger" onClick={() => void handleDelete(deleteTarget.id)}>
+                Delete Homepage
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {successMessage ? <div className={styles.successPopup}>{successMessage}</div> : null}
+      {errorMessage ? (
+        <Toast type="error" message={errorMessage} onClose={() => setErrorMessage("")} />
+      ) : null}
     </div>
   );
 }

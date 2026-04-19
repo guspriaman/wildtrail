@@ -43,6 +43,7 @@ export interface LikeSummaryRow {
 export type PostStatus = "draft" | "published" | "scheduled";
 export type PostVisibility = "public" | "private";
 export type StoryType = "media" | "embed";
+export type PinnedMediaType = "image" | "video";
 
 export interface PostRecord {
   id: number;
@@ -65,6 +66,7 @@ export interface PostRecord {
   created_at?: string;
   updated_at?: string;
   category_name?: string | null;
+  category_slug?: string | null;
 }
 
 export interface PostWithTagSummary extends PostRecord {
@@ -121,6 +123,14 @@ export interface MediaLibraryItem {
   title: string | null;
   alt: string | null;
   created_at?: string;
+}
+
+export interface PinnedPostRecord extends PostRecord {
+  pin_id: number;
+  post_id: number;
+  media_type: PinnedMediaType;
+  media_url: string | null;
+  sort_order: number;
 }
 
 export interface ResultRow {

@@ -10,7 +10,6 @@
   display: flex;
   width: 100%;
   min-height: 100vh;
-  transition: transform 1s ease-in-out;
 }
 
 .slide {
@@ -24,7 +23,8 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(26, 21, 25, 0.3);
+    background:
+      linear-gradient(90deg, rgba(26, 21, 25, 0.68) 0%, rgba(26, 21, 25, 0.34) 48%, rgba(26, 21, 25, 0.14) 100%);
   }
 }
 
@@ -40,9 +40,9 @@
 
 .container {
   width: 100%;
-  max-width: 1320px;
+  max-width: var(--site-shell-max);
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: 0 var(--site-shell-gutter);
 }
 
 .inner {
@@ -61,6 +61,18 @@
 
 .text {
   max-width: 620px;
+  padding: 28px;
+  border-radius: 28px;
+  background: rgba(26, 21, 25, 0.16);
+
+  .kicker {
+    display: inline-flex;
+    margin-bottom: 0.9rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(254, 255, 255, 0.84);
+  }
 
   .title {
     font-size: clamp(2.6rem, 6vw, 4.4rem);
@@ -76,6 +88,18 @@
     line-height: 1.8;
     color: rgba(254, 255, 255, 0.86);
     max-width: 540px;
+  }
+
+  .cta {
+    display: inline-flex;
+    margin-top: 1.5rem;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(254, 255, 255, 0.22);
+    color: #feffff;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 }
 
@@ -105,9 +129,6 @@
   align-items: center;
   justify-content: center;
 
-  &:hover {
-    background: rgba(254, 255, 255, 0.2);
-  }
 }
 
 .prev {

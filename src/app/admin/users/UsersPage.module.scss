@@ -1,78 +1,172 @@
 @use "../../../styles/admin-tools" as admin;
 
-.container {
+.wrapper {
   @include admin.page-shell(1.75rem, 24px);
   color: var(--text-dark);
+}
 
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.4rem;
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
 
-    h2 {
-      font-size: 1.6rem;
-      color: var(--text-dark);
-      font-weight: 400;
-      margin: 0;
-      letter-spacing: -0.03em;
-    }
-
-    .addBtn {
-      @include admin.button-solid(0.78rem 1.08rem);
-      border-radius: 14px;
-      font-size: 0.84rem;
-    }
+  h1 {
+    margin: 0.2rem 0 0.35rem;
+    font-size: 1.6rem;
+    letter-spacing: -0.03em;
+    color: var(--text-dark);
   }
 
-  .table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-    border: 1px solid var(--border-light);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: var(--shadow-soft);
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
+  }
+}
 
-    th,
-    td {
-      padding: 0.95rem 1rem;
-      text-align: left;
-      border-bottom: 1px solid var(--border-light);
-      color: var(--text-dark);
-      font-size: 0.92rem;
-      font-weight: 400;
-    }
+.eyebrow,
+.modalEyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lux-primary);
+}
 
-    th {
-      background: #f4f7fb;
-      color: var(--text-soft-dark);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-size: 0.76rem;
-    }
+.headerActions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
 
-    tbody tr:hover {
-      background: #f4fbf7;
-    }
+.secondaryAction {
+  @include admin.button-outline(var(--text-soft-light), 0.78rem 1.08rem);
+  border-radius: 14px;
+  font-size: 0.84rem;
+}
 
-    .actions {
-      display: flex;
-      gap: 0.5rem;
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
 
-      .editBtn {
-        @include admin.button-outline(var(--lux-primary), 0.42rem 0.76rem);
-        border-radius: 10px;
-        font-size: 0.78rem;
-      }
+.statCard {
+  @include admin.panel(0.9rem, 18px);
 
-      .deleteBtn {
-        @include admin.button-danger(0.42rem 0.76rem);
-        border-radius: 10px;
-        font-size: 0.78rem;
-      }
-    }
+  span {
+    display: block;
+    color: var(--text-soft-dark);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+
+  strong {
+    color: var(--text-dark);
+    font-size: 1.45rem;
+    font-weight: 400;
+  }
+}
+
+.toolbar {
+  @include admin.panel(0.95rem, 18px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+
+  input {
+    @include admin.input-base(0.72rem 0.9rem, 14px);
+    min-width: 300px;
+    flex: 1;
+  }
+}
+
+.filterTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+
+  button {
+    @include admin.button-outline(var(--lux-primary), 0.58rem 0.82rem);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    text-transform: capitalize;
+  }
+}
+
+.filterActive {
+  background: #2a8f68 !important;
+  border-color: #2a8f68 !important;
+  color: #feffff !important;
+}
+
+.tableWrap {
+  @include admin.table-shell;
+}
+
+.table {
+  @include admin.table-base;
+  min-width: 980px;
+}
+
+.primaryCell,
+.accessCell {
+  display: grid;
+  gap: 0.18rem;
+
+  strong {
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--text-dark);
+  }
+
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.74rem;
+    line-height: 1.55;
+  }
+}
+
+.roleAdmin,
+.roleStaff {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.roleAdmin {
+  background: #eaf5ef;
+  color: #1c5a41;
+}
+
+.roleStaff {
+  background: #f4f7fb;
+  color: #5f6d64;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.iconButton {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+
+  svg {
+    width: 15px;
+    height: 15px;
   }
 }
 
@@ -81,51 +175,106 @@
 }
 
 .modal {
-  @include admin.modal-card(min(100%, 440px));
+  @include admin.modal-card(min(100%, 620px));
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
 
   h3 {
-    margin-bottom: 1rem;
+    margin: 0.18rem 0 0;
     color: var(--text-dark);
     font-weight: 400;
   }
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+
+  label {
+    display: grid;
+    gap: 0.42rem;
+  }
+
+  span {
+    font-size: 0.78rem;
+    color: var(--text-soft-dark);
+  }
 
   input,
   select {
-    @include admin.input-base(0.72rem 0.82rem, 12px);
-    margin-bottom: 0.95rem;
-  }
-
-  .modalActions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.55rem;
-
-    .saveBtn {
-      @include admin.button-solid(0.68rem 1.05rem);
-      border-radius: 12px;
-    }
-
-    .cancelBtn {
-      @include admin.button-danger(0.68rem 1.05rem);
-      border-radius: 12px;
-    }
+    @include admin.input-base(0.72rem 0.9rem, 14px);
   }
 }
 
-.formGroup {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 0.9rem;
+.fullWidth {
+  grid-column: 1 / -1;
+}
 
-  label {
-    font-size: 0.82rem;
-    margin-bottom: 0.35rem;
-    color: var(--text-soft-light);
+.noteCard {
+  @include admin.panel(0.95rem, 18px);
+  background: #fbfdfc;
+  margin-top: 0.95rem;
+
+  strong {
+    display: block;
     font-weight: 400;
+    margin-bottom: 0.35rem;
   }
 
-  input,
-  select {
-    @include admin.input-base(0.68rem 0.82rem, 12px);
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
+    line-height: 1.7;
+    font-size: 0.85rem;
+  }
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.emptyState {
+  text-align: center;
+  color: var(--text-soft-dark);
+  padding: 1.2rem;
+}
+
+.successPopup {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  padding: 0.78rem 1rem;
+  border-radius: 14px;
+  border: 1px solid #5aaf76;
+  background: #f7fbf8;
+  color: #1c5a41;
+  font-size: 0.82rem;
+  z-index: 1100;
+}
+
+@media (max-width: 920px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toolbar,
+  .pageHeader,
+  .formGrid {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .toolbar input {
+    min-width: 0;
   }
 }

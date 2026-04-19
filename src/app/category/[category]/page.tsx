@@ -1,71 +1,63 @@
-"use client";
+import type { Metadata } from "next";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  buildMetadata,
+  collectionPageJsonLd,
+} from "@/src/lib/seo";
+import { getCategoryBySlug, getPostsByCategory } from "@/src/lib/public-content";
+import CategoryPageClient from "./CategoryPageClient";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import CategoryPostList from "@/src/components/post/CategoryPostList";
-import type { PostWithMetrics } from "@/src/types/content";
+interface PageProps {
+  params: Promise<{ category: string }>;
+}
 
-export default function CategoryPage() {
-  const params = useParams<{ category: string | string[] }>();
-  const category = Array.isArray(params.category)
-    ? params.category[0]
-    : params.category;
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { category } = await params;
+  const categoryData = await getCategoryBySlug(category);
+  const categoryName = categoryData?.name || category.replace(/-/g, " ");
 
-  const [posts, setPosts] = useState<PostWithMetrics[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  return buildMetadata({
+    title: `${categoryName} Articles`,
+    description: `Jelajahi artikel WildTrail dalam kategori ${categoryName}, mulai dari destination notes hingga editorial perjalanan terbaru.`,
+    path: `/category/${category}`,
+    keywords: [categoryName, `${categoryName} travel stories`, "travel category"],
+  });
+}
 
-  useEffect(() => {
-    if (!category) return;
+export default async function CategoryPage({ params }: PageProps) {
+  const { category } = await params;
+  const [categoryData, posts] = await Promise.all([
+    getCategoryBySlug(category),
+    getPostsByCategory(category),
+  ]);
+  const categoryName = categoryData?.name || category.replace(/-/g, " ");
 
-    let active = true;
-
-    async function loadPostsByCategory(categoryValue: string) {
-      try {
-        const isId = /^\d+$/.test(categoryValue);
-        const res = await fetch(
-          `/api/posts/category?${isId ? "id" : "slug"}=${categoryValue}`,
-          { cache: "no-store" }
-        );
-
-        if (!res.ok) {
-          throw new Error(`Gagal mengambil post kategori: ${res.status}`);
-        }
-
-        const data: PostWithMetrics[] = await res.json();
-        if (!active) return;
-        setPosts(Array.isArray(data) ? data : []);
-        setError(null);
-      } catch (fetchError) {
-        console.error(fetchError);
-        if (!active) return;
-        setError("Gagal memuat post kategori.");
-        setPosts([]);
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadPostsByCategory(category);
-
-    return () => {
-      active = false;
-    };
-  }, [category]);
-
-  if (loading) {
-    return <p style={{ textAlign: "center" }}>Loading posts...</p>;
-  }
-
-  if (error) {
-    return <p style={{ textAlign: "center", color: "red" }}>{error}</p>;
-  }
+  const structuredData = [
+    collectionPageJsonLd({
+      title: `${categoryName} Articles`,
+      description: `Jelajahi artikel WildTrail dalam kategori ${categoryName}.`,
+      path: `/category/${category}`,
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", url: absoluteUrl("/") },
+      { name: "Categories", url: absoluteUrl("/category") },
+      { name: categoryName, url: absoluteUrl(`/category/${category}`) },
+    ]),
+  ];
 
   return (
-    <main style={{ padding: "40px 0" }}>
-      <CategoryPostList posts={posts} />
-    </main>
+    <>
+      {structuredData.map((entry, index) => (
+        <script
+          key={`category-jsonld-${index}`}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(entry) }}
+        />
+      ))}
+      <CategoryPageClient posts={posts} categoryName={categoryName} />
+    </>
   );
 }

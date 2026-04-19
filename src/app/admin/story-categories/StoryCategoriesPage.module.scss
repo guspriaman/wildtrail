@@ -1,224 +1,215 @@
-/* ================= ROOT ================= */
+@use "../../../styles/admin-tools" as admin;
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  background: #ffffff;
-  padding: 2.5rem;
-  border-radius: 14px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.06);
+.wrapper {
+  @include admin.page-shell(1.75rem, 24px);
+  width: 100%;
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
 
   h1 {
-    font-size: 26px;
-    font-weight: 700;
-    margin-bottom: 2rem;
-    color: #0f2f2d;
-    letter-spacing: -.02em;
+    margin: 0.2rem 0 0.35rem;
+    font-size: 1.6rem;
+    letter-spacing: -0.03em;
+    color: var(--text-dark);
   }
 
-  /* INPUT BASE (SCOPED) */
-
-  input {
-    padding: .75rem .9rem;
-    border-radius: 8px;
-    border: 1px solid #d6d6d6;
-    font-size: 14px;
-    transition: .2s ease;
-
-    &:focus {
-      outline: none;
-      border-color: #1f5f5b;
-      box-shadow: 0 0 0 2px rgba(31,95,91,.15);
-    }
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
   }
 }
 
-/* ================= ADD ROW ================= */
+.eyebrow,
+.modalEyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lux-primary);
+}
 
-.addRow {
+.statsGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 12px;
-  margin-bottom: 1.5rem;
-
-  button {
-    padding: .75rem 1.6rem;
-    background: linear-gradient(135deg,#1f5f5b,#0f3d3a);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover {
-      opacity:.9;
-    }
-  }
-}
-
-/* ================= SEARCH ================= */
-
-.searchRow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
   margin-bottom: 1rem;
 }
 
-/* ================= TABLE ================= */
+.statCard {
+  @include admin.panel(0.9rem, 18px);
+
+  span {
+    display: block;
+    color: var(--text-soft-dark);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+
+  strong {
+    color: var(--text-dark);
+    font-size: 1.45rem;
+    font-weight: 400;
+  }
+}
+
+.toolbar {
+  @include admin.panel(0.95rem, 18px);
+  margin-bottom: 1rem;
+
+  input {
+    @include admin.input-base(0.72rem 0.9rem, 14px);
+  }
+}
 
 .tableWrapper {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  overflow: hidden;
+  @include admin.table-shell;
 }
 
 .table {
-  width: 100%;
-  border-collapse: collapse;
+  @include admin.table-base;
+}
 
-  th {
-    background: #0f2f2d;
-    color: #e6d8a3;
-    padding: 14px;
-    text-align: left;
-    font-size: 12px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+.primaryCell {
+  display: grid;
+  gap: 0.18rem;
+
+  strong {
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--text-dark);
   }
 
-  td {
-    padding: 14px;
-    font-size: 14px;
-    color: #333;
-    border-bottom: 1px solid #eee;
-  }
-
-  tr:hover {
-    background: #fafafa;
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.74rem;
   }
 }
 
-/* ================= BUTTONS ================= */
+.slugCell {
+  color: var(--text-soft-dark);
+  font-family: Consolas, "Courier New", monospace;
+}
 
-.editBtn {
-  background: #1f5f5b;
-  color: white;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  cursor: pointer;
+.actionCell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
 
-  &:hover {
-    background:#164744;
+.iconButton {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+
+  svg {
+    width: 15px;
+    height: 15px;
   }
 }
-
-.deleteBtn {
-  background: transparent;
-  border: 1px solid #dc2626;
-  color:#dc2626;
-  padding: 6px 12px;
-  border-radius: 6px;
-  margin-left: 6px;
-
-  &:hover {
-    background:#dc2626;
-    color:white;
-  }
-}
-
-/* ================= EMPTY ================= */
-
-.emptyState {
-  padding: 2rem;
-  text-align: center;
-  color: #777;
-}
-
-/* ================= PAGINATION ================= */
 
 .pagination {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
   display: flex;
-  justify-content: center;
-  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
 
-  button {
-    padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid #ddd;
-    background: white;
-    font-size: 13px;
-    cursor:pointer;
-
-    &:hover:not(:disabled) {
-      background:#0f2f2d;
-      color:#e6d8a3;
-    }
-
-    &:disabled {
-      opacity:.4;
-      cursor:not-allowed;
-    }
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.82rem;
   }
 }
 
-.activePage {
-  background:#0f2f2d !important;
-  color:#e6d8a3 !important;
-  border-color:#0f2f2d !important;
+.emptyState {
+  @include admin.panel(1.1rem, 18px);
+  text-align: center;
+  color: var(--text-soft-dark);
 }
 
-/* ================= MODAL ================= */
-
 .modalOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.55);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  z-index:999;
+  @include admin.modal-overlay;
 }
 
 .modal {
-  width:420px;
-  background:white;
-  padding:2rem;
-  border-radius:14px;
-  box-shadow:0 25px 60px rgba(0,0,0,.3);
+  @include admin.modal-card(min(100%, 500px));
+  color: var(--text-dark);
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
 
   h2 {
-    margin-bottom:1rem;
-    color:#0f2f2d;
+    margin: 0.18rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+}
+
+.formGrid {
+  display: grid;
+  gap: 0.9rem;
+
+  label {
+    display: grid;
+    gap: 0.42rem;
+  }
+
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.78rem;
   }
 
   input {
-    width:100%;
-    margin-bottom:1rem;
+    @include admin.input-base(0.74rem 0.92rem, 14px);
   }
+}
+
+.modalCopy {
+  margin: 0;
+  color: var(--text-soft-dark);
+  line-height: 1.7;
+  font-size: 0.88rem;
 }
 
 .modalActions {
-  display:flex;
-  justify-content:flex-end;
-  gap:8px;
-
-  button {
-    padding:.6rem 1.2rem;
-    border-radius:6px;
-    border:none;
-    background:#1f5f5b;
-    color:white;
-    font-weight:600;
-    cursor:pointer;
-  }
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.2rem;
+  flex-wrap: wrap;
 }
 
-.cancelBtn {
-  background:#eee !important;
-  color:#333 !important;
+.successPopup {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  padding: 0.78rem 1rem;
+  border-radius: 14px;
+  border: 1px solid #5aaf76;
+  background: #f7fbf8;
+  color: #1c5a41;
+  font-size: 0.82rem;
+  z-index: 1100;
+}
 
-  &:hover {
-    background:#ccc !important;
+@media (max-width: 920px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pageHeader,
+  .pagination {
+    grid-template-columns: 1fr;
+    display: grid;
   }
 }

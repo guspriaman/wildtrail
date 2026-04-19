@@ -1,0 +1,269 @@
+@use "../../../styles/admin-tools" as admin;
+
+.wrapper {
+  @include admin.page-shell(1.75rem, 24px);
+}
+
+.pageHeader,
+.sectionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+
+  h1,
+  h2 {
+    margin: 0.18rem 0 0.35rem;
+    font-weight: 400;
+    color: var(--text-dark);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
+    line-height: 1.7;
+  }
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lux-primary);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0;
+}
+
+.statCard,
+.formCard,
+.boardSection,
+.slotCard,
+.notePanel,
+.emptyState {
+  @include admin.panel(1rem, 18px);
+}
+
+.statCard {
+  span {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-soft-dark);
+    margin-bottom: 0.35rem;
+  }
+
+  strong {
+    font-size: 1.35rem;
+    color: var(--text-dark);
+  }
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.boardColumn {
+  display: grid;
+  gap: 1rem;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+
+  label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-soft-dark);
+  }
+
+  select {
+    @include admin.input-base(0.76rem 0.9rem, 14px);
+    width: 100%;
+  }
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
+}
+
+.mediaPicker,
+.notePanel {
+  margin-top: 1rem;
+}
+
+.mediaPickerHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 0.8rem;
+
+  strong {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-weight: 400;
+    color: var(--text-dark);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
+    line-height: 1.6;
+  }
+}
+
+.videoPreview,
+.videoPlaceholder {
+  @include admin.media-frame(16 / 9, 16px, cover);
+}
+
+.videoPreview video {
+  width: 100%;
+  height: 100%;
+}
+
+.videoPlaceholder,
+.emptySlot {
+  display: grid;
+  place-items: center;
+  color: var(--text-soft-dark);
+  text-align: center;
+}
+
+.formActions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.videoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.imageGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.slotCard {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.slotHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slotBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lux-primary);
+}
+
+.imageFrame {
+  @include admin.media-frame(1 / 1, 16px, cover);
+}
+
+.videoFrame {
+  @include admin.media-frame(16 / 9, 16px, cover);
+}
+
+.imageFrame img,
+.videoFrame video {
+  width: 100%;
+  height: 100%;
+}
+
+.slotContent {
+  display: grid;
+  gap: 0.35rem;
+
+  strong {
+    font-weight: 400;
+    color: var(--text-dark);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
+    line-height: 1.7;
+    font-size: 0.88rem;
+  }
+}
+
+.slotActions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.modal {
+  @include admin.modal-overlay;
+}
+
+.modalInner {
+  width: min(96%, 1120px);
+  @include admin.page-shell(1.2rem, 22px);
+  position: relative;
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: #feffff;
+  cursor: pointer;
+}
+
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .statsGrid,
+  .formGrid,
+  .videoGrid,
+  .imageGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .mediaPickerHeader,
+  .pageHeader,
+  .sectionHead {
+    display: grid;
+  }
+}

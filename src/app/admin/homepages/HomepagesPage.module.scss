@@ -1,366 +1,288 @@
-/* =======================
-   CONTAINER
-======================= */
-.container {
-  font-family: "Open Sans", sans-serif;
-  color: #000;
-  background: #ffffff;
-  padding: 2rem;
+@use "../../../styles/admin-tools" as admin;
+
+.wrapper {
+  @include admin.page-shell(1.75rem, 24px);
 }
 
-/* =======================
-   HEADER
-======================= */
-.headerRow {
+.pageHeader {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
 
   h1 {
-    font-size: 28px;
-    font-weight: 700;
-    color: #000;
-    margin: 0;
+    margin: 0.2rem 0 0.35rem;
+    font-size: 1.6rem;
+    letter-spacing: -0.03em;
+    color: var(--text-dark);
   }
+
+  p {
+    margin: 0;
+    color: var(--text-soft-dark);
+  }
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lux-primary);
 }
 
 .createBtn {
-  background: #427A76;
-  color: #fff;
-  font-weight: 600;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  transition: 0.2s;
+  @include admin.button-solid(0.78rem 1.08rem);
+  border-radius: 14px;
+}
 
-  &:hover {
-    background: #059669;
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.statCard {
+  @include admin.panel(0.9rem, 18px);
+
+  span {
+    display: block;
+    color: var(--text-soft-dark);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+
+  strong {
+    color: var(--text-dark);
+    font-size: 1.45rem;
   }
 }
 
-/* =======================
-   TABLE WRAPPER
-======================= */
+.toolbar {
+  @include admin.panel(0.95rem, 18px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+
+  input {
+    @include admin.input-base(0.72rem 0.9rem, 14px);
+    min-width: 320px;
+    flex: 1;
+  }
+}
+
+.filterTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+
+  button {
+    @include admin.button-outline(var(--lux-primary), 0.58rem 0.82rem);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    text-transform: capitalize;
+  }
+}
+
+.filterActive {
+  background: #2a8f68 !important;
+  border-color: #2a8f68 !important;
+  color: #feffff !important;
+}
+
 .tableWrapper {
-  overflow-x: auto;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
+  @include admin.table-shell;
+  border-radius: 20px;
 }
 
-/* =======================
-   TABLE
-======================= */
 .table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 900px;
+  @include admin.table-base;
+}
 
-  thead {
-    background: #f3f4f6;
+.primaryCell {
+  display: grid;
+  gap: 0.18rem;
+
+  strong {
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--text-dark);
   }
 
-  th {
-    padding: 14px 12px;
-    font-weight: 700;
-    color: #000;
-    text-align: left;
-    font-size: 14px;
-    border-bottom: 2px solid #e5e7eb;
-  }
-
-  td {
-    padding: 12px 12px;
-    color: #000;
-    font-size: 14px;
-    border-bottom: 1px solid #e5e7eb;
-    vertical-align: middle;
-  }
-
-  tr:hover {
-    background: #fafafa;
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.74rem;
   }
 }
 
-/* =======================
-   IMAGE
-======================= */
+.linkCell {
+  color: var(--text-soft-dark);
+  word-break: break-word;
+}
+
 .thumb {
-  width: 65px;
-  height: 50px;
+  width: 68px;
+  height: 68px;
   object-fit: cover;
-  border-radius: 6px;
-  border: 1px solid #ddd;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
 }
 
 .noImage {
-  font-size: 13px;
-  color: #777;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  min-height: 68px;
+  font-size: 0.78rem;
+  color: var(--text-soft-dark);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  background: var(--bg-soft);
 }
 
-/* =======================
-   ACTION COLUMN
-======================= */
-.actionCol {
-  display: flex;
-  gap: 8px;
-}
-
-.viewBtn {
-  background: #000000;
-  color: white;
-  border-radius: 6px;
-  border: none;
-  padding: 0.45rem 0.9rem;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  transition: 0.2s;
-
-  &:hover {
-    background: #0000005a;
-  }
-}
-
-.editBtn {
-  background: #427A76;
-  color: white;
-  border-radius: 6px;
-  border: none;
-  padding: 0.45rem 0.9rem;
-  cursor: pointer;
-  font-size: 13px;
-  transition: 0.2s;
-
-  &:hover {
-    background: #0d6a63;
-  }
-}
-
-.deleteBtn {
-  background: #ef4444;
-  color: white;
-  border-radius: 6px;
-  border: none;
-  padding: 0.45rem 0.9rem;
-  cursor: pointer;
-  font-size: 13px;
-  transition: 0.2s;
-
-  &:hover {
-    background: #dc2626;
-  }
-}
-
-/* =======================
-   STATUS
-======================= */
 .status {
-  display: inline-block;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.68rem;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: capitalize;
-  white-space: nowrap;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .draft {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: #f4fbf7;
+  color: #5f6d64;
 }
 
 .published {
-  background: #dcfce7;
-  color: #166534;
+  background: #dff3e6;
+  color: #1c5a41;
 }
 
 .scheduled {
-  background: #fef3c7;
-  color: #92400e;
+  background: #eef7f1;
+  color: #2a8f68;
 }
 
-/* =======================
-   EMPTY & LOADING STATE
-======================= */
+.actionCol {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.viewBtn {
+  @include admin.button-outline(var(--text-soft-light), 0);
+}
+
+.editBtn {
+  @include admin.button-outline(var(--lux-primary), 0);
+}
+
+.deleteBtn {
+  @include admin.button-danger(0);
+}
+
+.viewBtn,
+.editBtn,
+.deleteBtn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.pagination {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+
+  span {
+    color: var(--text-soft-dark);
+    font-size: 0.82rem;
+  }
+}
+
 .emptyState {
   text-align: center;
-  padding: 2rem 0;
-  font-size: 15px;
-  color: #555;
+  padding: 1.2rem;
+  color: var(--text-soft-dark);
 }
 
-.loading {
-  text-align: center;
-  padding: 2rem;
-  font-size: 16px;
-  color: #000;
-}
-
-/* =======================
-   PAGINATION
-======================= */
-.pagination {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 1.5rem;
-
-  button {
-    padding: 0.45rem 0.9rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    background: #ffffff;
-    color: #000;
-    cursor: pointer;
-    font-size: 13px;
-    transition: 0.2s;
-
-    &:hover:not(:disabled) {
-      background: #f3f4f6;
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.5;
-    }
-  }
-
-  .activePage {
-    background: #427A76;
-    color: white;
-    border-color: #0d6a63;
-  }
-}
-
-
-/* =======================
-   COMMENT BUTTON
-======================= */
-.commentBtn {
-  position: relative;
-  padding: 6px 10px;
-  font-size: 13px;
-  border-radius: 6px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
-  color: #000;
-  cursor: pointer;
-  transition: 0.2s;
-
-  &:hover {
-    background: #f3f4f6;
-  }
-}
-
-.pendingBadge {
-  display: inline-block;
-  background: #ef4444;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 999px;
-  margin-left: 6px;
-}
-
-/* =======================
-   MODAL OVERLAY
-======================= */
-.modalOverlay {
+.successPopup {
   position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 50;
+  right: 24px;
+  bottom: 24px;
+  padding: 0.78rem 1rem;
+  border-radius: 14px;
+  border: 1px solid #5aaf76;
+  background: #f7fbf8;
+  color: #1c5a41;
+  font-size: 0.82rem;
+  z-index: 1100;
 }
 
-/* =======================
-   MODAL
-======================= */
-.modal {
-  background: #ffffff;
-  width: 700px;
-  max-height: 80vh;
-  overflow-y: auto;
-  border-radius: 10px;
+.modalOverlay {
+  @include admin.modal-overlay;
 }
 
-/* =======================
-   MODAL HEADER
-======================= */
+.modalCard {
+  @include admin.modal-card(min(100%, 520px));
+}
+
 .modalHeader {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  border-bottom: 1px solid #e5e7eb;
-
-  h3 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  button {
-    background: transparent;
-    border: none;
-    font-size: 18px;
-    cursor: pointer;
-  }
-}
-
-/* =======================
-   MODAL BODY
-======================= */
-.modalBody {
-  padding: 1rem;
-}
-
-/* =======================
-   COMMENT ITEM
-======================= */
-.commentItem {
-  display: flex;
-  justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #eeeeee;
+  margin-bottom: 1rem;
 
-  p {
-    margin: 0.25rem 0;
-    font-size: 14px;
-  }
-
-  small {
-    font-size: 12px;
-    color: #6b7280;
+  h2 {
+    margin: 0.18rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text-dark);
   }
 }
 
-/* =======================
-   COMMENT ACTIONS
-======================= */
-.commentActions {
+.modalCopy {
+  margin: 0 0 1rem;
+  color: var(--text-soft-dark);
+  line-height: 1.7;
+}
+
+.modalActions {
   display: flex;
-  gap: 6px;
-  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
-.approveBtn {
-  background: #427A76;
-  color: #ffffff;
-  border-radius: 6px;
-  border: none;
-  padding: 0.4rem 0.75rem;
-  font-size: 13px;
-  cursor: pointer;
-  transition: 0.2s;
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-  &:hover {
-    background: #0d6a63;
+  .pageHeader,
+  .toolbar,
+  .pagination {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .toolbar input {
+    min-width: 0;
   }
 }
